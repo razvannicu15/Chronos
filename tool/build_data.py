@@ -196,6 +196,23 @@ def events():
                       int(v(r, "links")), end[0] if end and end[0] != d[0] else None]
         print(f"  {cls} ({cat}): +{len(out) - n0}", flush=True)
         time.sleep(1)
+    # învingătorii bătăliilor (P1346)
+    for cls in ("Q178561", "Q188055", "Q1261499"):
+        q = f"""SELECT ?x ?w ?wro ?wen WHERE {{ ?x wdt:P31 wd:{cls}; wikibase:sitelinks ?l. FILTER(?l >= {PACK_MIN})
+          ?x wdt:P1346 ?w. OPTIONAL{{?w rdfs:label ?wro FILTER(LANG(?wro)='ro')}} OPTIONAL{{?w rdfs:label ?wen FILTER(LANG(?wen)='en')}} }}"""
+        try:
+            rows = sparql(q)
+        except RuntimeError:
+            continue
+        for r in rows:
+            k = qid(v(r, "x"))
+            name = v(r, "wro") or v(r, "wen")
+            if k in out and name:
+                rec = out[k]
+                while len(rec) < 17:
+                    rec.append(None)
+                rec[16] = (rec[16] or []) + ([name] if name not in (rec[16] or []) else [])
+        time.sleep(1)
     return list(out.values())
 
 

@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:google_mlkit_translation/google_mlkit_translation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -60,6 +61,69 @@ class LocalServer {
 
   String get origin => 'http://127.0.0.1:$port';
 
+  // ---------- traducere EN → RO pe telefon (Google ML Kit) ----------
+  OnDeviceTranslator? _translator;
+  bool _trReady = false, _trBusy = false;
+  String _trError = '';
+  final Map<String, String> _trCache = {};
+  late File _trFile;
+  Timer? _trSave;
+
+  Future<void> _trInit() async {
+    _trFile = File('${_cache.parent.path}/translations.json');
+    if (_trFile.existsSync()) {
+      try {
+        (jsonDecode(_trFile.readAsStringSync()) as Map).forEach((k, v) => _trCache[k as String] = v as String);
+      } catch (_) {}
+    }
+    try {
+      _trReady = await OnDeviceTranslatorModelManager().isModelDownloaded(TranslateLanguage.romanian.bcpCode);
+    } catch (_) {}
+  }
+
+  /// Descarcă modelul de română (~30 MB). Pe date mobile doar dacă utilizatorul a cerut explicit.
+  Future<void> _trDownload({required bool force}) async {
+    if (_trReady || _trBusy) return;
+    if (!force && !await _wifi()) return;
+    _trBusy = true;
+    _trError = '';
+    try {
+      final mm = OnDeviceTranslatorModelManager();
+      await mm.downloadModel(TranslateLanguage.english.bcpCode, isWifiRequired: false);
+      _trReady = await mm.downloadModel(TranslateLanguage.romanian.bcpCode, isWifiRequired: false);
+    } catch (e) {
+      _trError = e.toString();
+    } finally {
+      _trBusy = false;
+    }
+  }
+
+  Future<List<String?>> _translate(List<String> texts) async {
+    _translator ??= OnDeviceTranslator(sourceLanguage: TranslateLanguage.english, targetLanguage: TranslateLanguage.romanian);
+    final out = <String?>[];
+    for (final t in texts) {
+      final hit = _trCache[t];
+      if (hit != null) {
+        out.add(hit);
+        continue;
+      }
+      try {
+        final r = await _translator!.translateText(t);
+        _trCache[t] = r;
+        out.add(r);
+      } catch (_) {
+        out.add(null);
+      }
+    }
+    _trSave?.cancel();
+    _trSave = Timer(const Duration(seconds: 2), () {
+      try {
+        _trFile.writeAsStringSync(jsonEncode(_trCache));
+      } catch (_) {}
+    });
+    return out;
+  }
+
   Future<void> start() async {
     final dir = await getApplicationSupportDirectory();
     _packs = Directory('${dir.path}/packs')..createSync(recursive: true);
@@ -82,6 +146,7 @@ class LocalServer {
       } catch (_) {}
     }
     port = _server!.port;
+    await _trInit();
     _server!.listen((r) => _handle(r).catchError((Object e) {
           try {
             r.response.statusCode = 500;
@@ -107,6 +172,20 @@ class LocalServer {
     final q = r.uri.queryParameters;
     if (path == '/api/ping') return _json(r, {'native': true, 'version': appVersion, 'auto': auto});
     if (path == '/api/packs') return _json(r, await _status());
+    if (path == '/api/translate/status') return _json(r, {'ready': _trReady, 'busy': _trBusy, 'error': _trError, 'cached': _trCache.length});
+    if (path == '/api/translate/download') {
+      unawaited(_trDownload(force: q['force'] == '1'));
+      return _json(r, {'ok': true});
+    }
+    if (path == '/api/translate') {
+      final body = await utf8.decoder.bind(r).join();
+      final texts = ((jsonDecode(body) as Map)['t'] as List).map((e) => '$e').take(60).toList();
+      if (!_trReady) {
+        unawaited(_trDownload(force: false));
+        return _json(r, {'ready': false, 'busy': _trBusy});
+      }
+      return _json(r, {'ready': true, 't': await _translate(texts)});
+    }
     if (path == '/api/packs/download') {
       final id = q['id'] ?? '';
       if (!RegExp(_packIdRe).hasMatch(id)) return _notFound(r);

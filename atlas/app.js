@@ -26,7 +26,7 @@ ro:{bc:"î.Hr.",mon:["ian","feb","mar","apr","mai","iun","iul","aug","sep","oct"
  goTo:"Mergi la data",go:"Mergi",today:"Azi",quick:[["Piramidele",-2560],["Grecia clasică",-450],["Roma lui Augustus",14],["Carol cel Mare",800],["Cruciadele",1150],["Renașterea",1500],["1600",1600],["Revoluțiile",1789],["1918",1918],["Al Doilea Război Mondial",1942],["1989",1989]],
  added:n=>`Am adăugat ${n} evenimente pentru zona aceasta`,dlStart:r=>`Descarc ${r} pe Wi-Fi…`,
  intro:[["Bun venit în Chronos","Un atlas al istoriei lumii: granițele, orașele și evenimentele se schimbă pe măsură ce derulezi timpul."],["Trei moduri","Atlas – hărțile politice ale fiecărei epoci. Evenimente – ce s-a întâmplat și unde. Cronologie – istoria citită ca o carte, cu harta lângă."],["Trage timeline-ul","Jos e discul timpului. Trage stânga–dreapta, ciupește pentru zoom (până la zile). ⏮ ⏭ sar la evenimentul anterior sau următor."],["Atinge orice","Atinge un eveniment, un stat sau o bară din timeline pentru detalii din Wikipedia. Apasă pe anul mare de sus ca să sari direct la o dată."]],next:"Mai departe",start:"Începe",
- clusterTip:n=>`${n} evenimente – mărește harta`,demo:"Date demonstrative",tabs:["Atlas","Evenimente","Cronologie"],prevSnap:"Harta anterioară",nextSnap:"Harta următoare",prevEv:"Evenimentul anterior",nextEv:"Evenimentul următor",cent:c=>c<0?`Secolul ${roman(-c)} î.Hr.`:`Secolul ${roman(c)}`},
+ clusterTip:n=>`${n} evenimente – mărește harta`,demo:"Date demonstrative",trS:"TRADUCERE",trOn:"Traducere automată în română",trOnS:"Pe telefon, fără internet după prima descărcare (Google ML Kit)",trReady:"Modelul de română e instalat",trBusy:"Se descarcă modelul de română…",trMissing:"Modelul de română (~30 MB) se descarcă singur pe Wi-Fi",trGet:"Descarcă acum",translating:"Se traduce…",translated:"Tradus automat din engleză",trWait:"Traducerea în română se pregătește (descărcare unică, ~30 MB pe Wi-Fi). Între timp, textul original:",whoT:"CINE A STĂPÂNIT ACEST LOC",whoBtn:"Arată istoria acestui loc",whoLoad:"Caut prin toate hărțile…",whoNone:"Nimeni (teritoriu neorganizat)",modern:"Granițele de azi",todayT:d=>`AZI, ${d}, ÎN ISTORIE`,winner:"Învingător",hint:{atlas:"Atlas: atinge o țară ca să afli ce era și cine a mai stăpânit locul. ⏮ ⏭ sar între hărți.",events:"Evenimente: atinge un punct sau o bulă. ⏮ ⏭ sar la evenimentul anterior/următor.",feed:"Cronologie: derulează lista – anul și harta te urmează."},tabs:["Atlas","Evenimente","Cronologie"],prevSnap:"Harta anterioară",nextSnap:"Harta următoare",prevEv:"Evenimentul anterior",nextEv:"Evenimentul următor",cent:c=>c<0?`Secolul ${roman(-c)} î.Hr.`:`Secolul ${roman(c)}`},
 en:{bc:"BC",mon:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],monF:["January","February","March","April","May","June","July","August","September","October","November","December"],
  cat:{war:"Wars",pol:"Politics",sci:"Science",cult:"Culture",expl:"Exploration",rel:"Religion",nat:"Disasters"},grp:{war:"WARS",pol:"STATES & EMPIRES",idea:"ERAS",ppl:"PEOPLE",ev:"EVENTS"},
  eras:["Early antiquity","Antiquity","Middle Ages","Early modern period","Modern era","Contemporary era"],
@@ -39,7 +39,7 @@ en:{bc:"BC",mon:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","No
  goTo:"Go to date",go:"Go",today:"Today",quick:[["Pyramids",-2560],["Classical Greece",-450],["Augustus",14],["Charlemagne",800],["Crusades",1150],["Renaissance",1500],["1600",1600],["Revolutions",1789],["1918",1918],["World War II",1942],["1989",1989]],
  added:n=>`Added ${n} events for this area`,dlStart:r=>`Downloading ${r} on Wi-Fi…`,
  intro:[["Welcome to Chronos","An atlas of world history: borders, cities and events change as you scroll through time."],["Three modes","Atlas – the political maps of every era. Events – what happened and where. Chronology – history read like a book, with the map beside it."],["Drag the timeline","The bottom bar is the dial of time. Drag left–right, pinch to zoom (down to days). ⏮ ⏭ jump to the previous or next event."],["Tap anything","Tap an event, a state or a timeline bar for details from Wikipedia. Tap the big year at the top to jump to a date."]],next:"Next",start:"Start",
- clusterTip:n=>`${n} events – zoom in`,demo:"Demo data",tabs:["Atlas","Events","Chronology"],prevSnap:"Previous map",nextSnap:"Next map",prevEv:"Previous event",nextEv:"Next event",cent:c=>{const n=Math.abs(c),sf=n%10===1&&n!==11?"st":n%10===2&&n!==12?"nd":n%10===3&&n!==13?"rd":"th";return `${n}${sf} century${c<0?" BC":""}`}}};
+ clusterTip:n=>`${n} events – zoom in`,demo:"Demo data",trS:"TRANSLATION",trOn:"Automatic translation",trOnS:"On the phone (Google ML Kit)",trReady:"Model installed",trBusy:"Downloading model…",trMissing:"Model downloads on Wi-Fi",trGet:"Download now",translating:"Translating…",translated:"Machine-translated",trWait:"Translation is being prepared. Original text:",whoT:"WHO RULED THIS PLACE",whoBtn:"Show this place's history",whoLoad:"Searching all maps…",whoNone:"Nobody (unorganised territory)",modern:"Today's borders",todayT:d=>`TODAY, ${d}, IN HISTORY`,winner:"Winner",hint:{atlas:"Atlas: tap a country to see what it was and who else ruled the place. ⏮ ⏭ jump between maps.",events:"Events: tap a dot or a callout. ⏮ ⏭ jump to the previous/next event.",feed:"Chronology: scroll the list – the year and the map follow you."},tabs:["Atlas","Events","Chronology"],prevSnap:"Previous map",nextSnap:"Next map",prevEv:"Previous event",nextEv:"Next event",cent:c=>{const n=Math.abs(c),sf=n%10===1&&n!==11?"st":n%10===2&&n!==12?"nd":n%10===3&&n!==13?"rd":"th";return `${n}${sf} century${c<0?" BC":""}`}}};
 function roman(n){const m=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];let r="";for(const [v,c] of m)while(n>=v){r+=c;n-=v}return r}
 let L=T.ro;
 const CATC={war:"#C24A44",pol:"#3C78C3",sci:"#23968A",cult:"#9558C2",expl:"#D97E26",rel:"#AE8726",nat:"#687890"};
@@ -52,7 +52,7 @@ const PAL={light:["#E8D6B3","#C9DEBE","#D4CAE6","#F0C6B4","#C2D9E7","#E3DDAB","#
 /* ---------- stare ---------- */
 const S={t:ls.get("t",1656.5),ppy:ls.get("ppy",3),mode:ls.get("mode","2d"),themeSel:ls.get("theme","auto"),theme:"light",lang:ls.get("lang","ro"),
  filt:new Set(ls.get("v",0)<2?Object.keys(CATC):ls.get("filt",Object.keys(CATC))),sel:null,selState:null,saved:new Set(ls.get("saved",[])),recent:ls.get("recent",[]),
- playing:false,speed:1,cities:ls.get("cities",true),rivers:ls.get("rivers",true),cards:ls.get("cards",true),view:ls.get("view","events"),auto:ls.get("auto",true),native:false,ver:""};
+ playing:false,speed:1,cities:ls.get("cities",true),rivers:ls.get("rivers",true),cards:ls.get("cards",true),view:ls.get("view","events"),auto:ls.get("auto",true),tr:ls.get("tr",true),modern:ls.get("modern",false),native:false,ver:""};
 L=T[S.lang]||T.ro;document.documentElement.lang=S.lang;ls.set("v",2);
 
 /* ---------- date ---------- */
@@ -60,8 +60,9 @@ let EV=[],SP=[],PP=[],CT=[],BYID=new Map(),QSEEN=new Set(),GEN="";
 const nm=o=>S.lang==="ro"?(o.ro||o.en):(o.en||o.ro);
 const fracT=(y,m,d)=>y+(m?(m-1+(d?(d-1)/31:.5))/12:.5);
 const roFix=(ro,en)=>(!ro||ro===en)&&window.roTitle?window.roTitle(en||ro):ro;
-function mkEv(a,src){return{id:"e"+a[0],q:a[0],y:a[1],m:a[2],d:a[3],t:fracT(a[1],a[2],a[3]),cat:a[4],lat:a[5],lon:a[6],ro:roFix(a[7],a[8]),en:a[8],dro:a[9],den:a[10],tro:a[11],ten:a[12],img:a[13],links:a[14],ey:a[15],k:"ev",src}}
-function mkSp(a){return{id:"s"+a[0],q:a[0],s:a[1],e:a[2],g:a[3],cat:a[4],ro:roFix(a[5],a[6]),en:a[6],desc:a[7],tro:a[8],ten:a[9],links:a[10],img:a[11],k:"sp"}}
+const roIsEn=(ro,en)=>(!ro||ro===en)&&(!window.roTitle||window.roTitle(en||ro)===(en||ro));
+function mkEv(a,src){return{roIsEn:roIsEn(a[7],a[8]),win:a[16]||null,id:"e"+a[0],q:a[0],y:a[1],m:a[2],d:a[3],t:fracT(a[1],a[2],a[3]),cat:a[4],lat:a[5],lon:a[6],ro:roFix(a[7],a[8]),en:a[8],dro:a[9],den:a[10],tro:a[11],ten:a[12],img:a[13],links:a[14],ey:a[15],k:"ev",src}}
+function mkSp(a){return{roIsEn:roIsEn(a[5],a[6]),id:"s"+a[0],q:a[0],s:a[1],e:a[2],g:a[3],cat:a[4],ro:roFix(a[5],a[6]),en:a[6],desc:a[7],tro:a[8],ten:a[9],links:a[10],img:a[11],k:"sp"}}
 function mkPp(a){return{id:"p"+a[0],q:a[0],s:a[1],e:a[2]==null?(a[1]>1920?2026:a[1]+60):a[2],alive:a[2]==null&&a[1]>1920,ro:a[3],en:a[4],desc:a[5],tro:a[6],ten:a[7],img:a[8],links:a[9],lat:a[10],lon:a[11],g:"ppl",cat:"ppl",k:"pp"}}
 function mkCt(a){return{q:a[0],lat:a[1],lon:a[2],ro:a[3],en:a[4],links:a[5],inc:a[6],dis:a[7],names:a[8]||[]}}
 function addEvents(list){let n=0;for(const e of list){if(QSEEN.has(e.id))continue;QSEEN.add(e.id);EV.push(e);BYID.set(e.id,e);n++}EV.sort((a,b)=>a.t-b.t);return n}
@@ -90,7 +91,7 @@ function applyTheme(){S.theme=resolveTheme();document.documentElement.dataset.th
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(S.themeSel==="auto")applyTheme()});
 
 /* ---------- toast ---------- */
-let toastT=0;function toast(s){const el=$("#toast");el.textContent=s;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),2600)}
+let toastT=0;function toast(s){const el=$("#toast");el.textContent=s;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),Math.max(2600,s.length*55))}
 
 /* ---------- filtre ---------- */
 function drawChips(){$("#chips").innerHTML=Object.keys(CATC).map(k=>`<button class="chip" data-c="${k}" aria-pressed="${S.filt.has(k)}"><i style="background:${CATC[k]}"></i>${L.cat[k]}</button>`).join("")}
@@ -100,12 +101,12 @@ $("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const c=b
    HARTA
    ===================================================================== */
 const stage=$("#stage"),svg=d3.select("#map");
-const g=svg.append("g"),gSea=g.append("path"),gGrat=g.append("path"),gLand=g.append("path").attr("class","land"),gSt=g.append("g"),gLk=g.append("g"),gRv=g.append("g"),gCoast=g.append("path").attr("class","coast");
+const g=svg.append("g"),gSea=g.append("path"),gGrat=g.append("path"),gLand=g.append("path").attr("class","land"),gSt=g.append("g"),gLk=g.append("g"),gRv=g.append("g"),gCoast=g.append("path").attr("class","coast"),gModern=g.append("path").attr("class","modern");
 const ui=svg.append("g"),gSeaL=ui.append("g"),gStL=ui.append("g"),gCt=ui.append("g"),gLdr=ui.append("g"),gDot=ui.append("g");
 const p2=d3.geoNaturalEarth1(),pg=d3.geoOrthographic().clipAngle(90).precision(.4);
 const path=d3.geoPath(),grat=d3.geoGraticule10();
 let W=0,H=0,baseG=1,zt=d3.zoomIdentity,prevT=d3.zoomIdentity,rot=ls.get("rot",[-20,-38]);
-let feats=[],land=null,phys=null,rivers=null,lakes=null,snapY=null,mapCache={},labC=[];
+let modernMesh=null,feats=[],land=null,phys=null,rivers=null,lakes=null,snapY=null,mapCache={},labC=[];
 const proj=()=>S.mode==="2d"?p2:pg;
 const zoom=d3.zoom().scaleExtent([1,60]).on("zoom",onZoom).on("end",()=>ls.set("zt",[zt.x/W,zt.y/H,zt.k]));
 svg.call(zoom).on("dblclick.zoom",null);
@@ -122,11 +123,16 @@ function render(){path.projection(proj());
  gSea.attr("d",path({type:"Sphere"})).attr("fill",css("--sea"));
  gGrat.attr("d",path(grat)).attr("fill","none").attr("stroke",css("--line")).attr("stroke-width",.6).attr("vector-effect","non-scaling-stroke").attr("opacity",S.mode==="2d"?.5:.8);
  if(land){gLand.attr("d",path(land)).attr("fill",css("--land"));gCoast.attr("d",path(land))}
+ if(modernMesh&&S.modern)gModern.attr("d",path(modernMesh));gModern.style("display",S.modern?null:"none");
  gSt.selectAll("path").attr("d",path);gLk.selectAll("path").attr("d",path);gRv.selectAll("path").attr("d",path);schedule()}
 function setMode(m){S.mode=m;ls.set("mode",m);if(S.sel&&S.sel.lon!=null)rot=[-S.sel.lon,-S.sel.lat];
  zoom.scaleExtent(m==="2d"?[1,60]:[.75,14]);prevT=d3.zoomIdentity;zt=d3.zoomIdentity;g.attr("transform",null);svg.call(zoom.transform,d3.zoomIdentity);
  stage.classList.toggle("globe",m==="3d");size()}
 $("#bGlobe").onclick=()=>setMode(S.mode==="2d"?"3d":"2d");
+async function toggleModern(force){S.modern=force!=null?force:!S.modern;ls.set("modern",S.modern);$("#bModern").setAttribute("aria-pressed",S.modern);
+ if(S.modern&&!modernMesh){const r=await fetch("maps/2010.json");const t=await r.json();const o=Object.values(t.objects)[0];modernMesh=topojson.mesh(t,o,(a,b)=>a!==b)}
+ render();if(S.modern)toast(L.modern)}
+$("#bModern").onclick=()=>toggleModern();
 $("#zIn").onclick=()=>svg.transition().duration(260).call(zoom.scaleBy,1.7,[W/2,H/2]);
 $("#zOut").onclick=()=>svg.transition().duration(260).call(zoom.scaleBy,1/1.7,[W/2,H/2]);
 function scr(ll){const p=proj()(ll);if(!p)return null;
@@ -150,7 +156,7 @@ function ensureSnap(){clearTimeout(snapTimer);snapTimer=setTimeout(()=>{const s=
 function snapLabel(){$("#snap").innerHTML=`${L.borders} <b>${esc(fmtY(snapY))}</b> · ${feats.filter(x=>x.properties.NAME).length} ${L.ents}${GEN==="demo"?" · "+L.demo:""}`}
 function drawStates(){const old=gSt.selectAll("g.lay"),dur=S.playing?260:600,first=old.empty();
  const lay=gSt.append("g").attr("class","lay").style("opacity",first?1:0);
- lay.selectAll("path").data(feats).enter().append("path").attr("class","st").on("click",(e,d)=>{e.stopPropagation();openState(d)}).attr("d",path).classed("on",d=>!!d.properties.NAME&&S.selState===d.properties.NAME);
+ lay.selectAll("path").data(feats).enter().append("path").attr("class","st").on("click",(e,d)=>{e.stopPropagation();const pt=d3.pointer(e,svg.node());const ll=S.mode==="2d"?p2.invert(zt.invert(pt)):pg.invert(pt);openState(d,ll)}).attr("d",path).classed("on",d=>!!d.properties.NAME&&S.selState===d.properties.NAME);
  paint();buildLabels();schedule();
  if(!first){lay.transition("fade").duration(dur).ease(d3.easeCubicOut).style("opacity",1);old.transition("fade").duration(dur).ease(d3.easeCubicIn).style("opacity",0).remove()}}
 function paint(){if(!S.theme)return;const pal=PAL[S.theme];
@@ -228,7 +234,7 @@ function placeUI(){if(!W)return;
  dg.select("text").text(d=>d.n>1?d.n:"").attr("dy","0.35em").style("font","700 11px Inter,sans-serif").attr("text-anchor","middle").attr("fill",css("--ink"));
  /* carduri HTML */
  const keep=new Set();const box=$("#cards");
- for(const c of cards){keep.add(c.e.id);let el=cardEls.get(c.e.id);
+ for(const c of cards){keep.add(c.e.id);queueTr(c.e);let el=cardEls.get(c.e.id);
   if(!el){el=document.createElement("button");el.className="card";el.dataset.id=c.e.id;
    const im=c.e.img&&(S.native||navigator.onLine)?`<img alt="" loading="lazy" src="${esc(imgURL(commons(c.e.img)))}">`:"";
    el.innerHTML=`${im||`<div class="ph"><i style="background:${CATC[c.e.cat]}"></i></div>`}<div><b>${esc(fmtShort(c.e))}</b><span>${esc(nm(c.e))}</span></div>`;
@@ -280,7 +286,7 @@ function drawTL(){if(!S.theme)return;const Wt=tlw.clientWidth;if(!Wt)return;
  for(const [gk,src,maxR] of groups){const items=src.filter(s=>s.g===gk&&s.e>=t0&&s.s<=t1&&(gk!=="ppl"||s.links>=(S.ppy<1?120:S.ppy<4?70:S.ppy<15?45:0))).sort((a,b)=>b.links-a.links);
   const pk=packRows(items,x,Wt,maxR,true);if(!pk.n&&gk!=="war"&&gk!=="pol")continue;
   h+=`<text class="gl" x="10" y="${Y+12}">${L.grp[gk]}</text>`;Y+=18;
-  for(const o of pk.out){const s=o.s,c=gk==="ppl"?css("--ink2"):CATC[s.cat]||"#888",on=S.sel===s,yy=Y+o.r*26,a=Math.max(o.a,-6),b=Math.min(o.b,Wt+6),w=Math.max(5,b-a);
+  for(const o of pk.out){queueTr(o.s);const s=o.s,c=gk==="ppl"?css("--ink2"):CATC[s.cat]||"#888",on=S.sel===s,yy=Y+o.r*26,a=Math.max(o.a,-6),b=Math.min(o.b,Wt+6),w=Math.max(5,b-a);
    const op=on?1:S.theme==="dark"?.5:.26;
    h+=gk==="ppl"?`<rect class="bar" data-id="${s.id}" x="${a}" y="${yy+6}" width="${w}" height="10" rx="5" fill="${c}" fill-opacity="${on?.9:.35}" stroke="${on?css("--acc"):"none"}" stroke-width="2"><title>${esc(nm(s)+" · "+fmtShort(s))}</title></rect>`
     :`<rect class="bar" data-id="${s.id}" x="${a}" y="${yy}" width="${w}" height="22" rx="8" fill="${c}" fill-opacity="${op}" stroke="${on?css("--acc"):c}" stroke-opacity="${on?1:.55}" stroke-width="${on?2:1}"><title>${esc(nm(s)+" · "+fmtShort(s))}</title></rect>`;
@@ -305,6 +311,27 @@ tlw.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.pre
 document.addEventListener("keydown",e=>{if(e.target.closest("input"))return;const st=S.ppy>=12*40?1/12:1;
  if(e.key==="ArrowLeft")setT(S.t-(e.shiftKey?10:1)*st);else if(e.key==="ArrowRight")setT(S.t+(e.shiftKey?10:1)*st);else if(e.key==="Escape")window.chronosBack();else if(e.key==="/"){e.preventDefault();openSearch()}else if(e.key===" "){e.preventDefault();play()}});
 
+
+/* =====================================================================
+   TRADUCERE EN → RO (pe telefon, prin serverul nativ)
+   ===================================================================== */
+const TR={ready:false,busy:false,q:new Map(),t:0,done:new Set()};
+const cap=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
+function canTr(){return S.lang==="ro"&&S.native&&S.tr}
+function queueTr(o){if(!canTr()||!o||!o.id||o.trd||TR.q.has(o.id)||TR.done.has(o.id))return;if(!(o.roIsEn||(o.k==="ev"&&!o.dro&&o.den)||(o.k==="sp"&&o.desc&&/^[\x00-\x7F]*$/.test(o.desc))))return;TR.q.set(o.id,o);clearTimeout(TR.t);TR.t=setTimeout(flushTr,250)}
+async function flushTr(){const items=[...TR.q.values()].slice(0,25);items.forEach(o=>TR.q.delete(o.id));if(!items.length)return;
+ const texts=[],map=[];for(const o of items){if(o.roIsEn&&o.en){map.push([o,"ro",texts.length]);texts.push(o.en)}if(o.k==="ev"&&!o.dro&&o.den){map.push([o,"dro",texts.length]);texts.push(o.den)}if(o.k==="sp"&&o.desc&&/^[\x00-\x7F]*$/.test(o.desc)){map.push([o,"desc",texts.length]);texts.push(o.desc)}}
+ items.forEach(o=>TR.done.add(o.id));
+ try{const r=await (await fetch("/api/translate",{method:"POST",body:JSON.stringify({t:texts})})).json();TR.ready=!!r.ready;TR.busy=!!r.busy;
+  if(r.ready){for(const [o,f,i] of map){const v=r.t[i];if(v){if(f==="ro"){o.ro=v;o.roIsEn=false}else o[f]=v}o.trd=true}refreshTexts(items)}
+  else{items.forEach(o=>TR.done.delete(o.id));setTimeout(()=>items.forEach(queueTr),15000)}}catch(e){}
+ if(TR.q.size)TR.t=setTimeout(flushTr,120)}
+function refreshTexts(items){for(const o of items){const el=cardEls.get(o.id);if(el){el.remove();cardEls.delete(o.id)}
+ document.querySelectorAll(`.fi[data-id="${o.id}"]`).forEach(b=>{b.querySelector("strong").textContent=nm(o);const p=b.querySelector("p");if(o.dro){if(p)p.textContent=cap(o.dro);else b.querySelector(".ft").insertAdjacentHTML("beforeend",`<p>${esc(cap(o.dro))}</p>`)}});
+ document.querySelectorAll(`.ri[data-id="${o.id}"] span`).forEach(sp=>sp.textContent=nm(o));
+ if(S.sel===o&&!sheet.hidden)$("#shTitle").textContent=nm(o)}schedule()}
+async function trText(text){if(!canTr()||!text)return null;try{const r=await (await fetch("/api/translate",{method:"POST",body:JSON.stringify({t:[text]})})).json();TR.ready=!!r.ready;TR.busy=!!r.busy;return r.ready?r.t[0]:null}catch(e){return null}}
+async function trStatus(){if(!S.native)return;try{const j=await api("/api/translate/status");TR.ready=!!j.ready;TR.busy=!!j.busy}catch(e){}}
 /* =====================================================================
    DETALII
    ===================================================================== */
@@ -326,23 +353,27 @@ function relItem(o){return `<button class="ri" data-id="${o.id}"><i style="backg
 function actions(o,first){const sv=S.saved.has(o.id);return `<div class="acts">${first}<button class="act ${sv?"on":""}" data-a="save" aria-pressed="${sv}">${ICO(IC.bm)}${sv?L.saved:L.save}</button><a class="act" data-ext href="${esc(wikiLink(o))}">${ICO(IC.ext)}${L.wiki}</a></div>`}
 function pushRecent(o){S.recent=[o.id,...S.recent.filter(x=>x!==o.id)].slice(0,30);ls.set("recent",S.recent)}
 function openItem(o,fly){o.k==="ev"?openEvent(o,fly):openSpan(o)}
-function openEvent(e,fly){S.sel=e;S.selState=null;pushRecent(e);
+function openEvent(e,fly){S.sel=e;S.selState=null;pushRecent(e);queueTr(e);
  if(Math.abs(S.t-e.t)>.002)tweenT(e.t);
  const ctx=SP.filter(s=>s.s<=e.y&&s.e>=e.y).sort((a,b)=>b.links-a.links).slice(0,4),alive=PP.filter(p=>p.s<=e.y&&p.e>=e.y).sort((a,b)=>b.links-a.links).slice(0,5);
  const i=lowerT(e.t);const near=[];for(let j=Math.max(0,i-40);j<Math.min(EV.length,i+40);j++){const o=EV[j];if(o!==e&&o.links>=12)near.push(o)}near.sort((a,b)=>Math.abs(a.t-e.t)-Math.abs(b.t-e.t));
  const descTxt=(S.lang==="ro"?(e.dro||e.den):(e.den||e.dro))||"";
  showSheet(`<i style="background:${CATC[e.cat]}"></i><span style="color:${CATC[e.cat]}">${L.cat[e.cat]}</span><span style="color:var(--mut)">· ${esc(fmtWhen(e))}</span>`,nm(e),
   `<div id="wk"><div class="skel" style="height:180px;border-radius:14px"></div><div class="skel"></div><div class="skel" style="width:70%"></div></div>
+  ${e.win&&e.win.length?`<div class="win"><span>${L.winner}</span><b>${esc(e.win.map(n=>S.lang==="ro"&&window.roState?window.roState(n):n).join(", "))}</b></div>`:""}
   ${actions(e,`<button class="act" data-a="fly">${ICO(IC.pin)}${L.onMap}</button>`)}
   ${ctx.length?`<div class="secT">${L.ctx.toUpperCase()}</div><div class="rel">${ctx.map(relItem).join("")}</div>`:""}
   ${alive.length?`<div class="secT">${L.alive.toUpperCase()}</div><div class="rel">${alive.map(relItem).join("")}</div>`:""}
   ${near.length?`<div class="secT">${L.near.toUpperCase()}</div><div class="rel">${near.slice(0,5).map(relItem).join("")}</div>`:""}`);
  fillWiki(e,descTxt);if(fly!==false&&e.lat!=null)flyTo(e.lon,e.lat);schedule()}
-async function fillWiki(o,fallback){const box=()=>document.getElementById("wk");const w=await wikiSummary(o);if(S.sel!==o||!box())return;
- const imgSrc=w&&w.img?imgURL(w.img):o.img&&(S.native||navigator.onLine)?imgURL(commons(o.img)):null;
- if(w&&w.text)box().innerHTML=`${imgSrc?`<img class="hero" alt="" src="${esc(imgSrc)}" onerror="this.remove()">`:""}<p class="desc">${esc(w.text)}</p><p class="src">${w.lang==="en"&&S.lang==="ro"?L.fromWikiEn+" · EN":L.fromWiki}</p>`;
- else box().innerHTML=`${imgSrc?`<img class="hero" alt="" src="${esc(imgSrc)}" onerror="this.remove()">`:""}${fallback?`<p class="desc">${esc(fallback.charAt(0).toUpperCase()+fallback.slice(1))}</p>`:""}<p class="src">${esc(L.offline)}</p>`}
-function openSpan(s){S.sel=s;pushRecent(s);const isP=s.k==="pp";
+async function fillWiki(o,fallback){const box=()=>document.getElementById("wk");queueTr(o);const w=await wikiSummary(o);if(S.sel!==o||!box())return;
+ const imgSrc=w&&w.img?imgURL(w.img):o.img&&(S.native||navigator.onLine)?imgURL(commons(o.img)):null;const hero=imgSrc?`<img class="hero" alt="" src="${esc(imgSrc)}" onerror="this.remove()">`:"";
+ if(w&&w.text){const en=w.lang==="en"&&S.lang==="ro";
+  box().innerHTML=`${hero}<p class="desc" id="wkT">${esc(w.text)}</p><p class="src" id="wkS">${en&&canTr()?L.translating:en?L.fromWikiEn+" · EN":L.fromWiki}</p>`;
+  if(en&&canTr()){const t=await trText(w.text);if(S.sel!==o||!document.getElementById("wkT"))return;
+   if(t){$("#wkT").textContent=t;$("#wkS").textContent=L.translated+" · Wikipedia EN"}else{$("#wkS").textContent=L.trWait.replace(/:$/,"")+"."}}}
+ else box().innerHTML=`${hero}${fallback?`<p class="desc">${esc(cap(fallback))}</p>`:""}<p class="src">${esc(L.offline)}</p>`}
+function openSpan(s){S.sel=s;pushRecent(s);queueTr(s);const isP=s.k==="pp";
  const inside=[];const i0=lowerT(s.s),i1=lowerT(s.e+1);for(let i=i0;i<i1;i++){const e=EV[i];if(e.links>=15)inside.push(e)}inside.sort((a,b)=>b.links-a.links);
  const mid=isP?s.s+Math.min(35,(s.e-s.s)/2):s.s+.5;if(S.t<s.s||S.t>s.e+1)tweenT(mid);
  showSheet(`<i style="background:${isP?css("--ink2"):CATC[s.cat]}"></i><span>${isP?L.person:s.g==="war"?L.cat.war:s.g==="pol"?L.cat.pol:L.grp.idea.charAt(0)+L.grp.idea.slice(1).toLowerCase()}</span><span style="color:var(--mut)">· ${esc(fmtWhen(s))} (${(s.alive?2026:s.e)-s.s} ${L.years})</span>`,nm(s),
@@ -350,18 +381,27 @@ function openSpan(s){S.sel=s;pushRecent(s);const isP=s.k==="pp";
   ${actions(s,`<button class="act" data-a="start">${ICO(IC.clock)}${esc(fmtY(s.s))}</button>`)}
   <div class="secT">${L.during.toUpperCase()}</div>${inside.length?`<div class="rel">${inside.slice(0,10).sort((a,b)=>a.t-b.t).map(relItem).join("")}</div>`:`<p class="note">${L.none}</p>`}`);
  fillWiki(s,s.desc);if(isP&&s.lat!=null)flyTo(s.lon,s.lat);schedule()}
-function openState(d){const n=d.properties.NAME;if(!n)return;const nRo=S.lang==="ro"&&window.roState?window.roState(n):n;S.selState=n;S.sel=null;gSt.selectAll("path").classed("on",x=>x.properties.NAME===n);
+function openState(d,ll){const n=d.properties.NAME;if(!n)return;const nRo=S.lang==="ro"&&window.roState?window.roState(n):n;S.selState=n;S.sel=null;gSt.selectAll("path").classed("on",x=>x.properties.NAME===n);
  const sub0=d.properties.SUBJECTO&&d.properties.SUBJECTO!==n?d.properties.SUBJECTO:null,sub=sub0&&S.lang==="ro"&&window.roState?window.roState(sub0):sub0;const fake={ten:n,tro:null,en:n,ro:n};
  showSheet(`<i style="background:${css("--acc")}"></i><span>${L.entity}</span><span style="color:var(--mut)">· ${L.borders} ${esc(fmtY(snapY))}</span>`,nRo,
   `${sub?`<p class="desc">${L.partOf}: <b>${esc(sub)}</b></p>`:""}<div id="wk"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
   <div class="acts"><a class="act" data-ext href="${esc(`https://en.wikipedia.org/wiki/${encodeURIComponent(n.replace(/ /g,"_"))}`)}">${ICO(IC.ext)}Wikipedia</a><a class="act" data-ext href="${esc(`https://ro.wikipedia.org/w/index.php?search=${encodeURIComponent(n)}`)}">${ICO(IC.ext)}Wiki RO</a><button class="act" data-a="close">${ICO(IC.x)}OK</button></div>
-  <p class="note">${L.stateNote}</p>`);
- S.sel=fake;wikiSummary(fake).then(w=>{const b=document.getElementById("wk");if(!b||S.sel!==fake)return;b.innerHTML=w&&w.text?`${w.img?`<img class="hero" alt="" src="${esc(imgURL(w.img))}" onerror="this.remove()">`:""}<p class="desc">${esc(w.text)}</p><p class="src">${L.fromWikiEn} · EN</p>`:""});schedule()}
-$("#shBody").onclick=e=>{const r=e.target.closest(".ri");if(r){const o=BYID.get(r.dataset.id);if(o)openItem(o,true);return}
+  ${ll?`<div class="secT">${L.whoT}</div><div id="who"><button class="btn2" data-a="who" style="width:100%">${ICO('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>')} ${L.whoBtn}</button></div>`:""}
+  <p class="note">${L.stateNote}</p>`);WHO_LL=ll;
+ S.sel=fake;wikiSummary(fake).then(w=>{const b=document.getElementById("wk");if(!b||S.sel!==fake)return;b.innerHTML=w&&w.text?`${w.img?`<img class="hero" alt="" src="${esc(imgURL(w.img))}" onerror="this.remove()">`:""}<p class="desc" id="wkT">${esc(w.text)}</p><p class="src" id="wkS">${canTr()?L.translating:L.fromWikiEn+" · EN"}</p>`:"";if(w&&w.text&&canTr())trText(w.text).then(t=>{if(S.sel!==fake||!document.getElementById("wkT"))return;if(t){$("#wkT").textContent=t;$("#wkS").textContent=L.translated+" · Wikipedia EN"}else $("#wkS").textContent=L.trWait.replace(/:$/,"")+"."})});schedule()}
+$("#shBody").onclick=e=>{const ry=e.target.closest(".ri[data-y]");if(ry){tweenT(+ry.dataset.y+.5);return}const r=e.target.closest(".ri");if(r){const o=BYID.get(r.dataset.id);if(o)openItem(o,true);return}
  const a=e.target.closest("[data-a]");if(!a)return;const A=a.dataset.a,o=S.sel;
- if(A==="fly"&&o)flyTo(o.lon,o.lat,Math.max(zt.k,5));if(A==="start"&&o)tweenT(o.s+.5);if(A==="close")closeSheet();
+ if(A==="who"){whoRuled(WHO_LL);return}if(A==="fly"&&o)flyTo(o.lon,o.lat,Math.max(zt.k,5));if(A==="start"&&o)tweenT(o.s+.5);if(A==="close")closeSheet();
  if(A==="save"&&o){S.saved.has(o.id)?S.saved.delete(o.id):S.saved.add(o.id);ls.set("saved",[...S.saved]);a.classList.toggle("on");a.innerHTML=ICO(IC.bm)+(S.saved.has(o.id)?L.saved:L.save)}};
 
+
+/* ---------- cine a stăpânit acest loc ---------- */
+let WHO_LL=null;const bbC=new WeakMap();
+function featAt(fs,ll){for(const f of fs){let b=bbC.get(f);if(!b){b=d3.geoBounds(f);bbC.set(f,b)}const [[x0,y0],[x1,y1]]=b;if(ll[1]<y0||ll[1]>y1)continue;if(x0<=x1&&(ll[0]<x0||ll[0]>x1))continue;if(d3.geoContains(f,ll))return f}return null}
+async function whoRuled(ll){const box=document.getElementById("who");if(!box||!ll)return;box.innerHTML=`<p class="note"><span class="spin" style="display:inline-block;vertical-align:middle"></span> ${L.whoLoad}</p>`;
+ const rows=[];for(const m of MAPY){const fs=await loadMap(m);if(!fs)continue;const f=featAt(fs,ll);const n=f&&f.properties.NAME?(S.lang==="ro"&&window.roState?window.roState(f.properties.NAME):f.properties.NAME):null;
+  const last=rows[rows.length-1];if(last&&last.n===n)last.e=m;else rows.push({s:m,e:m,n});const b=document.getElementById("who");if(!b)return;
+  b.innerHTML=rows.map((r,i)=>{const next=rows[i+1];const end=next?next.s:null;const on=S.t>=r.s&&(end==null||S.t<end);return `<button class="ri${on?" on":""}" data-y="${r.s}"><i style="background:${r.n?PAL[S.theme][hash(r.n)%PAL[S.theme].length]:"var(--line)"}"></i><span>${esc(r.n||L.whoNone)}</span><em>${esc(fmtY(r.s))}${end!=null?" – "+esc(fmtY(end)):"+"}</em></button>`}).join("")+(m!==MAPY[MAPY.length-1]?`<p class="note"><span class="spin" style="display:inline-block;vertical-align:middle"></span> ${L.whoLoad}</p>`:"")}}
 /* =====================================================================
    CĂUTARE / SALVATE
    ===================================================================== */
@@ -377,8 +417,10 @@ function renderRes(){const box=$("#res");
  if(sMode==="saved"){const sv=[...S.saved].map(id=>BYID.get(id)).filter(Boolean),rc=S.recent.map(id=>BYID.get(id)).filter(Boolean).slice(0,12);
   box.innerHTML=`<div class="bh" style="padding:0 2px 8px;border:0"><h3>${L.savedT}</h3><button class="ib" data-close aria-label="Închide">${ICO(IC.x)}</button></div>`+(sv.length?sv.map(relItem).join(""):`<p class="note">${L.noSaved}</p>`)+(rc.length?`<div class="grp">${L.recent.toUpperCase()}</div>`+rc.map(relItem).join(""):"");return}
  const q=norm($("#q").value.trim());
- if(q.length<2){const near=[];const i=lowerT(S.t);for(let j=Math.max(0,i-30);j<Math.min(EV.length,i+30);j++)if(EV[j].links>=20)near.push(EV[j]);near.sort((a,b)=>Math.abs(a.t-S.t)-Math.abs(b.t-S.t));
-  const rc=S.recent.map(id=>BYID.get(id)).filter(Boolean).slice(0,5);box.innerHTML=(rc.length?`<div class="grp">${L.recent.toUpperCase()}</div>${rc.map(relItem).join("")}`:"")+`<div class="grp">${esc(fmtY(yOf(S.t)))}</div>`+near.slice(0,8).map(relItem).join("");return}
+ if(q.length<2){const now=new Date(),tm=now.getMonth()+1,td=now.getDate();const today=EV.filter(e=>e.m===tm&&e.d===td).sort((a,b)=>b.links-a.links).slice(0,8);
+  const tdh=today.length?`<div class="grp">${esc(L.todayT(td+" "+L.monF[tm-1].toUpperCase()))}</div>`+today.map(relItem).join(""):"";
+  const near=[];const i=lowerT(S.t);for(let j=Math.max(0,i-30);j<Math.min(EV.length,i+30);j++)if(EV[j].links>=20)near.push(EV[j]);near.sort((a,b)=>Math.abs(a.t-S.t)-Math.abs(b.t-S.t));
+  const rc=S.recent.map(id=>BYID.get(id)).filter(Boolean).slice(0,5);box.innerHTML=tdh+(rc.length?`<div class="grp">${L.recent.toUpperCase()}</div>${rc.map(relItem).join("")}`:"")+`<div class="grp">${esc(fmtY(yOf(S.t)))}</div>`+near.slice(0,8).map(relItem).join("");return}
  const sc=o=>{const n=norm(nm(o)),n2=norm(S.lang==="ro"?o.en:o.ro);if(n.startsWith(q))return 3;if(n.includes(" "+q))return 2;if(n.includes(q)||n2.includes(q))return 1;return 0};
  const res=[];for(const o of EV){const s=sc(o);if(s)res.push([s,o])}for(const o of SP){const s=sc(o);if(s)res.push([s+.5,o])}for(const o of PP){const s=sc(o);if(s)res.push([s+.4,o])}
  res.sort((a,b)=>b[0]-a[0]||b[1].links-a[1].links);
@@ -447,6 +489,7 @@ function renderSet(){$("#setT").textContent=L.settings;const ths=["light","dark"
  let h=`<div class="grp">${L.look}</div><div class="seg" id="segTh">${ths.map((t,i)=>`<button data-th="${t}" aria-pressed="${S.themeSel===t}">${L.themes[i]}</button>`).join("")}</div>
  <div class="seg" id="segLg" style="margin-top:8px"><button data-lg="ro" aria-pressed="${S.lang==="ro"}">Română</button><button data-lg="en" aria-pressed="${S.lang==="en"}">English</button></div>
  <div class="grp">${L.mapS}</div>${sw("cities",S.cities,L.cities,L.citiesS)}${sw("rivers",S.rivers,L.rivers)}${sw("cards",S.cards,L.cards,L.cardsS)}
+ ${S.native?`<div class="grp">${L.trS}</div>${sw("tr",S.tr,L.trOn,L.trOnS)}<div class="row"><div class="t"><small>${TR.ready?L.trReady:TR.busy?L.trBusy:L.trMissing}</small></div>${!TR.ready&&!TR.busy?`<button class="pkb" data-trdl="1">${ICO(IC.dl)}${L.trGet}</button>`:TR.busy?`<span class="spin"></span>`:`<span class="pkb ok">${ICO(IC.ok)}</span>`}</div>`:""}
  <div class="grp">${L.off}</div>
  <div class="pk"><div class="t"><b>${L.incl}</b><small>${fmtN(EV.filter(e=>!e.src).length)} ${L.ev}, ${L.inclS}</small></div><span class="pkb ok">${ICO(IC.ok)}</span></div>`;
  if(!S.native)h+=`<p class="note">${L.onlyApp}</p>`;else h+=sw("auto",S.auto,L.auto,L.autoS);
@@ -459,16 +502,17 @@ function renderSet(){$("#setT").textContent=L.settings;const ths=["light","dark"
  if(S.native){const used=Object.values(PK.inst).reduce((a,p)=>a+(p.bytes||0),0);h+=`<div class="row"><div class="t"><b>${L.used}</b><small>${mb(used)} + ${L.cache.toLowerCase()} ${mb(PK.cache)}</small></div><button class="pkb" data-clear="1">${ICO(IC.tr)}${L.clear}</button></div>`}
  h+=`<div class="grp">${L.about}</div><p class="note">Chronos ${esc(S.ver||"web")} · ${L.data}: ${esc(GEN)}<br>${L.src}</p><button class="btn2" data-guide="1">${L.guide}</button>`;
  $("#setB").innerHTML=h}
-$("#bMenu").onclick=async()=>{await refreshPacks();renderSet();openOv("ovSet")};
+$("#bMenu").onclick=async()=>{await refreshPacks();await trStatus();renderSet();openOv("ovSet")};
 $("#setB").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.th){S.themeSel=b.dataset.th;ls.set("theme",S.themeSel);applyTheme();renderSet()}
  else if(b.dataset.lg){S.lang=b.dataset.lg;ls.set("lang",S.lang);L=T[S.lang];document.documentElement.lang=S.lang;relabel();renderSet()}
- else if(b.dataset.sw){const k=b.dataset.sw;S[k]=!S[k];ls.set(k,S[k]);b.setAttribute("aria-checked",S[k]);if(k==="rivers")drawPhys();if(k==="auto"&&S.native)fetch("/api/settings?auto="+(S.auto?1:0),{method:"POST"}).catch(()=>{});schedule()}
+ else if(b.dataset.sw){const k=b.dataset.sw;S[k]=!S[k];ls.set(k,S[k]);b.setAttribute("aria-checked",S[k]);if(k==="rivers")drawPhys();if(k==="tr"){TR.done.clear();if(S.tr)schedule()}if(k==="auto"&&S.native)fetch("/api/settings?auto="+(S.auto?1:0),{method:"POST"}).catch(()=>{});schedule()}
  else if(b.dataset.dl)downloadPack(b.dataset.dl);
  else if(b.dataset.dlall){for(const p of PK.man.packs)if(!PK.inst[p.id])await downloadPack(p.id,true);renderSet()}
  else if(b.dataset.del){if(b.dataset.confirm){await api("/api/packs/delete?id="+b.dataset.del,{method:"POST"}).catch(()=>{});PK.loaded.delete(b.dataset.del);await refreshPacks();renderSet()}else{b.dataset.confirm=1;b.classList.remove("ok");b.innerHTML=ICO(IC.tr)+L.del}}
  else if(b.dataset.clear){await api("/api/cache/clear",{method:"POST"}).catch(()=>{});await refreshPacks();renderSet()}
- else if(b.dataset.guide){closeOv();showIntro()}};
+ else if(b.dataset.guide){closeOv();showIntro()}
+ else if(b.dataset.trdl){await fetch("/api/translate/download?force=1").catch(()=>{});TR.busy=true;renderSet();const iv=setInterval(async()=>{await trStatus();if(!TR.busy){clearInterval(iv);if(!$("#ovSet").hidden)renderSet();if(TR.ready){TR.done.clear();schedule()}}},1500)}};
 function relabel(){buildLabels();setView(S.view,true);drawChips();setT(S.t);if(snapY!=null)snapLabel();for(const el of cardEls.values())el.remove();cardEls.clear();schedule();if(!sheet.hidden&&S.sel&&S.sel.k)openItem(S.sel,false)}
 
 /* ---------- ghid la prima pornire ---------- */
@@ -490,17 +534,17 @@ function fItem(e,prevC){let h="";
  const day=e.m?(e.d?e.d+" ":"")+L.mon[e.m-1]:"";
  h+=`<button class="fi${e===S.sel?" on":""}" data-id="${e.id}"><div class="fd"><b>${esc(fmtY(e.y))}</b><small>${esc(day)}</small></div><div class="ft"><span class="fc"><i style="background:${CATC[e.cat]}"></i>${L.cat[e.cat]}</span><strong>${esc(nm(e))}</strong>${desc?`<p>${esc(desc.charAt(0).toUpperCase()+desc.slice(1))}</p>`:""}</div>${im}</button>`;return{h}}
 function centOf(y){return y>0?Math.floor((y-1)/100)+1:-Math.floor((-y-1)/100)-1}
-function feedHTML(lo,hi){let h="",pc=lo>0?centOf(EV[lo-1].y):null;for(let i=lo;i<hi;i++){const e=EV[i];if(!feedOk(e))continue;const c=centOf(e.y);if(c!==pc)h+=`<div class="fh">${esc(L.cent(c))}</div>`;pc=c;h+=fItem(e,c).h}return h}
+function feedHTML(lo,hi){let h="",pc=lo>0?centOf(EV[lo-1].y):null;for(let i=lo;i<hi;i++){const e=EV[i];if(!feedOk(e))continue;const c=centOf(e.y);if(c!==pc)h+=`<div class="fh">${esc(L.cent(c))}</div>`;pc=c;queueTr(e);h+=fItem(e,c).h}return h}
 function renderFeed(){const i=lowerT(S.t);feedLo=Math.max(0,i-60);feedHi=Math.min(EV.length,i+120);flist.innerHTML=feedHTML(feedLo,feedHi);
- const first=[...flist.querySelectorAll(".fi")].find(el=>BYID.get(el.dataset.id).t>=S.t-1e-6);feedPause=true;flist.scrollTop=first?first.offsetTop-flist.offsetTop-6:0;setTimeout(()=>feedPause=false,120)}
+ const first=[...flist.querySelectorAll(".fi")].find(el=>BYID.get(el.dataset.id).t>=S.t-1e-6);feedPause=true;flist.scrollTop=first?first.offsetTop-flist.offsetTop-44:0;setTimeout(()=>feedPause=false,120)}
 flist.addEventListener("scroll",()=>{if(feedPause||S.view!=="feed")return;requestAnimationFrame(()=>{
- const top=flist.scrollTop+flist.offsetTop+20;let cur=null;for(const el of flist.querySelectorAll(".fi")){if(el.offsetTop+el.offsetHeight>top){cur=el;break}}
+ const top=flist.scrollTop+flist.offsetTop+50;let cur=null;for(const el of flist.querySelectorAll(".fi")){if(el.offsetTop+el.offsetHeight>top){cur=el;break}}
  if(cur){const e=BYID.get(cur.dataset.id);if(e!==feedCur){feedCur=e;flist.querySelectorAll(".fi.on").forEach(x=>x.classList.remove("on"));cur.classList.add("on");S.sel=e;setT(e.t);
   clearTimeout(feedFly);feedFly=setTimeout(()=>{if(e.lat!=null&&S.view==="feed")flyTo(e.lon,e.lat,Math.max(zt.k,3))},380)}}
  if(flist.scrollTop+flist.clientHeight>flist.scrollHeight-500&&feedHi<EV.length){const nh=Math.min(EV.length,feedHi+100);flist.insertAdjacentHTML("beforeend",feedHTML(feedHi,nh));feedHi=nh}
  if(flist.scrollTop<300&&feedLo>0){const nl=Math.max(0,feedLo-80),h0=flist.scrollHeight;flist.insertAdjacentHTML("afterbegin",feedHTML(nl,feedLo));feedLo=nl;feedPause=true;flist.scrollTop+=flist.scrollHeight-h0;setTimeout(()=>feedPause=false,60)}})},{passive:true});
 flist.addEventListener("click",e=>{const b=e.target.closest(".fi");if(!b)return;const o=BYID.get(b.dataset.id);if(o)openEvent(o,true)});
-function setView(v,init){S.view=v;ls.set("view",v);document.body.className="v-"+v;
+function setView(v,init){S.view=v;ls.set("view",v);document.body.className="v-"+v;if(!init&&!ls.get("hint_"+v,0)){ls.set("hint_"+v,1);setTimeout(()=>toast(L.hint[v]),400)}
  document.querySelectorAll(".tabs button").forEach((b,i)=>{b.setAttribute("aria-selected",["atlas","events","feed"][i]===v);b.querySelector("span").textContent=L.tabs[i]});
  $("#bPrev").setAttribute("aria-label",v==="atlas"?L.prevSnap:L.prevEv);$("#bNext").setAttribute("aria-label",v==="atlas"?L.nextSnap:L.nextEv);
  if(v!=="feed"&&!init&&S.sel&&sheet.hidden)S.sel=null;
@@ -524,7 +568,7 @@ setT(S.t);
  SP.forEach(s=>BYID.set(s.id,s));PP.forEach(p=>BYID.set(p.id,p));addEvents(core.events.map(a=>mkEv(a,null)));
  if(lnd){land=topojson.feature(lnd,lnd.objects.land)}
  if(ph){phys=ph;rivers=topojson.feature(ph,ph.objects.rivers);lakes=topojson.feature(ph,ph.objects.lakes)}
- render();drawPhys();snapY=null;ensureSnap();
+ render();drawPhys();snapY=null;ensureSnap();if(S.modern)toggleModern(true);if(S.native)trStatus();
  if(S.native){await refreshPacks();for(const id of Object.keys(PK.inst))loadPack(id);if(Object.keys(PK.prog).length)pollPacks()}
  if(S.view==="feed")renderFeed();
  if(!ls.get("intro",0))showIntro();
