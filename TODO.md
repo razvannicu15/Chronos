@@ -46,3 +46,5 @@ Se adună aici; build-ul se face doar când spune Răzvan.
 - [x] Hașura pentru teritoriu fără stat: mult mai discretă și nu se mai mărește la zoom.
 - [x] Atingerea unei țări în Atlas încadrează harta pe țara respectivă, deasupra foii cu detalii.
 - [x] Nume de state rămase în engleză (ex. „Lower Egypt”, „Gutian Dynasty”): 905 nume traduse în ro_polities.js; restul (~60) sunt nume proprii (Qin, Wei, Chenla…).
+- [x] Aplicația se numește „World History” (nume pe telefon, ecran de pornire, ghid, release-uri). Pachetul rămâne ro.noraz.chronos, ca să se instaleze peste versiunea existentă.
+- [x] Despre: „World History”, versiune + data build-ului, „Realizat de Răzvan Nicu”, surse (Cliopatria/Seshat, Wikidata, Wikipedia, Natural Earth, Google ML Kit).

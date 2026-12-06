@@ -35,7 +35,7 @@ void main() {
     if (!s.contains('usesCleartextTraffic')) {
       s = s.replaceFirst('<application', '<application\n        android:usesCleartextTraffic="true"');
     }
-    return s.replaceFirst(RegExp(r'android:label="[^"]*"'), 'android:label="Chronos"');
+    return s.replaceFirst(RegExp(r'android:label="[^"]*"'), 'android:label="World History"');
   });
 
   patch('android/app/build.gradle.kts', (s) {

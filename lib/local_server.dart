@@ -13,6 +13,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const appVersion = String.fromEnvironment('BUILD', defaultValue: 'dev');
+const buildDate = String.fromEnvironment('BUILD_DATE', defaultValue: '');
 const userAgent = 'ChronosAtlas/1.0 (Android; https://github.com/razvannicu15/Chronos)';
 const _packIdRe = r'^[a-z]{2}-[a-z]{3,4}$';
 
@@ -194,7 +195,7 @@ class LocalServer {
   Future<void> _handle(HttpRequest r) async {
     final path = r.uri.path;
     final q = r.uri.queryParameters;
-    if (path == '/api/ping') return _json(r, {'native': true, 'version': appVersion, 'auto': auto});
+    if (path == '/api/ping') return _json(r, {'native': true, 'version': appVersion, 'date': buildDate, 'auto': auto});
     if (path == '/api/packs') return _json(r, await _status());
     if (path == '/api/translate/status') return _json(r, {'ready': _trReady, 'busy': _trBusy, 'error': _trError, 'cached': _trCache.length});
     if (path == '/api/translate/download') {

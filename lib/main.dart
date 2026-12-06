@@ -18,7 +18,7 @@ class ChronosApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const MaterialApp(
-      title: 'Chronos',
+      title: 'World History',
       debugShowCheckedModeBanner: false,
       home: AtlasScreen(),
     );
@@ -137,7 +137,7 @@ class _AtlasScreenState extends State<AtlasScreen> {
             if (_web != null) WebViewWidget(controller: _web!),
             if (!_ready)
               Center(
-                child: Text('Chronos',
+                child: Text('World History',
                     style: TextStyle(
                       fontSize: 34,
                       fontWeight: FontWeight.w600,
