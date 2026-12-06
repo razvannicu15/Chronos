@@ -25,8 +25,8 @@ ro:{bc:"î.Hr.",mon:["ian","feb","mar","apr","mai","iun","iul","aug","sep","oct"
  about:"DESPRE",ver:"Versiune",data:"Date",src:"Surse: Wikidata (CC0), Wikipedia (CC BY-SA), historical-basemaps de A. Ourednik (GPL-3.0), Natural Earth (domeniu public). Granițele sunt aproximative.",guide:"Revezi ghidul",
  goTo:"Mergi la data",go:"Mergi",today:"Azi",quick:[["Piramidele",-2560],["Grecia clasică",-450],["Roma lui Augustus",14],["Carol cel Mare",800],["Cruciadele",1150],["Renașterea",1500],["1600",1600],["Revoluțiile",1789],["1918",1918],["Al Doilea Război Mondial",1942],["1989",1989]],
  added:n=>`Am adăugat ${n} evenimente pentru zona aceasta`,dlStart:r=>`Descarc ${r} pe Wi-Fi…`,
- intro:[["Bun venit în Chronos","Un atlas al istoriei lumii: granițele, orașele și evenimentele se schimbă pe măsură ce derulezi timpul."],["Trage timeline-ul","Jos e discul timpului. Trage stânga–dreapta, ciupește pentru zoom (până la zile). ⏮ ⏭ sar la evenimentul anterior sau următor."],["Atinge orice","Atinge un eveniment, un stat sau o bară din timeline pentru detalii din Wikipedia. Apasă pe anul mare de sus ca să sari direct la o dată."]],next:"Mai departe",start:"Începe",
- clusterTip:n=>`${n} evenimente – mărește harta`,demo:"Date demonstrative"},
+ intro:[["Bun venit în Chronos","Un atlas al istoriei lumii: granițele, orașele și evenimentele se schimbă pe măsură ce derulezi timpul."],["Trei moduri","Atlas – hărțile politice ale fiecărei epoci. Evenimente – ce s-a întâmplat și unde. Cronologie – istoria citită ca o carte, cu harta lângă."],["Trage timeline-ul","Jos e discul timpului. Trage stânga–dreapta, ciupește pentru zoom (până la zile). ⏮ ⏭ sar la evenimentul anterior sau următor."],["Atinge orice","Atinge un eveniment, un stat sau o bară din timeline pentru detalii din Wikipedia. Apasă pe anul mare de sus ca să sari direct la o dată."]],next:"Mai departe",start:"Începe",
+ clusterTip:n=>`${n} evenimente – mărește harta`,demo:"Date demonstrative",tabs:["Atlas","Evenimente","Cronologie"],prevSnap:"Harta anterioară",nextSnap:"Harta următoare",prevEv:"Evenimentul anterior",nextEv:"Evenimentul următor",cent:c=>c<0?`Secolul ${roman(-c)} î.Hr.`:`Secolul ${roman(c)}`},
 en:{bc:"BC",mon:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],monF:["January","February","March","April","May","June","July","August","September","October","November","December"],
  cat:{war:"Wars",pol:"Politics",sci:"Science",cult:"Culture",expl:"Exploration",rel:"Religion",nat:"Disasters"},grp:{war:"WARS",pol:"STATES & EMPIRES",idea:"ERAS",ppl:"PEOPLE",ev:"EVENTS"},
  eras:["Early antiquity","Antiquity","Middle Ages","Early modern period","Modern era","Contemporary era"],
@@ -38,8 +38,9 @@ en:{bc:"BC",mon:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","No
  about:"ABOUT",ver:"Version",data:"Data",src:"Sources: Wikidata (CC0), Wikipedia (CC BY-SA), historical-basemaps by A. Ourednik (GPL-3.0), Natural Earth (public domain). Borders are approximate.",guide:"Show the guide again",
  goTo:"Go to date",go:"Go",today:"Today",quick:[["Pyramids",-2560],["Classical Greece",-450],["Augustus",14],["Charlemagne",800],["Crusades",1150],["Renaissance",1500],["1600",1600],["Revolutions",1789],["1918",1918],["World War II",1942],["1989",1989]],
  added:n=>`Added ${n} events for this area`,dlStart:r=>`Downloading ${r} on Wi-Fi…`,
- intro:[["Welcome to Chronos","An atlas of world history: borders, cities and events change as you scroll through time."],["Drag the timeline","The bottom bar is the dial of time. Drag left–right, pinch to zoom (down to days). ⏮ ⏭ jump to the previous or next event."],["Tap anything","Tap an event, a state or a timeline bar for details from Wikipedia. Tap the big year at the top to jump to a date."]],next:"Next",start:"Start",
- clusterTip:n=>`${n} events – zoom in`,demo:"Demo data"}};
+ intro:[["Welcome to Chronos","An atlas of world history: borders, cities and events change as you scroll through time."],["Three modes","Atlas – the political maps of every era. Events – what happened and where. Chronology – history read like a book, with the map beside it."],["Drag the timeline","The bottom bar is the dial of time. Drag left–right, pinch to zoom (down to days). ⏮ ⏭ jump to the previous or next event."],["Tap anything","Tap an event, a state or a timeline bar for details from Wikipedia. Tap the big year at the top to jump to a date."]],next:"Next",start:"Start",
+ clusterTip:n=>`${n} events – zoom in`,demo:"Demo data",tabs:["Atlas","Events","Chronology"],prevSnap:"Previous map",nextSnap:"Next map",prevEv:"Previous event",nextEv:"Next event",cent:c=>{const n=Math.abs(c),sf=n%10===1&&n!==11?"st":n%10===2&&n!==12?"nd":n%10===3&&n!==13?"rd":"th";return `${n}${sf} century${c<0?" BC":""}`}}};
+function roman(n){const m=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];let r="";for(const [v,c] of m)while(n>=v){r+=c;n-=v}return r}
 let L=T.ro;
 const CATC={war:"#C24A44",pol:"#3C78C3",sci:"#23968A",cult:"#9558C2",expl:"#D97E26",rel:"#AE8726",nat:"#687890"};
 const MAPY=[-3000,-2000,-1000,-500,-323,-200,-1,100,200,300,400,500,600,700,800,900,1000,1100,1200,1279,1300,1400,1492,1500,1530,1600,1650,1700,1715,1783,1800,1815,1880,1900,1914,1920,1930,1938,1945,1960,1994,2000,2010];
@@ -51,7 +52,7 @@ const PAL={light:["#E8D6B3","#C9DEBE","#D4CAE6","#F0C6B4","#C2D9E7","#E3DDAB","#
 /* ---------- stare ---------- */
 const S={t:ls.get("t",1656.5),ppy:ls.get("ppy",3),mode:ls.get("mode","2d"),themeSel:ls.get("theme","auto"),theme:"light",lang:ls.get("lang","ro"),
  filt:new Set(ls.get("filt",Object.keys(CATC))),sel:null,selState:null,saved:new Set(ls.get("saved",[])),recent:ls.get("recent",[]),
- playing:false,speed:1,cities:ls.get("cities",true),rivers:ls.get("rivers",true),cards:ls.get("cards",true),auto:ls.get("auto",true),native:false,ver:""};
+ playing:false,speed:1,cities:ls.get("cities",true),rivers:ls.get("rivers",true),cards:ls.get("cards",true),view:ls.get("view","events"),auto:ls.get("auto",true),native:false,ver:""};
 L=T[S.lang]||T.ro;document.documentElement.lang=S.lang;
 
 /* ---------- date ---------- */
@@ -92,7 +93,7 @@ let toastT=0;function toast(s){const el=$("#toast");el.textContent=s;el.classLis
 
 /* ---------- filtre ---------- */
 function drawChips(){$("#chips").innerHTML=Object.keys(CATC).map(k=>`<button class="chip" data-c="${k}" aria-pressed="${S.filt.has(k)}"><i style="background:${CATC[k]}"></i>${L.cat[k]}</button>`).join("")}
-$("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const c=b.dataset.c;if(S.filt.has(c)&&S.filt.size===Object.keys(CATC).length){S.filt=new Set([c])}else{S.filt.has(c)?S.filt.delete(c):S.filt.add(c);if(!S.filt.size)S.filt=new Set(Object.keys(CATC))}ls.set("filt",[...S.filt]);drawChips();schedule()};
+$("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const c=b.dataset.c;if(S.filt.has(c)&&S.filt.size===Object.keys(CATC).length){S.filt=new Set([c])}else{S.filt.has(c)?S.filt.delete(c):S.filt.add(c);if(!S.filt.size)S.filt=new Set(Object.keys(CATC))}ls.set("filt",[...S.filt]);drawChips();if(S.view==="feed")renderFeed();schedule()};
 
 /* =====================================================================
    HARTA
@@ -107,8 +108,11 @@ let feats=[],land=null,phys=null,rivers=null,lakes=null,snapY=null,mapCache={},l
 const proj=()=>S.mode==="2d"?p2:pg;
 const zoom=d3.zoom().scaleExtent([1,60]).on("zoom",onZoom).on("end",()=>ls.set("zt",[zt.x/W,zt.y/H,zt.k]));
 svg.call(zoom).on("dblclick.zoom",null);
-function size(){W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;svg.attr("viewBox",`0 0 ${W} ${H}`);
- p2.fitExtent([[6,52],[W-6,H-8]],{type:"Sphere"});baseG=Math.min(W,H-40)/2.1;pg.translate([W/2,H/2+18]).scale(baseG*zt.k).rotate(rot);render()}
+function size(){const oW=W,oH=H,c0=oW&&oH&&S.mode==="2d"?centerLL():null;W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;svg.attr("viewBox",`0 0 ${W} ${H}`);
+ p2.fitWidth(W-12,{type:"Sphere"});p2.translate([W/2,H/2]);baseG=Math.min(W,H-40)/2.1;pg.translate([W/2,H/2+18]).scale(baseG*zt.k).rotate(rot);
+ if(c0&&(oW!==W||oH!==H)){const p=p2(c0);zt=d3.zoomIdentity.translate(W/2-p[0]*zt.k,H/2-p[1]*zt.k).scale(zt.k);prevT=zt;svg.property("__zoom",zt);g.attr("transform",zt)}
+ if(S.mode==="2d"){const b=d3.geoPath(p2).bounds({type:"Sphere"});zoom.translateExtent([[b[0][0]-40,b[0][1]-60],[b[1][0]+40,b[1][1]+60]])}else zoom.translateExtent([[-Infinity,-Infinity],[Infinity,Infinity]]);
+ render()}
 function onZoom(e){const t=e.transform;
  if(S.mode==="2d"){zt=t;g.attr("transform",t)}
  else{const k=t.k,sens=75/(baseG*k);if(Math.abs(k-prevT.k)<1e-6)rot=[rot[0]+(t.x-prevT.x)*sens,clamp(rot[1]-(t.y-prevT.y)*sens,-85,85)];zt=t;pg.scale(baseG*k).rotate(rot);render()}
@@ -143,9 +147,11 @@ function ensureSnap(){clearTimeout(snapTimer);snapTimer=setTimeout(()=>{const s=
  loadMap(s).then(f=>{if(!f||snapFor(S.t)!==s)return;snapY=s;feats=f;drawStates();snapLabel();
   const i=MAPY.indexOf(s);[MAPY[i-1],MAPY[i+1]].forEach(m=>m!=null&&loadMap(m))})},S.playing?30:90)}
 function snapLabel(){$("#snap").innerHTML=`${L.borders} <b>${esc(fmtY(snapY))}</b> · ${feats.filter(x=>x.properties.NAME).length} ${L.ents}${GEN==="demo"?" · "+L.demo:""}`}
-function drawStates(){const s=gSt.selectAll("path").data(feats);s.exit().remove();
- s.enter().append("path").attr("class","st").on("click",(e,d)=>{e.stopPropagation();openState(d)}).merge(s).attr("d",path).classed("on",d=>!!d.properties.NAME&&S.selState===d.properties.NAME);
- paint();buildLabels();schedule()}
+function drawStates(){const old=gSt.selectAll("g.lay"),dur=S.playing?260:600,first=old.empty();
+ const lay=gSt.append("g").attr("class","lay").style("opacity",first?1:0);
+ lay.selectAll("path").data(feats).enter().append("path").attr("class","st").on("click",(e,d)=>{e.stopPropagation();openState(d)}).attr("d",path).classed("on",d=>!!d.properties.NAME&&S.selState===d.properties.NAME);
+ paint();buildLabels();schedule();
+ if(!first){lay.transition("fade").duration(dur).ease(d3.easeCubicOut).style("opacity",1);old.transition("fade").duration(dur).ease(d3.easeCubicIn).style("opacity",0).remove()}}
 function paint(){if(!S.theme)return;const pal=PAL[S.theme];
  gSt.selectAll("path").attr("fill",d=>{const k=d.properties.SUBJECTO||d.properties.NAME;return k?pal[hash(k)%pal.length]:css("--land")});
  gSea.attr("fill",css("--sea"));gLand.attr("fill",css("--land"));gGrat.attr("stroke",css("--line"))}
@@ -171,16 +177,16 @@ const hit=(b,arr)=>arr.some(o=>!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]));
 function win(){const span=(tlw.clientWidth||600)/S.ppy;return Math.max(.04,span*.075)}
 const cardEls=new Map();
 function placeUI(){if(!W)return;
- const k=S.mode==="2d"?zt.k:zt.k*1.25,phone=W<600,boxes=[[0,0,W,50],[W-58,0,W,220],[0,H-38,Math.min(W,330),H]];
+ const k=S.mode==="2d"?zt.k:zt.k*1.25,phone=W<600,evOn=S.view!=="atlas",boxes=[[0,0,W,50],[W-58,0,W,220],[0,H-38,Math.min(W,330),H]];
  const y=yOf(S.t),w=win();
  /* 1. evenimente vizibile */
  const vis=[];const i0=lowerT(S.t-w),i1=lowerT(S.t+w);
- for(let i=i0;i<i1;i++){const e=EV[i];if(e.lat==null||!S.filt.has(e.cat))continue;const p=scr([e.lon,e.lat]);if(!p||p[0]<-20||p[0]>W+20||p[1]<-20||p[1]>H+20)continue;
+ for(let i=evOn?i0:i1;i<i1;i++){const e=EV[i];if(e.lat==null||!S.filt.has(e.cat))continue;const p=scr([e.lon,e.lat]);if(!p||p[0]<-20||p[0]>W+20||p[1]<-20||p[1]>H+20)continue;
   vis.push({e,x:p[0],y:p[1],sc:(e===S.sel?1e9:0)+e.links*(1.15-Math.abs(e.t-S.t)/w)})}
  if(S.sel&&S.sel.k==="ev"&&S.sel.lat!=null&&!vis.some(v=>v.e===S.sel)){const p=scr([S.sel.lon,S.sel.lat]);if(p)vis.push({e:S.sel,x:p[0],y:p[1],sc:1e9})}
  vis.sort((a,b)=>b.sc-a.sc);
  /* 2. carduri */
- const maxC=S.cards?(phone?3:9):0,cards=[],CW=phone?176:214,CH=phone?54:60;
+ const maxC=S.cards&&S.view==="events"?(phone?3:9):0,cards=[],CW=phone?176:214,CH=phone?54:60;
  const dirs=[[1,-1],[-1,-1],[1,1],[-1,1],[1,0],[-1,0],[0,-1],[0,1]];
  for(const v of vis){if(cards.length>=maxC)break;if(v.e!==S.sel&&Math.abs(v.e.t-S.t)>w*.6)continue;let placed=null;
   for(const dist of [34,64,96]){for(const [dx,dy] of dirs){const cx=v.x+dx*dist*(dy?0.75:1),cy=v.y+dy*dist*.8;
@@ -195,13 +201,13 @@ function placeUI(){if(!W)return;
  /* 4. mări */
  const seaOut=[];if(phys){const lim=k<1.4?0:k<2.4?1:k<4?2:3;for(const s of phys.seas){if(s[4]>lim)continue;const p=scr([s[2],s[3]]);if(!p)continue;const txt=S.lang==="ro"?s[1]:s[0];const fs=s[4]===0?16:14,wd=txt.length*fs*.74;const b=[p[0]-wd/2,p[1]-10,p[0]+wd/2,p[1]+8];if(b[0]<0||b[2]>W||b[1]<50||hit(b,boxes))continue;boxes.push(b);seaOut.push({x:p[0],y:p[1],t:txt,fs})}}
  /* 5. state */
- const stOut=[];for(const Lb of labC){if(stOut.length>(phone?28:60))break;const ap=Lb.a*k*k;if(ap<700)continue;const p=scr(Lb.c);if(!p)continue;
+ const stOut=[];for(const Lb of labC){if(stOut.length>(phone?(evOn?28:45):(evOn?60:90)))break;const ap=Lb.a*k*k;if(ap<700)continue;const p=scr(Lb.c);if(!p)continue;
   const fs=clamp(Math.sqrt(ap)*.06,11.5,phone?19:23),sp=fs*(ap>40000?.36:.16),wd=Lb.n.length*(fs*.7+sp),hh=fs*1.25;
   if(wd>Math.max(Lb.len*k*1.9,64)&&ap<30000)continue;const ang=S.mode==="2d"?Lb.ang:0,ra=Math.abs(ang)*Math.PI/180;
   const bw=wd*Math.cos(ra)+hh*Math.sin(ra),bh=wd*Math.sin(ra)+hh*Math.cos(ra),b=[p[0]-bw/2,p[1]-bh/2,p[0]+bw/2,p[1]+bh/2];
   if(b[0]<2||b[2]>W-2||b[1]<52||b[3]>H-2||hit(b,boxes))continue;boxes.push(b);stOut.push({x:p[0],y:p[1],n:Lb.n,fs,sp,ang})}
  /* 6. orașe */
- const ctOut=[];if(S.cities){const lim=Math.round((phone?10:20)*Math.pow(k,1.35));let n=0;
+ const ctOut=[];if(S.cities){const lim=Math.round((phone?10:20)*(evOn?1:1.6)*Math.pow(k,1.35));let n=0;
   for(const c of CT){if(n>=lim)break;if(c.inc!=null&&c.inc>y)continue;if(c.dis!=null&&c.dis<y)continue;n++;const p=scr([c.lon,c.lat]);if(!p||p[0]<0||p[0]>W||p[1]<50||p[1]>H)continue;
    let label=nm(c);for(const h of c.names){if(y<=h[1]){label=h[0];break}}
    const wd=label.length*7.6+12,b=[p[0]-5,p[1]-10,p[0]+wd,p[1]+10];if(hit(b,boxes))continue;boxes.push(b);ctOut.push({x:p[0],y:p[1],n:label,cap:c.links>140})}}
@@ -245,7 +251,7 @@ $("#bPlay").onclick=play;
 $("#spd").onclick=()=>{S.speed=S.speed===1?2:S.speed===2?4:S.speed===4?.5:1;$("#spd").textContent=(S.speed===.5?"½":S.speed)+"×"};
 $("#bToday").onclick=()=>{const d=new Date();tweenT(d.getFullYear()+(d.getMonth()+(d.getDate()-1)/31)/12)};
 function minLinks(){return S.ppy<1.5?45:S.ppy<6?28:S.ppy<30?14:0}
-function stepEvent(dir){const ml=minLinks();let i=dir>0?lowerT(S.t+1e-6):lowerT(S.t-1e-6)-1;
+function stepEvent(dir){if(S.view==="atlas"){const cur=snapFor(S.t);const m=dir>0?MAPY.find(v=>v>cur):[...MAPY].reverse().find(v=>v<cur);if(m!=null)tweenT(m+.5);return}const ml=minLinks();let i=dir>0?lowerT(S.t+1e-6):lowerT(S.t-1e-6)-1;
  while(i>=0&&i<EV.length){const e=EV[i];if(S.filt.has(e.cat)&&e.links>=ml&&e!==S.sel){openItem(e,true);return}i+=dir}}
 $("#bPrev").onclick=()=>stepEvent(-1);$("#bNext").onclick=()=>stepEvent(1);
 
@@ -262,13 +268,14 @@ function packRows(items,x,Wt,maxR,labelOut){const rows=[];const out=[];
 function drawTL(){if(!S.theme)return;const Wt=tlw.clientWidth;if(!Wt)return;
  const x=t=>Wt/2+(t-S.t)*S.ppy,t0=S.t-Wt/2/S.ppy,t1=S.t+Wt/2/S.ppy,line=css("--line"),panel=css("--panel");let h="",Y=26;
  for(const k of ticks(t0,t1)){const X=x(k.t);h+=`<line x1="${X}" x2="${X}" y1="${k.maj?0:4}" y2="2000" stroke="${line}" ${k.maj?"":'stroke-dasharray="2 4"'}/><text class="${k.maj?"axm":"ax"}" x="${X+4}" y="15">${esc(k.l)}</text>`}
- h+=`<text class="gl" x="10" y="${Y+12}">${L.grp.ev}</text>`;Y+=18;
+ if(S.view==="atlas"){for(const m of MAPY){if(m<t0||m>t1)continue;const X=x(m+.5),on=m===snapY;h+=`<rect x="${X-5}" y="21" width="10" height="10" rx="2" transform="rotate(45 ${X} 26)" fill="${on?css("--acc"):panel}" stroke="${css("--acc")}" stroke-width="1.6"><title>${esc(L.borders+" "+fmtY(m))}</title></rect>`}Y+=14}
+ else{h+=`<text class="gl" x="10" y="${Y+12}">${L.grp.ev}</text>`;Y+=18;
  // evenimente: câte unul pe 7px, cel mai cunoscut
  const bk=new Map();const i0=lowerT(t0-1),i1=lowerT(t1+1);for(let i=i0;i<i1;i++){const e=EV[i];if(!S.filt.has(e.cat))continue;const X=x(e.t),c=Math.round(X/7);const o=bk.get(c);if(!o||o.links<e.links)bk.set(c,e)}
  for(const e of bk.values()){const on=e===S.sel;h+=`<circle class="ev" data-id="${e.id}" cx="${x(e.t)}" cy="${Y+8}" r="${on?7:Math.min(6,3.2+e.links/40)}" fill="${CATC[e.cat]}" stroke="${on?css("--acc"):panel}" stroke-width="${on?2.5:1.5}"><title>${esc(nm(e)+" · "+fmtShort(e))}</title></circle>`}
  if(S.sel&&S.sel.k==="ev"&&!bk.has(Math.round(x(S.sel.t)/7))&&S.sel.t>t0&&S.sel.t<t1)h+=`<circle class="ev" data-id="${S.sel.id}" cx="${x(S.sel.t)}" cy="${Y+8}" r="7" fill="${CATC[S.sel.cat]}" stroke="${css("--acc")}" stroke-width="2.5"/>`;
- Y+=26;
- const groups=[["war",SP,4],["pol",SP,4],["idea",SP,2],["ppl",PP,5]];
+ Y+=26}
+ const groups=S.view==="atlas"?[["pol",SP,5],["idea",SP,2]]:[["war",SP,4],["pol",SP,4],["idea",SP,2],["ppl",PP,5]];
  for(const [gk,src,maxR] of groups){const items=src.filter(s=>s.g===gk&&s.e>=t0&&s.s<=t1&&(gk!=="ppl"||s.links>=(S.ppy<1?120:S.ppy<4?70:S.ppy<15?45:0))).sort((a,b)=>b.links-a.links);
   const pk=packRows(items,x,Wt,maxR,true);if(!pk.n&&gk!=="war"&&gk!=="pol")continue;
   h+=`<text class="gl" x="10" y="${Y+12}">${L.grp[gk]}</text>`;Y+=18;
@@ -461,7 +468,7 @@ $("#setB").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
  else if(b.dataset.del){if(b.dataset.confirm){await api("/api/packs/delete?id="+b.dataset.del,{method:"POST"}).catch(()=>{});PK.loaded.delete(b.dataset.del);await refreshPacks();renderSet()}else{b.dataset.confirm=1;b.classList.remove("ok");b.innerHTML=ICO(IC.tr)+L.del}}
  else if(b.dataset.clear){await api("/api/cache/clear",{method:"POST"}).catch(()=>{});await refreshPacks();renderSet()}
  else if(b.dataset.guide){closeOv();showIntro()}};
-function relabel(){drawChips();setT(S.t);if(snapY!=null)snapLabel();for(const el of cardEls.values())el.remove();cardEls.clear();schedule();if(!sheet.hidden&&S.sel&&S.sel.k)openItem(S.sel,false)}
+function relabel(){setView(S.view,true);drawChips();setT(S.t);if(snapY!=null)snapLabel();for(const el of cardEls.values())el.remove();cardEls.clear();schedule();if(!sheet.hidden&&S.sel&&S.sel.k)openItem(S.sel,false)}
 
 /* ---------- ghid la prima pornire ---------- */
 function showIntro(){let i=0;const draw=()=>{const s=L.intro[i];$("#intro").innerHTML=`<div style="display:flex;gap:6px;margin-bottom:16px">${L.intro.map((_,j)=>`<i style="height:4px;flex:1;border-radius:2px;background:${j<=i?"var(--acc)":"var(--line)"}"></i>`).join("")}</div>
@@ -471,12 +478,39 @@ function showIntro(){let i=0;const draw=()=>{const s=L.intro[i];$("#intro").inne
 /* ---------- butonul Înapoi (Android) ---------- */
 window.chronosBack=()=>{if(closeOv())return true;if(!sheet.hidden){closeSheet();return true}return false};
 
+
+/* =====================================================================
+   MODURI: Atlas · Evenimente · Cronologie
+   ===================================================================== */
+const flist=$("#flist");let feedLo=0,feedHi=0,feedCur=null,feedFly=0,feedPause=false;
+const feedOk=e=>S.filt.has(e.cat);
+function fItem(e,prevC){let h="";
+ const desc=(S.lang==="ro"?(e.dro||e.den):(e.den||e.dro))||"";const im=e.img&&(S.native||navigator.onLine)?`<img alt="" loading="lazy" src="${esc(imgURL(commons(e.img)))}" onerror="this.remove()">`:"";
+ const day=e.m?(e.d?e.d+" ":"")+L.mon[e.m-1]:"";
+ h+=`<button class="fi${e===S.sel?" on":""}" data-id="${e.id}"><div class="fd"><b>${esc(fmtY(e.y))}</b><small>${esc(day)}</small></div><div class="ft"><span class="fc"><i style="background:${CATC[e.cat]}"></i>${L.cat[e.cat]}</span><strong>${esc(nm(e))}</strong>${desc?`<p>${esc(desc.charAt(0).toUpperCase()+desc.slice(1))}</p>`:""}</div>${im}</button>`;return{h}}
+function centOf(y){return y>0?Math.floor((y-1)/100)+1:-Math.floor((-y-1)/100)-1}
+function feedHTML(lo,hi){let h="",pc=lo>0?centOf(EV[lo-1].y):null;for(let i=lo;i<hi;i++){const e=EV[i];if(!feedOk(e))continue;const c=centOf(e.y);if(c!==pc)h+=`<div class="fh">${esc(L.cent(c))}</div>`;pc=c;h+=fItem(e,c).h}return h}
+function renderFeed(){const i=lowerT(S.t);feedLo=Math.max(0,i-60);feedHi=Math.min(EV.length,i+120);flist.innerHTML=feedHTML(feedLo,feedHi);
+ const first=[...flist.querySelectorAll(".fi")].find(el=>BYID.get(el.dataset.id).t>=S.t-1e-6);feedPause=true;flist.scrollTop=first?first.offsetTop-flist.offsetTop-6:0;setTimeout(()=>feedPause=false,120)}
+flist.addEventListener("scroll",()=>{if(feedPause||S.view!=="feed")return;requestAnimationFrame(()=>{
+ const top=flist.scrollTop+flist.offsetTop+20;let cur=null;for(const el of flist.querySelectorAll(".fi")){if(el.offsetTop+el.offsetHeight>top){cur=el;break}}
+ if(cur){const e=BYID.get(cur.dataset.id);if(e!==feedCur){feedCur=e;flist.querySelectorAll(".fi.on").forEach(x=>x.classList.remove("on"));cur.classList.add("on");S.sel=e;setT(e.t);
+  clearTimeout(feedFly);feedFly=setTimeout(()=>{if(e.lat!=null&&S.view==="feed")flyTo(e.lon,e.lat,Math.max(zt.k,3))},380)}}
+ if(flist.scrollTop+flist.clientHeight>flist.scrollHeight-500&&feedHi<EV.length){const nh=Math.min(EV.length,feedHi+100);flist.insertAdjacentHTML("beforeend",feedHTML(feedHi,nh));feedHi=nh}
+ if(flist.scrollTop<300&&feedLo>0){const nl=Math.max(0,feedLo-80),h0=flist.scrollHeight;flist.insertAdjacentHTML("afterbegin",feedHTML(nl,feedLo));feedLo=nl;feedPause=true;flist.scrollTop+=flist.scrollHeight-h0;setTimeout(()=>feedPause=false,60)}})},{passive:true});
+flist.addEventListener("click",e=>{const b=e.target.closest(".fi");if(!b)return;const o=BYID.get(b.dataset.id);if(o)openEvent(o,true)});
+function setView(v,init){S.view=v;ls.set("view",v);document.body.className="v-"+v;
+ document.querySelectorAll(".tabs button").forEach((b,i)=>{b.setAttribute("aria-selected",["atlas","events","feed"][i]===v);b.querySelector("span").textContent=L.tabs[i]});
+ $("#bPrev").setAttribute("aria-label",v==="atlas"?L.prevSnap:L.prevEv);$("#bNext").setAttribute("aria-label",v==="atlas"?L.nextSnap:L.nextEv);
+ if(v!=="feed"&&!init&&S.sel&&sheet.hidden)S.sel=null;
+ requestAnimationFrame(()=>{size();if(v==="feed")renderFeed();schedule()})}
+document.querySelectorAll(".tabs button").forEach((b,i)=>b.onclick=()=>setView(["atlas","events","feed"][i]));
 /* =====================================================================
    PORNIRE
    ===================================================================== */
 new ResizeObserver(()=>{size();schedule()}).observe(stage);
 new ResizeObserver(()=>schedule()).observe(tlw);
-drawChips();applyTheme();
+drawChips();setView(S.view,true);applyTheme();
 if(S.mode==="3d"){zoom.scaleExtent([.75,14]);stage.classList.add("globe")}
 size();
 {const z=ls.get("zt",null);if(S.mode==="2d"&&W){if(z)svg.call(zoom.transform,d3.zoomIdentity.translate(z[0]*W,z[1]*H).scale(z[2]));else{const k=W<600?4.4:2.6,p=p2([24,46]);svg.call(zoom.transform,d3.zoomIdentity.translate(W/2-p[0]*k,H/2-p[1]*k).scale(k))}}}
@@ -491,6 +525,7 @@ setT(S.t);
  if(ph){phys=ph;rivers=topojson.feature(ph,ph.objects.rivers);lakes=topojson.feature(ph,ph.objects.lakes)}
  render();drawPhys();snapY=null;ensureSnap();
  if(S.native){await refreshPacks();for(const id of Object.keys(PK.inst))loadPack(id);if(Object.keys(PK.prog).length)pollPacks()}
+ if(S.view==="feed")renderFeed();
  if(!ls.get("intro",0))showIntro();
  schedule()})();
 }
