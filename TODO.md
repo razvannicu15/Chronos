@@ -58,3 +58,12 @@ Se adună aici; build-ul se face doar când spune Răzvan.
 - [x] Cehoslovacia lipsea din Cliopatria în 1969–1991 (teritoriul ei era pus în URSS): corectat la construirea hărților (tool/clio_coast.py, lista PATCH).
 - [x] Vecinii aveau aceeași culoare (ex. Grecia–Bulgaria–Iugoslavia): culorile se aleg acum astfel încât statele vecine să difere, păstrând culoarea unui stat de la un an la altul; scoase nuanțele de albastru apropiate de mare; paleta sepia mai contrastantă.
 - [x] Etichetele barelor din timeline nu mai ies din bară peste bara următoare (ex. „Imperiul Otoman” peste „Germania Nazistă”).
+
+## Data viitoare (plan aprobat, 6 dec 2026)
+1. [ ] Actualizări de pe serverul propriu (noraz.ro/apps/worldhistory/): interfața + datele se actualizează silențios (doar fișierele schimbate, pachete semnate); APK nou cu o atingere când se schimbă partea nativă; GitHub Actions urcă automat pe server.
+2. [ ] Conducători: secțiune în pagina statului (listă cu ani, cel din anul curent evidențiat) + bandă de domnii pe timeline când un stat e selectat (Wikidata P39 cu date).
+3. [ ] Categoria „Religie” (apariții, concilii, schisme, reforme, fondatori, sfinți).
+4. [ ] Dunga „fără stat” din nord: insule/fâșii mici → cel mai apropiat stat (<50 km); zone polare fără hașură; opțional etichete de popoare (Sami, Neneți…); comutator hașură în Setări.
+5. [ ] Compară doi ani; evoluția unui stat; trasee (campanii, călătorii, migrații); mod România; personalități pe hartă (naștere–moarte); Antichitate mai bogată; hărți descărcate pe epoci.
+6. [ ] Panteon (zei greci, romani, hinduși…): de decis — modul în World History sau aplicație separată (vezi recomandarea).
+Nu: quiz, widget, partajare.
