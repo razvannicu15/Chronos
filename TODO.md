@@ -12,3 +12,10 @@ Se adună aici; build-ul se face doar când spune Răzvan.
 ## Îmbunătățiri
 - [ ] **Viteza implicită la Play: ½×** (acum 1× e prea rapid ca să apuci să vezi ce se schimbă).
       În `app.js`: `speed:.5` în starea inițială și eticheta butonului „½×” la pornire.
+- [ ] **Banda „Oameni” din timeline e prea subțire și gri, nu se vede.**
+      Barele de oameni să fie ca celelalte (înălțime ~22 px, numele în interiorul barei), cu culoare clară
+      (de ex. culoarea de accent, nu gri), contrast bun în toate temele; eventual o mică iconiță de persoană.
+- [ ] **Când derulezi timeline-ul în sus/jos se deschide din greșeală un eveniment.**
+      Cauză: la derularea verticală Android trimite `pointercancel`, iar `upPtr()` îl tratează ca pe o atingere.
+      Fix: la `pointercancel` nu deschide nimic; deschide doar dacă degetul s-a mișcat < 8 px pe ambele axe
+      și atingerea a durat < 400 ms. Aceeași regulă și pentru bulele/punctele de pe hartă.
