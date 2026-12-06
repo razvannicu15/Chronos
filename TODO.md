@@ -49,4 +49,6 @@ Se adună aici; build-ul se face doar când spune Răzvan.
 - [x] Aplicația se numește „World History” (nume pe telefon, ecran de pornire, ghid, release-uri). Pachetul rămâne ro.noraz.chronos, ca să se instaleze peste versiunea existentă.
 - [x] Despre: „World History”, versiune + data build-ului, „Realizat de Răzvan Nicu”, surse (Cliopatria/Seshat, Wikidata, Wikipedia, Natural Earth, Google ML Kit).
 - [x] Harta era goală după 2024 (Cliopatria se oprește în 2024): granițele din 2024 rămân valabile până azi.
-- [ ] Actualizare automată a datelor fără APK nou: la pornire (pe Wi-Fi), aplicația verifică release-ul „data”; dacă core.json/manifest sunt mai noi, le descarcă în fundal și le folosește în locul celor din APK; reîmprospătează și pachetele deja descărcate care s-au schimbat. Fără internet, rămân datele existente.
+- [x] Actualizare automată a datelor fără APK nou: la pornire (pe Wi-Fi), aplicația verifică release-ul „data”; dacă core.json/manifest sunt mai noi, le descarcă în fundal și le folosește în locul celor din APK; reîmprospătează și pachetele deja descărcate care s-au schimbat. Fără internet, rămân datele existente.
+- [x] Etichetele statelor pe două rânduri când nu încap; nu mai intră sub butoanele hărții.
+- [x] Poligoanele pierdute la decupare (Norvegia 870, Africa Britanică 1885) se repară automat la construirea hărților.

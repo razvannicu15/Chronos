@@ -16,4 +16,5 @@ python3 tool/clio_chunks.py $W/s1.geojson $W/chunks $OUT/index.json
 for f in $W/chunks/*.geojson; do b=$(basename $f .geojson)
   $MS -i $f -clip $W/land.geojson -filter-slivers -o $OUT/$b.json format=topojson quantization=150000 >/dev/null
 done
+python3 tool/clio_fix.py "$SRC" $W/s1.geojson $W/land.geojson $OUT
 python3 tool/smooth_maps.py $OUT/c*.json

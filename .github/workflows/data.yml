@@ -36,11 +36,14 @@ jobs:
           PYTHONUNBUFFERED: "1"
           DATA_BUDGET_MIN: "70"
         run: python tool/build_data.py
+      - name: Nume RO pentru entitățile istorice
+        run: python tool/polity_ro.py || true
       - name: Publică release-ul „data”
         run: |
           gh release view data -R "$REPO" >/dev/null 2>&1 || \
             gh release create data -R "$REPO" --prerelease --title "Date Chronos" --notes "Pachete de date generate automat din Wikidata."
-          gh release upload data dist/packs/*.json.gz dist/packs/manifest.json atlas/data/core.json -R "$REPO" --clobber
+          gzip -9 -k -f atlas/data/core.json
+          gh release upload data dist/packs/*.json.gz dist/packs/manifest.json atlas/data/core.json atlas/data/core.json.gz atlas/data/polity_ro.json -R "$REPO" --clobber
           gh release edit data -R "$REPO" --notes "Date generate pe $(date -u +'%d.%m.%Y') din Wikidata. $(ls dist/packs/*.json.gz | wc -l) pachete."
-      - name: Pornește build-ul aplicației cu datele noi
-        run: gh workflow run build.yml -R "$REPO" --ref main
+      # Aplicația își ia singură datele noi din release-ul „data” (fără APK nou),
+      # așa că build-ul APK nu mai pornește automat la fiecare actualizare de date.

@@ -22,7 +22,7 @@ ro:{bc:"î.Hr.",mon:["ian","feb","mar","apr","mai","iun","iul","aug","sep","oct"
  entity:"Entitate politică",partOf:"Parte din",stateNote:"Teritoriu aproximativ (Cliopatria · Seshat). Mută timeline-ul ca să vezi cum se schimbă granițele.",noState:"Teritoriu fără stat documentat în acest an (triburi, populații nomade sau date lipsă).",search:"Caută evenimente, oameni, state…",savedT:"Salvate",recent:"Văzute recent",noSaved:"Nimic salvat încă. Deschide un eveniment și apasă „Salvează”.",noRes:"Niciun rezultat.",onMapNow:"pe harta",
  settings:"Setări",look:"ASPECT",theme:"Temă",themes:["Lumină","Întuneric","Pergament","Auto"],lang:"Limbă",mapS:"HARTĂ",cities:"Orașe",citiesS:"Cu numele din epoca respectivă, unde se știu",rivers:"Râuri și lacuri",cards:"Bule cu evenimente",cardsS:"Card cu imagine și dată, legat de loc",
  off:"DATE OFFLINE",auto:"Descarcă automat pe Wi-Fi",autoS:"Pachetul zonei pe care o explorezi se ia singur",incl:"Inclus în aplicație",inclS:"evenimente majore, oameni, state și orașe din toată lumea",dlAll:"Descarcă tot",get:"Descarcă",inst:"Instalat",del:"Șterge",used:"Spațiu folosit",cache:"Cache Wikipedia și imagini",clear:"Golește",onlyApp:"Pachetele se descarcă din aplicația Android.",noPacks:"Lista pachetelor apare după primul build de date.",ev:"evenimente",
- about:"DESPRE",ver:"Versiune",data:"Date",src:"Surse: hărți politice Cliopatria – Seshat Global History Databank (CC BY 4.0); evenimente, oameni și orașe din Wikidata (CC0); texte din Wikipedia (CC BY-SA); relief, râuri și coaste Natural Earth (domeniu public); traducere automată Google ML Kit. Granițele sunt aproximative.",made:"Realizat de",guide:"Revezi ghidul",
+ about:"DESPRE",ver:"Versiune",data:"Date",src:"Surse: hărți politice Cliopatria – Seshat Global History Databank (CC BY 4.0); evenimente, oameni și orașe din Wikidata (CC0); texte din Wikipedia (CC BY-SA); relief, râuri și coaste Natural Earth (domeniu public); traducere automată Google ML Kit. Granițele sunt aproximative.",made:"Realizat de",dataNew:"Au sosit evenimente noi. Se văd la următoarea deschidere a aplicației.",guide:"Revezi ghidul",
  goTo:"Mergi la data",go:"Mergi",today:"Azi",quick:[["Piramidele",-2560],["Grecia clasică",-450],["Roma lui Augustus",14],["Carol cel Mare",800],["Cruciadele",1150],["Renașterea",1500],["1600",1600],["Revoluțiile",1789],["1918",1918],["Al Doilea Război Mondial",1942],["1989",1989]],
  added:n=>`Am adăugat ${n} evenimente pentru zona aceasta`,dlStart:r=>`Descarc ${r} pe Wi-Fi…`,
  intro:[["Bun venit în World History","Un atlas al istoriei lumii: granițele, orașele și evenimentele se schimbă pe măsură ce derulezi timpul."],["Trei moduri","Atlas – hărțile politice ale fiecărei epoci. Evenimente – ce s-a întâmplat și unde. Cronologie – istoria citită ca o carte, cu harta lângă."],["Trage timeline-ul","Jos e discul timpului. Trage stânga–dreapta, ciupește pentru zoom (până la zile). ⏮ ⏭ sar la evenimentul anterior sau următor."],["Atinge orice","Atinge un eveniment, un stat sau o bară din timeline pentru detalii din Wikipedia. Apasă pe anul mare de sus ca să sari direct la o dată."]],next:"Mai departe",start:"Începe",
@@ -35,7 +35,7 @@ en:{bc:"BC",mon:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","No
  entity:"Political entity",partOf:"Part of",stateNote:"Approximate territory (Cliopatria · Seshat). Move the timeline to watch borders change.",noState:"No documented state here this year (tribes, nomadic peoples or missing data).",search:"Search events, people, states…",savedT:"Saved",recent:"Recently viewed",noSaved:"Nothing saved yet. Open an event and tap “Save”.",noRes:"No results.",onMapNow:"on the map",
  settings:"Settings",look:"APPEARANCE",theme:"Theme",themes:["Light","Dark","Parchment","Auto"],lang:"Language",mapS:"MAP",cities:"Cities",citiesS:"With period names where known",rivers:"Rivers and lakes",cards:"Event callouts",cardsS:"Card with image and date, linked to the place",
  off:"OFFLINE DATA",auto:"Auto-download on Wi-Fi",autoS:"The pack for the area you explore downloads itself",incl:"Included in the app",inclS:"major events, people, states and cities worldwide",dlAll:"Download all",get:"Download",inst:"Installed",del:"Delete",used:"Storage used",cache:"Wikipedia and image cache",clear:"Clear",onlyApp:"Packs download in the Android app.",noPacks:"The pack list appears after the first data build.",ev:"events",
- about:"ABOUT",ver:"Version",data:"Data",src:"Sources: political maps Cliopatria – Seshat Global History Databank (CC BY 4.0); events, people and cities from Wikidata (CC0); texts from Wikipedia (CC BY-SA); coasts, rivers and relief from Natural Earth (public domain); machine translation by Google ML Kit. Borders are approximate.",made:"Made by",guide:"Show the guide again",
+ about:"ABOUT",ver:"Version",data:"Data",src:"Sources: political maps Cliopatria – Seshat Global History Databank (CC BY 4.0); events, people and cities from Wikidata (CC0); texts from Wikipedia (CC BY-SA); coasts, rivers and relief from Natural Earth (public domain); machine translation by Google ML Kit. Borders are approximate.",made:"Made by",dataNew:"New events downloaded. They appear next time you open the app.",guide:"Show the guide again",
  goTo:"Go to date",go:"Go",today:"Today",quick:[["Pyramids",-2560],["Classical Greece",-450],["Augustus",14],["Charlemagne",800],["Crusades",1150],["Renaissance",1500],["1600",1600],["Revolutions",1789],["1918",1918],["World War II",1942],["1989",1989]],
  added:n=>`Added ${n} events for this area`,dlStart:r=>`Downloading ${r} on Wi-Fi…`,
  intro:[["Welcome to World History","An atlas of world history: borders, cities and events change as you scroll through time."],["Three modes","Atlas – the political maps of every era. Events – what happened and where. Chronology – history read like a book, with the map beside it."],["Drag the timeline","The bottom bar is the dial of time. Drag left–right, pinch to zoom (down to days). ⏮ ⏭ jump to the previous or next event."],["Tap anything","Tap an event, a state or a timeline bar for details from Wikipedia. Tap the big year at the top to jump to a date."]],next:"Next",start:"Start",
@@ -45,6 +45,12 @@ function fitYear(){const y=$(".yr"),b=$("#bWhen"),top=b.parentElement;if(!y||!to
  const room=top.clientWidth-[...top.children].filter(e=>e!==b).reduce((s,e)=>s+e.offsetWidth,0)-16;let fs=parseFloat(getComputedStyle(y).fontSize);
  while(y.scrollWidth>room&&fs>18){fs-=2;y.style.fontSize=fs+"px"}}
 addEventListener("resize",()=>fitYear());
+/* datele se actualizează singure în fundal (serverul local verifică release-ul „data”) */
+async function dataCheck(n){try{const j=await (await fetch("/api/data/status",{cache:"no-store"})).json();
+ if(j.state==="busy"&&(n||0)<12){setTimeout(()=>dataCheck((n||0)+1),20000);return}
+ if(j.state==="updated"&&ls.get("dataGenSeen","")!==j.gen){ls.set("dataGenSeen",j.gen);toast(L.dataNew)}}catch(e){}}
+/* zona butoanelor de pe hartă (zoom, straturi, glob), ca etichetele să nu intre sub ele */
+function ctlBox(){try{const c=document.querySelector(".mctl").getBoundingClientRect(),m=svg.node().getBoundingClientRect();if(c.width)return [c.left-m.left-6,c.top-m.top-6,W,c.bottom-m.top+6]}catch(e){}return [W-58,0,W,220]}
 function roman(n){const m=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];let r="";for(const [v,c] of m)while(n>=v){r+=c;n-=v}return r}
 let L=T.ro;
 const CATC={war:"#C24A44",pol:"#3C78C3",sci:"#23968A",cult:"#9558C2",expl:"#D97E26",rel:"#AE8726",nat:"#687890"};
@@ -205,7 +211,7 @@ const hit=(b,arr)=>arr.some(o=>!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]));
 function win(){const span=(tlw.clientWidth||600)/S.ppy;return Math.max(.04,span*.075)}
 const cardEls=new Map();
 function placeUI(){if(!W)return;
- const k=S.mode==="2d"?zt.k:zt.k*1.25,phone=W<600,evOn=S.view!=="atlas",boxes=[[0,0,W,50],[W-58,0,W,220],[0,H-38,Math.min(W,330),H]];
+ const k=S.mode==="2d"?zt.k:zt.k*1.25,phone=W<600,evOn=S.view!=="atlas",boxes=[[0,0,W,50],ctlBox(),[0,H-38,Math.min(W,330),H]];
  const y=yOf(S.t),w=win();
  /* 1. evenimente vizibile */
  const vis=[];const i0=lowerT(S.t-w),i1=lowerT(S.t+w);
@@ -228,10 +234,11 @@ function placeUI(){if(!W)return;
  for(const c of cards)boxes.push([c.x-7,c.y-7,c.x+7,c.y+7]);
  /* 5. state */
  const stOut=[];for(const Lb of labC){if(stOut.length>(phone?(evOn?28:45):(evOn?60:90)))break;const ap=Lb.a*k*k;if(ap<700)continue;const p=scr(Lb.c);if(!p)continue;
-  const fs=clamp(Math.sqrt(ap)*.06,11.5,phone?19:23),sp=fs*(ap>40000?.36:.16),wd=Lb.n.length*(fs*.7+sp),hh=fs*1.25;
-  if(wd>Math.max(Lb.len*k*2.5,84)&&ap<30000)continue;const ang=S.mode==="2d"?Lb.ang:0,ra=Math.abs(ang)*Math.PI/180;
+  const fs=clamp(Math.sqrt(ap)*.06,11,phone?19:23),sp=fs*(ap>40000?.36:.16),fitW=Math.max(Lb.len*k*2.5,84);let lines=[Lb.n],wd=Lb.n.length*(fs*.7+sp),hh=fs*1.25;
+  if(wd>fitW&&ap<30000){const w=Lb.n.split(" ");if(w.length<2)continue;let best=null;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(" "),b=w.slice(i).join(" "),m=Math.max(a.length,b.length);if(!best||m<best[2])best=[a,b,m]}
+   const w2=best[2]*(fs*.7+sp);if(w2>fitW)continue;lines=[best[0],best[1]];wd=w2;hh=fs*2.4}const ang=S.mode==="2d"?Lb.ang:0,ra=Math.abs(ang)*Math.PI/180;
   const bw=wd*Math.cos(ra)+hh*Math.sin(ra),bh=wd*Math.sin(ra)+hh*Math.cos(ra);{const nx=clamp(p[0],bw/2+4,W-bw/2-4);if(Math.abs(nx-p[0])<bw*.55)p[0]=nx}const b=[p[0]-bw/2,p[1]-bh/2,p[0]+bw/2,p[1]+bh/2];
-  if(b[0]<2||b[2]>W-2||b[1]<52||b[3]>H-2||hit(b,boxes))continue;boxes.push(b);stOut.push({x:p[0],y:p[1],n:Lb.n,fs,sp,ang})}
+  if(b[0]<2||b[2]>W-2||b[1]<52||b[3]>H-2||hit(b,boxes))continue;boxes.push(b);stOut.push({x:p[0],y:p[1],n:Lb.n,lines,fs,sp,ang:lines.length>1?0:ang})}
  /* 4. mări */
  const seaOut=[];if(phys){const lim=k<1.4?0:k<2.4?1:k<4?2:3;for(const s of phys.seas){if(s[4]>lim)continue;const p=scr([s[2],s[3]]);if(!p)continue;const txt=S.lang==="ro"?s[1]:s[0];const fs=s[4]===0?13:11.5,wd=txt.length*fs*.66;const b=[p[0]-wd/2,p[1]-10,p[0]+wd/2,p[1]+8];if(b[0]<0||b[2]>W||b[1]<50||hit(b,boxes))continue;boxes.push(b);seaOut.push({x:p[0],y:p[1],t:txt,fs})}}
  /* 6. orașe */
@@ -241,7 +248,7 @@ function placeUI(){if(!W)return;
    const wd=label.length*7.6+12,b=[p[0]-5,p[1]-10,p[0]+wd,p[1]+10];if(hit(b,boxes))continue;boxes.push(b);ctOut.push({x:p[0],y:p[1],n:label,cap:c.links>140})}}
  /* desen */
  gSeaL.selectAll("text").data(seaOut).join("text").attr("class","sea").attr("x",d=>d.x).attr("y",d=>d.y).style("font-size",d=>d.fs+"px").text(d=>d.t);
- gStL.selectAll("text").data(stOut).join("text").attr("class","sl").attr("transform",d=>`translate(${d.x},${d.y}) rotate(${d.ang})`).attr("dy","0.35em").style("font-size",d=>d.fs+"px").style("letter-spacing",d=>d.sp+"px").text(d=>d.n);
+ gStL.selectAll("text").data(stOut).join("text").attr("class","sl").attr("transform",d=>`translate(${d.x},${d.y}) rotate(${d.ang})`).attr("dy","0.35em").style("font-size",d=>d.fs+"px").style("letter-spacing",d=>d.sp+"px").each(function(d){const t=d3.select(this).text(null);if(d.lines.length<2){t.text(d.n);return}d.lines.forEach((l,i)=>t.append("tspan").attr("x",0).attr("dy",i?"1.15em":"-0.22em").text(l))});
  const cg=gCt.selectAll("g").data(ctOut).join(en=>{const x=en.append("g");x.append("circle").attr("r",3.2);x.append("text").attr("x",7).attr("dy","0.35em");return x});
  cg.attr("class",d=>"ct"+(d.cap?" cap":"")).attr("transform",d=>`translate(${d.x},${d.y})`).select("text").text(d=>d.n);
  gLdr.selectAll("path").data(cards).join("path").attr("class",d=>"ldr"+(d.e===S.sel?" on":"")).attr("d",d=>{const bx=clamp(d.x,d.l+10,d.l+CW-10),by=clamp(d.y,d.t,d.t+CH);return `M${d.x},${d.y}L${bx},${by}`});
@@ -595,7 +602,7 @@ size();
 {const z=ls.get("zt",null);if(S.mode==="2d"&&W){if(z)svg.call(zoom.transform,d3.zoomIdentity.translate(z[0]*W,z[1]*H).scale(z[2]));else{const k=W<600?4.4:2.6,p=p2([24,46]);svg.call(zoom.transform,d3.zoomIdentity.translate(W/2-p[0]*k,H/2-p[1]*k).scale(k))}}}
 setT(S.t);
 (async()=>{
- try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),700);const j=await (await fetch("/api/ping",{signal:ctl.signal,cache:"no-store"})).json();S.native=!!j.native;S.ver=j.version||"";S.date=j.date||"";if(j.auto!=null)S.auto=!!j.auto}catch(e){}
+ try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),700);const j=await (await fetch("/api/ping",{signal:ctl.signal,cache:"no-store"})).json();S.native=!!j.native;S.ver=j.version||"";if(S.native)setTimeout(dataCheck,25000);S.date=j.date||"";if(j.auto!=null)S.auto=!!j.auto}catch(e){}
  const [core,man,ph,lnd]=await Promise.all([fetch("data/core.json").then(r=>r.json()),fetch("data/manifest.json").then(r=>r.json()).catch(()=>null),fetch("data/physical.json").then(r=>r.json()).catch(()=>null),fetch("maps/land.json").then(r=>r.json()).catch(()=>null)]);
  GEN=core.gen||"";PK.man=man;
  SP=core.spans.map(mkSp);PP=core.people.map(mkPp);CT=core.cities.map(mkCt).sort((a,b)=>b.links-a.links);

@@ -53,7 +53,8 @@ class LocalServer {
 
   HttpServer? _server;
   int port = 0;
-  late Directory _packs, _cache;
+  late Directory _packs, _cache, _data;
+  String _dataState = '';
   late File _settings;
   final Map<String, double> _progress = {};
   final _client = http.Client();
@@ -152,6 +153,7 @@ class LocalServer {
     final dir = await getApplicationSupportDirectory();
     _packs = Directory('${dir.path}/packs')..createSync(recursive: true);
     _cache = Directory('${dir.path}/cache')..createSync(recursive: true);
+    _data = Directory('${dir.path}/data')..createSync(recursive: true);
     _settings = File('${dir.path}/settings.json');
     if (_settings.existsSync()) {
       try {
@@ -172,6 +174,7 @@ class LocalServer {
     port = _server!.port;
     await _trInit();
     if (!_trReady) unawaited(_trDownload(force: false));
+    unawaited(_dataInit().then((_) => _dataUpdate()));
     _server!.listen((r) => _handle(r).catchError((Object e) {
           try {
             r.response.statusCode = 500;
@@ -197,6 +200,11 @@ class LocalServer {
     final q = r.uri.queryParameters;
     if (path == '/api/ping') return _json(r, {'native': true, 'version': appVersion, 'date': buildDate, 'auto': auto});
     if (path == '/api/packs') return _json(r, await _status());
+    if (path == '/api/data/status') return _json(r, {'gen': await _gen(), 'state': _dataState});
+    if (path == '/api/data/update') {
+      unawaited(_dataUpdate(force: true));
+      return _json(r, {'ok': true});
+    }
     if (path == '/api/translate/status') return _json(r, {'ready': _trReady, 'busy': _trBusy, 'error': _trError, 'cached': _trCache.length});
     if (path == '/api/translate/download') {
       unawaited(_trDownload(force: q['force'] == '1'));
@@ -265,6 +273,16 @@ class LocalServer {
     var p = path == '/' ? '/index.html' : path;
     p = Uri.decodeComponent(p);
     if (p.contains('..')) return _notFound(r);
+    // date actualizate automat (mai noi decât cele din APK)
+    if (_dataFiles.contains(p)) {
+      final f = File('${_data.path}/${p.substring(6)}');
+      if (f.existsSync()) {
+        r.response.headers.set('Content-Type', mimeFor(p));
+        r.response.headers.set('Cache-Control', 'no-store');
+        await r.response.addStream(f.openRead());
+        return r.response.close();
+      }
+    }
     try {
       final data = await rootBundle.load('atlas$p');
       r.response.headers.set('Content-Type', mimeFor(p));
@@ -338,6 +356,95 @@ class LocalServer {
     } finally {
       if (tmp.existsSync()) tmp.deleteSync();
       _progress.remove(id);
+    }
+  }
+
+  // ---------- actualizare automată a datelor (fără APK nou) ----------
+  static const _dataFiles = {'/data/core.json', '/data/manifest.json', '/data/polity_ro.json'};
+
+  Future<String> _bundledGen() async {
+    try {
+      return '${(jsonDecode(await rootBundle.loadString('atlas/data/manifest.json')) as Map)['gen'] ?? ''}';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  Future<String> _gen() async {
+    final f = File('${_data.path}/manifest.json');
+    if (f.existsSync()) {
+      try {
+        return '${(jsonDecode(f.readAsStringSync()) as Map)['gen'] ?? ''}';
+      } catch (_) {}
+    }
+    return _bundledGen();
+  }
+
+  /// Un APK mai nou poate aduce date mai noi decât cele descărcate: atunci le ștergem pe cele vechi.
+  Future<void> _dataInit() async {
+    final f = File('${_data.path}/manifest.json');
+    if (!f.existsSync()) return;
+    final b = await _bundledGen();
+    String d = '';
+    try {
+      d = '${(jsonDecode(f.readAsStringSync()) as Map)['gen'] ?? ''}';
+    } catch (_) {}
+    if (d.compareTo(b) <= 0) {
+      for (final x in _data.listSync()) {
+        if (x is File) x.deleteSync();
+      }
+    }
+  }
+
+  Future<List<int>?> _get(String name) async {
+    try {
+      final res = await _client.get(Uri.parse('$_base$name'), headers: {'User-Agent': userAgent}).timeout(const Duration(seconds: 40));
+      return res.statusCode == 200 ? res.bodyBytes : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _dataUpdate({bool force = false}) async {
+    if (_dataState == 'busy' || (!auto && !force)) return;
+    _dataState = 'busy';
+    try {
+      final mb = await _get('manifest.json');
+      if (mb == null) throw const HttpException('manifest');
+      final man = jsonDecode(utf8.decode(mb)) as Map;
+      final gen = '${man['gen'] ?? ''}';
+      if (gen.compareTo(await _gen()) > 0) {
+        final gz = await _get('core.json.gz');
+        final raw = gz != null ? gzip.decode(gz) : await _get('core.json');
+        if (raw == null) throw const HttpException('core');
+        final core = jsonDecode(utf8.decode(raw)) as Map; // validează înainte de a înlocui
+        if (core['ev'] == null && core['events'] == null && core.length < 3) throw const FormatException('core');
+        await File('${_data.path}/core.json.part').writeAsBytes(raw, flush: true);
+        await File('${_data.path}/core.json.part').rename('${_data.path}/core.json');
+        final pr = await _get('polity_ro.json');
+        if (pr != null) {
+          try {
+            jsonDecode(utf8.decode(pr));
+            await File('${_data.path}/polity_ro.json').writeAsBytes(pr, flush: true);
+          } catch (_) {}
+        }
+        await File('${_data.path}/manifest.json').writeAsBytes(mb, flush: true); // ultimul: marchează actualizarea completă
+        _dataState = 'updated';
+      } else {
+        _dataState = 'current';
+      }
+      // pachetele deja descărcate care au o versiune mai nouă (doar pe Wi-Fi)
+      if (await _wifi()) {
+        for (final f in _packs.listSync()) {
+          if (f is! File || !f.path.endsWith('.meta')) continue;
+          try {
+            final m = jsonDecode(f.readAsStringSync()) as Map;
+            if ('${m['gen'] ?? ''}'.compareTo(gen) < 0) await _download('${m['id']}');
+          } catch (_) {}
+        }
+      }
+    } catch (_) {
+      _dataState = 'error';
     }
   }
 
