@@ -164,7 +164,7 @@ class LocalServer {
     try {
       final data = await rootBundle.load('atlas$p');
       r.response.headers.set('Content-Type', mimeFor(p));
-      r.response.headers.set('Cache-Control', p.endsWith('.html') ? 'no-cache' : 'max-age=86400');
+      r.response.headers.set('Cache-Control', 'no-store'); // după actualizare se încarcă mereu fișierele noi
       r.response.add(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
       await r.response.close();
     } catch (_) {

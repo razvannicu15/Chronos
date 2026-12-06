@@ -8,6 +8,7 @@ import 'local_server.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   runApp(const ChronosApp());
 }
 
@@ -48,7 +49,9 @@ class _AtlasScreenState extends State<AtlasScreen> {
 
   Future<void> _boot() async {
     await _server.start();
-    final c = WebViewController()
+    final c = WebViewController();
+    await c.clearCache(); // codul atlasului vine din APK; nu păstra versiuni vechi
+    c
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(_bg)
       ..setNavigationDelegate(NavigationDelegate(
@@ -58,7 +61,10 @@ class _AtlasScreenState extends State<AtlasScreen> {
           if (u != null) launchUrl(u, mode: LaunchMode.externalApplication);
           return NavigationDecision.prevent;
         },
-        onPageFinished: (_) => setState(() => _ready = true),
+        onPageFinished: (_) {
+          setState(() => _ready = true);
+          _sendInsets();
+        },
       ));
     final p = c.platform;
     if (p is AndroidWebViewController) {
@@ -73,10 +79,11 @@ class _AtlasScreenState extends State<AtlasScreen> {
     final hex = bg.replaceAll('#', '').trim();
     final color = hex.length == 6 ? Color(int.parse('FF$hex', radix: 16)) : (dark ? const Color(0xFF171A21) : Colors.white);
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
-      statusBarColor: color,
+      statusBarColor: Colors.transparent,
+      systemNavigationBarContrastEnforced: false,
       statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
       statusBarBrightness: dark ? Brightness.dark : Brightness.light,
-      systemNavigationBarColor: color,
+      systemNavigationBarColor: Colors.transparent,
       systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
     ));
     if (mounted) {
@@ -88,6 +95,22 @@ class _AtlasScreenState extends State<AtlasScreen> {
       _bg = color;
       _dark = dark;
     }
+  }
+
+  /// Barele sistemului desenate peste pagină: îi spunem atlasului cât spațiu să lase.
+  void _sendInsets() {
+    final c = _web;
+    if (c == null || !mounted) return;
+    final p = MediaQuery.of(context).viewPadding;
+    c.runJavaScript("document.documentElement.style.setProperty('--sat','${p.top}px');"
+        "document.documentElement.style.setProperty('--sab','${p.bottom}px');"
+        "window.dispatchEvent(new Event('resize'));");
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sendInsets();
   }
 
   Future<void> _back() async {
@@ -109,7 +132,7 @@ class _AtlasScreenState extends State<AtlasScreen> {
       },
       child: Scaffold(
         backgroundColor: _bg,
-        body: SafeArea(
+        body: SizedBox.expand(
           child: Stack(children: [
             if (_web != null) WebViewWidget(controller: _web!),
             if (!_ready)

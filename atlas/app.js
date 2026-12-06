@@ -51,9 +51,9 @@ const PAL={light:["#E8D6B3","#C9DEBE","#D4CAE6","#F0C6B4","#C2D9E7","#E3DDAB","#
 
 /* ---------- stare ---------- */
 const S={t:ls.get("t",1656.5),ppy:ls.get("ppy",3),mode:ls.get("mode","2d"),themeSel:ls.get("theme","auto"),theme:"light",lang:ls.get("lang","ro"),
- filt:new Set(ls.get("filt",Object.keys(CATC))),sel:null,selState:null,saved:new Set(ls.get("saved",[])),recent:ls.get("recent",[]),
+ filt:new Set(ls.get("v",0)<2?Object.keys(CATC):ls.get("filt",Object.keys(CATC))),sel:null,selState:null,saved:new Set(ls.get("saved",[])),recent:ls.get("recent",[]),
  playing:false,speed:1,cities:ls.get("cities",true),rivers:ls.get("rivers",true),cards:ls.get("cards",true),view:ls.get("view","events"),auto:ls.get("auto",true),native:false,ver:""};
-L=T[S.lang]||T.ro;document.documentElement.lang=S.lang;
+L=T[S.lang]||T.ro;document.documentElement.lang=S.lang;ls.set("v",2);
 
 /* ---------- date ---------- */
 let EV=[],SP=[],PP=[],CT=[],BYID=new Map(),QSEEN=new Set(),GEN="";
@@ -93,7 +93,7 @@ let toastT=0;function toast(s){const el=$("#toast");el.textContent=s;el.classLis
 
 /* ---------- filtre ---------- */
 function drawChips(){$("#chips").innerHTML=Object.keys(CATC).map(k=>`<button class="chip" data-c="${k}" aria-pressed="${S.filt.has(k)}"><i style="background:${CATC[k]}"></i>${L.cat[k]}</button>`).join("")}
-$("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const c=b.dataset.c;if(S.filt.has(c)&&S.filt.size===Object.keys(CATC).length){S.filt=new Set([c])}else{S.filt.has(c)?S.filt.delete(c):S.filt.add(c);if(!S.filt.size)S.filt=new Set(Object.keys(CATC))}ls.set("filt",[...S.filt]);drawChips();if(S.view==="feed")renderFeed();schedule()};
+$("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const c=b.dataset.c;S.filt.has(c)?S.filt.delete(c):S.filt.add(c);if(!S.filt.size)S.filt=new Set(Object.keys(CATC));ls.set("filt",[...S.filt]);drawChips();if(S.view==="feed")renderFeed();schedule()};
 
 /* =====================================================================
    HARTA
@@ -208,7 +208,7 @@ function placeUI(){if(!W)return;
   if(b[0]<2||b[2]>W-2||b[1]<52||b[3]>H-2||hit(b,boxes))continue;boxes.push(b);stOut.push({x:p[0],y:p[1],n:Lb.n,fs,sp,ang})}
  /* 6. orașe */
  const ctOut=[];if(S.cities){const lim=Math.round((phone?10:20)*(evOn?1:1.6)*Math.pow(k,1.35));let n=0;
-  for(const c of CT){if(n>=lim)break;if(c.inc!=null&&c.inc>y)continue;if(c.dis!=null&&c.dis<y)continue;n++;const p=scr([c.lon,c.lat]);if(!p||p[0]<0||p[0]>W||p[1]<50||p[1]>H)continue;
+  for(const c of CT){if(n>=lim)break;if(c.inc!=null?c.inc>y:y<1200)continue;if(c.dis!=null&&c.dis<y)continue;n++;const p=scr([c.lon,c.lat]);if(!p||p[0]<0||p[0]>W||p[1]<50||p[1]>H)continue;
    let label=nm(c);for(const h of c.names){if(y<=h[1]){label=h[0];break}}
    const wd=label.length*7.6+12,b=[p[0]-5,p[1]-10,p[0]+wd,p[1]+10];if(hit(b,boxes))continue;boxes.push(b);ctOut.push({x:p[0],y:p[1],n:label,cap:c.links>140})}}
  /* desen */
