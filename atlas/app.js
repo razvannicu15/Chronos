@@ -157,7 +157,7 @@ fetch("data/polity_ro.json").then(r=>r.json()).then(j=>{PRO=j||{};if(feats.lengt
 function clioIdx(){return CLIO||(CLIO=fetch("maps/clio/index.json").then(r=>r.json()).then(j=>{j.set=new Set(j.chunks);CHG=j.changes;return j}))}
 const chunkOf=y=>Math.floor(y/100),yKey=()=>Math.floor(S.t);
 function loadMap(c){if(mapCache[c])return mapCache[c];
- return mapCache[c]=fetch("maps/clio/c"+c+".json").then(r=>r.json()).then(t=>{loadedC.add(c);return topojson.feature(t,Object.values(t.objects)[0]).features.filter(f=>f.geometry).map(f=>{const p=f.properties;p.NAME=p.Name;p.from=p.FromYear;p.to=p.ToYear;p.wp=p.Wikipedia||p.Name;p.qid=p.Wikidata;return f})}).catch(()=>{delete mapCache[c];return null})}
+ return mapCache[c]=fetch("maps/clio/c"+c+".json").then(r=>r.json()).then(t=>{loadedC.add(c);return topojson.feature(t,Object.values(t.objects)[0]).features.filter(f=>f.geometry).map(f=>{const p=f.properties;p.NAME=p.Name;p.from=p.FromYear;p.to=p.ToYear>=2024?9999:p.ToYear;p.wp=p.Wikipedia||p.Name;p.qid=p.Wikidata;return f})}).catch(()=>{delete mapCache[c];return null})}
 /* numele unei entități: eticheta RO din Wikidata (când articolul e chiar entitatea), altfel regulile proprii */
 function pName(pr){const n=pr.NAME;if(S.lang!=="ro")return n;const D=window.RO_STATES||{},w=PRO[pr.qid];if(D[n])return D[n];
  if(w&&w[0]&&!pr.Wikipedia)return w[0];const P=window.RO_POL||{};if(P[n])return P[n];const r=window.roState?window.roState(n):n;if(r!==n)return r;return w&&w[0]&&!/^\w+ \(|perioad|period/i.test(w[0])?w[0]:n}
@@ -411,7 +411,7 @@ function fitFeature(f){const geo=f.geometry;const polys=geo.type==="MultiPolygon
  svg.transition().duration(750).call(zoom.transform,d3.zoomIdentity.translate(W/2-cx*k,cy-cyb*k).scale(k))}
 function openState(d,ll){const pr=d.properties,n=pr.NAME;if(!n)return;const nRo=pName(pr);S.selState=n;S.sel=null;gSt.selectAll("path").classed("on",x=>x.properties.NAME===n);
  const roT=PRO[pr.qid]&&PRO[pr.qid][1]||null,fake={ten:pr.wp,tro:roT,en:n,ro:nRo};
- showSheet(`<i style="background:${css("--acc")}"></i><span>${L.entity}</span><span style="color:var(--mut)">· ${esc(fmtY(pr.from))} – ${pr.to>=2024?L.today:esc(fmtY(pr.to))}</span>`,nRo,
+ showSheet(`<i style="background:${css("--acc")}"></i><span>${L.entity}</span><span style="color:var(--mut)">· ${esc(fmtY(pr.from))} – ${pr.to>=9999?L.today:esc(fmtY(pr.to))}</span>`,nRo,
   `${pr.MemberOf&&pName({NAME:pr.MemberOf})!==nRo&&pr.MemberOf!==n?`<p class="desc">${L.partOf}: <b>${esc(S.lang==="ro"&&window.roState?window.roState(pr.MemberOf):pr.MemberOf)}</b></p>`:""}<div id="wk"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
   <div class="acts"><a class="act" data-ext href="${esc(`https://en.wikipedia.org/wiki/${encodeURIComponent(pr.wp.replace(/ /g,"_"))}`)}">${ICO(IC.ext)}Wikipedia</a><a class="act" data-ext href="${esc(roT?`https://ro.wikipedia.org/wiki/${encodeURIComponent(roT.replace(/ /g,"_"))}`:`https://ro.wikipedia.org/w/index.php?search=${encodeURIComponent(nRo)}`)}">${ICO(IC.ext)}Wiki RO</a><button class="act" data-a="close">${ICO(IC.x)}OK</button></div>
   ${ll?`<div class="secT">${L.whoT}</div><div id="who"><button class="btn2" data-a="who" style="width:100%">${ICO('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>')} ${L.whoBtn}</button></div>`:""}
