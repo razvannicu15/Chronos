@@ -160,7 +160,7 @@ function loadMap(c){if(mapCache[c])return mapCache[c];
  return mapCache[c]=fetch("maps/clio/c"+c+".json").then(r=>r.json()).then(t=>{loadedC.add(c);return topojson.feature(t,Object.values(t.objects)[0]).features.filter(f=>f.geometry).map(f=>{const p=f.properties;p.NAME=p.Name;p.from=p.FromYear;p.to=p.ToYear;p.wp=p.Wikipedia||p.Name;p.qid=p.Wikidata;return f})}).catch(()=>{delete mapCache[c];return null})}
 /* numele unei entități: eticheta RO din Wikidata (când articolul e chiar entitatea), altfel regulile proprii */
 function pName(pr){const n=pr.NAME;if(S.lang!=="ro")return n;const D=window.RO_STATES||{},w=PRO[pr.qid];if(D[n])return D[n];
- if(w&&w[0]&&!pr.Wikipedia)return w[0];const r=window.roState?window.roState(n):n;if(r!==n)return r;return w&&w[0]&&!/^\w+ \(|perioad|period/i.test(w[0])?w[0]:n}
+ if(w&&w[0]&&!pr.Wikipedia)return w[0];const P=window.RO_POL||{};if(P[n])return P[n];const r=window.roState?window.roState(n):n;if(r!==n)return r;return w&&w[0]&&!/^\w+ \(|perioad|period/i.test(w[0])?w[0]:n}
 let snapTimer=0;
 async function doSnap(){const ix=await clioIdx();const y=yKey(),c=chunkOf(y);
  if(!ix.set.has(c)){apply([],y);return}

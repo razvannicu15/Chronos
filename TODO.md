@@ -45,3 +45,4 @@ Se adună aici; build-ul se face doar când spune Răzvan.
 - [x] Anul din antet (ex. „2560 î.Hr.”) rămâne pe un rând; se micșorează singur la font de sistem mărit. La fel în roata de dată.
 - [x] Hașura pentru teritoriu fără stat: mult mai discretă și nu se mai mărește la zoom.
 - [x] Atingerea unei țări în Atlas încadrează harta pe țara respectivă, deasupra foii cu detalii.
+- [x] Nume de state rămase în engleză (ex. „Lower Egypt”, „Gutian Dynasty”): 905 nume traduse în ro_polities.js; restul (~60) sunt nume proprii (Qin, Wei, Chenla…).
