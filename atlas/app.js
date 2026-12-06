@@ -59,8 +59,9 @@ L=T[S.lang]||T.ro;document.documentElement.lang=S.lang;ls.set("v",2);
 let EV=[],SP=[],PP=[],CT=[],BYID=new Map(),QSEEN=new Set(),GEN="";
 const nm=o=>S.lang==="ro"?(o.ro||o.en):(o.en||o.ro);
 const fracT=(y,m,d)=>y+(m?(m-1+(d?(d-1)/31:.5))/12:.5);
-function mkEv(a,src){return{id:"e"+a[0],q:a[0],y:a[1],m:a[2],d:a[3],t:fracT(a[1],a[2],a[3]),cat:a[4],lat:a[5],lon:a[6],ro:a[7],en:a[8],dro:a[9],den:a[10],tro:a[11],ten:a[12],img:a[13],links:a[14],ey:a[15],k:"ev",src}}
-function mkSp(a){return{id:"s"+a[0],q:a[0],s:a[1],e:a[2],g:a[3],cat:a[4],ro:a[5],en:a[6],desc:a[7],tro:a[8],ten:a[9],links:a[10],img:a[11],k:"sp"}}
+const roFix=(ro,en)=>(!ro||ro===en)&&window.roTitle?window.roTitle(en||ro):ro;
+function mkEv(a,src){return{id:"e"+a[0],q:a[0],y:a[1],m:a[2],d:a[3],t:fracT(a[1],a[2],a[3]),cat:a[4],lat:a[5],lon:a[6],ro:roFix(a[7],a[8]),en:a[8],dro:a[9],den:a[10],tro:a[11],ten:a[12],img:a[13],links:a[14],ey:a[15],k:"ev",src}}
+function mkSp(a){return{id:"s"+a[0],q:a[0],s:a[1],e:a[2],g:a[3],cat:a[4],ro:roFix(a[5],a[6]),en:a[6],desc:a[7],tro:a[8],ten:a[9],links:a[10],img:a[11],k:"sp"}}
 function mkPp(a){return{id:"p"+a[0],q:a[0],s:a[1],e:a[2]==null?(a[1]>1920?2026:a[1]+60):a[2],alive:a[2]==null&&a[1]>1920,ro:a[3],en:a[4],desc:a[5],tro:a[6],ten:a[7],img:a[8],links:a[9],lat:a[10],lon:a[11],g:"ppl",cat:"ppl",k:"pp"}}
 function mkCt(a){return{q:a[0],lat:a[1],lon:a[2],ro:a[3],en:a[4],links:a[5],inc:a[6],dis:a[7],names:a[8]||[]}}
 function addEvents(list){let n=0;for(const e of list){if(QSEEN.has(e.id))continue;QSEEN.add(e.id);EV.push(e);BYID.set(e.id,e);n++}EV.sort((a,b)=>a.t-b.t);return n}
@@ -163,7 +164,7 @@ function buildLabels(){const pa=d3.geoPath(p2);labC=[];
   const pts=best.coordinates[0].map(c=>p2(c)).filter(Boolean);let mx=0,my=0;pts.forEach(p=>{mx+=p[0];my+=p[1]});mx/=pts.length;my/=pts.length;
   let sxx=0,syy=0,sxy=0;pts.forEach(p=>{const dx=p[0]-mx,dy=p[1]-my;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy});
   let ang=.5*Math.atan2(2*sxy,sxx-syy)*180/Math.PI;ang=clamp(ang,-32,32);const elong=Math.sqrt((sxx+syy+Math.sqrt((sxx-syy)**2+4*sxy*sxy))/(sxx+syy-Math.sqrt((sxx-syy)**2+4*sxy*sxy)+1e-9));
-  labC.push({n,c:d3.geoCentroid(best),a,ang:elong>1.6?ang:0,len:Math.sqrt(sxx/pts.length+syy/pts.length)*2.2})}
+  labC.push({n:S.lang==="ro"&&window.roState?window.roState(n):n,c:d3.geoCentroid(best),a,ang:elong>1.6?ang:0,len:Math.sqrt(sxx/pts.length+syy/pts.length)*2.2})}
  labC.sort((a,b)=>b.a-a.a)}
 
 /* ---------- fizic (râuri, lacuri, mări) ---------- */
@@ -209,7 +210,7 @@ function placeUI(){if(!W)return;
  /* 6. orașe */
  const ctOut=[];if(S.cities){const lim=Math.round((phone?10:20)*(evOn?1:1.6)*Math.pow(k,1.35));let n=0;
   for(const c of CT){if(n>=lim)break;if(c.inc!=null?c.inc>y:y<1200)continue;if(c.dis!=null&&c.dis<y)continue;n++;const p=scr([c.lon,c.lat]);if(!p||p[0]<0||p[0]>W||p[1]<50||p[1]>H)continue;
-   let label=nm(c);for(const h of c.names){if(y<=h[1]){label=h[0];break}}
+   let label=nm(c);for(const h of c.names){if(y<=h[1]&&h[0].split(" ").length<=2){label=h[0];break}}
    const wd=label.length*7.6+12,b=[p[0]-5,p[1]-10,p[0]+wd,p[1]+10];if(hit(b,boxes))continue;boxes.push(b);ctOut.push({x:p[0],y:p[1],n:label,cap:c.links>140})}}
  /* desen */
  gSeaL.selectAll("text").data(seaOut).join("text").attr("class","sea").attr("x",d=>d.x).attr("y",d=>d.y).style("font-size",d=>d.fs+"px").text(d=>d.t);
@@ -349,9 +350,9 @@ function openSpan(s){S.sel=s;pushRecent(s);const isP=s.k==="pp";
   ${actions(s,`<button class="act" data-a="start">${ICO(IC.clock)}${esc(fmtY(s.s))}</button>`)}
   <div class="secT">${L.during.toUpperCase()}</div>${inside.length?`<div class="rel">${inside.slice(0,10).sort((a,b)=>a.t-b.t).map(relItem).join("")}</div>`:`<p class="note">${L.none}</p>`}`);
  fillWiki(s,s.desc);if(isP&&s.lat!=null)flyTo(s.lon,s.lat);schedule()}
-function openState(d){const n=d.properties.NAME;if(!n)return;S.selState=n;S.sel=null;gSt.selectAll("path").classed("on",x=>x.properties.NAME===n);
- const sub=d.properties.SUBJECTO&&d.properties.SUBJECTO!==n?d.properties.SUBJECTO:null;const fake={ten:n,tro:null,en:n,ro:n};
- showSheet(`<i style="background:${css("--acc")}"></i><span>${L.entity}</span><span style="color:var(--mut)">· ${L.borders} ${esc(fmtY(snapY))}</span>`,n,
+function openState(d){const n=d.properties.NAME;if(!n)return;const nRo=S.lang==="ro"&&window.roState?window.roState(n):n;S.selState=n;S.sel=null;gSt.selectAll("path").classed("on",x=>x.properties.NAME===n);
+ const sub0=d.properties.SUBJECTO&&d.properties.SUBJECTO!==n?d.properties.SUBJECTO:null,sub=sub0&&S.lang==="ro"&&window.roState?window.roState(sub0):sub0;const fake={ten:n,tro:null,en:n,ro:n};
+ showSheet(`<i style="background:${css("--acc")}"></i><span>${L.entity}</span><span style="color:var(--mut)">· ${L.borders} ${esc(fmtY(snapY))}</span>`,nRo,
   `${sub?`<p class="desc">${L.partOf}: <b>${esc(sub)}</b></p>`:""}<div id="wk"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
   <div class="acts"><a class="act" data-ext href="${esc(`https://en.wikipedia.org/wiki/${encodeURIComponent(n.replace(/ /g,"_"))}`)}">${ICO(IC.ext)}Wikipedia</a><a class="act" data-ext href="${esc(`https://ro.wikipedia.org/w/index.php?search=${encodeURIComponent(n)}`)}">${ICO(IC.ext)}Wiki RO</a><button class="act" data-a="close">${ICO(IC.x)}OK</button></div>
   <p class="note">${L.stateNote}</p>`);
@@ -468,7 +469,7 @@ $("#setB").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
  else if(b.dataset.del){if(b.dataset.confirm){await api("/api/packs/delete?id="+b.dataset.del,{method:"POST"}).catch(()=>{});PK.loaded.delete(b.dataset.del);await refreshPacks();renderSet()}else{b.dataset.confirm=1;b.classList.remove("ok");b.innerHTML=ICO(IC.tr)+L.del}}
  else if(b.dataset.clear){await api("/api/cache/clear",{method:"POST"}).catch(()=>{});await refreshPacks();renderSet()}
  else if(b.dataset.guide){closeOv();showIntro()}};
-function relabel(){setView(S.view,true);drawChips();setT(S.t);if(snapY!=null)snapLabel();for(const el of cardEls.values())el.remove();cardEls.clear();schedule();if(!sheet.hidden&&S.sel&&S.sel.k)openItem(S.sel,false)}
+function relabel(){buildLabels();setView(S.view,true);drawChips();setT(S.t);if(snapY!=null)snapLabel();for(const el of cardEls.values())el.remove();cardEls.clear();schedule();if(!sheet.hidden&&S.sel&&S.sel.k)openItem(S.sel,false)}
 
 /* ---------- ghid la prima pornire ---------- */
 function showIntro(){let i=0;const draw=()=>{const s=L.intro[i];$("#intro").innerHTML=`<div style="display:flex;gap:6px;margin-bottom:16px">${L.intro.map((_,j)=>`<i style="height:4px;flex:1;border-radius:2px;background:${j<=i?"var(--acc)":"var(--line)"}"></i>`).join("")}</div>
@@ -485,7 +486,7 @@ window.chronosBack=()=>{if(closeOv())return true;if(!sheet.hidden){closeSheet();
 const flist=$("#flist");let feedLo=0,feedHi=0,feedCur=null,feedFly=0,feedPause=false;
 const feedOk=e=>S.filt.has(e.cat);
 function fItem(e,prevC){let h="";
- const desc=(S.lang==="ro"?(e.dro||e.den):(e.den||e.dro))||"";const im=e.img&&(S.native||navigator.onLine)?`<img alt="" loading="lazy" src="${esc(imgURL(commons(e.img)))}" onerror="this.remove()">`:"";
+ const desc=(S.lang==="ro"?e.dro:(e.den||e.dro))||"";const im=e.img&&(S.native||navigator.onLine)?`<img alt="" loading="lazy" src="${esc(imgURL(commons(e.img)))}" onerror="this.remove()">`:"";
  const day=e.m?(e.d?e.d+" ":"")+L.mon[e.m-1]:"";
  h+=`<button class="fi${e===S.sel?" on":""}" data-id="${e.id}"><div class="fd"><b>${esc(fmtY(e.y))}</b><small>${esc(day)}</small></div><div class="ft"><span class="fc"><i style="background:${CATC[e.cat]}"></i>${L.cat[e.cat]}</span><strong>${esc(nm(e))}</strong>${desc?`<p>${esc(desc.charAt(0).toUpperCase()+desc.slice(1))}</p>`:""}</div>${im}</button>`;return{h}}
 function centOf(y){return y>0?Math.floor((y-1)/100)+1:-Math.floor((-y-1)/100)-1}

@@ -45,7 +45,7 @@ WAR_CLASSES = ["Q198", "Q8465", "Q103495"]
 STATE_CLASSES = ["Q3024240", "Q48349", "Q12759805", "Q28171280"]
 PERIOD_CLASSES = ["Q11514315", "Q6428674"]
 CITY_CLASSES = ["Q515", "Q1549591", "Q200250", "Q15661340", "Q5119", "Q1637706"]
-LATIN_LANGS = {"ro", "en", "de", "la", "hu", "tr", "it", "fr", "pl", "es", "pt", "nl", "cs", "hr", "sq", "sk", "sl"}
+LATIN_LANGS = {"ro", "en", "de", "hu", "tr", "it", "fr", "pl", "es", "pt", "nl", "cs", "hr", "sq", "sk", "sl"}
 
 
 T0 = time.time()
