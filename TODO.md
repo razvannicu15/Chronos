@@ -23,3 +23,20 @@ Se adună aici; build-ul se face doar când spune Răzvan.
 ## Rezolvat în build-ul curent
 - Traducere: modelul de română se descarcă la pornire (pe Wi-Fi), fără descărcarea separată a englezei
   (inclusă în ML Kit, putea opri procesul); cale de rezervă prin `translateText`; eroarea apare în Setări › Traducere.
+
+## Următorul build
+- [ ] **Traducerea nu pornește: `MissingPluginException … google_mlkit_on_device_translator`.**
+      Cauză: în APK-ul de release, componenta nativă ML Kit nu e înregistrată. Cel mai probabil o elimină
+      micșorarea codului (R8/minify) la build-ul de release.
+      Fix: în `patch_platforms.dart`, pentru `release`: `isMinifyEnabled = false`, `isShrinkResources = false`,
+      plus `proguard-rules.pro` cu `-keep class com.google.mlkit.** { *; }` și
+      `-keep class com.google_mlkit_translation.** { *; }`, ca rezervă. De verificat în log-ul CI că pluginul apare în
+      `GeneratedPluginRegistrant`.
+- [ ] **Zone „fără date” (nordul Scandinaviei și al Rusiei, linii drepte).** Vin din setul actual
+      (historical-basemaps): poligoane tăiate drept pe latitudine și teritorii neatribuite.
+      Pe termen scurt: teritoriul neatribuit desenat distinct (hașurat discret), cu eticheta „teritoriu neorganizat”
+      la atingere, ca să nu pară o eroare.
+      Pe termen lung (recomandat): trecerea la **Cliopatria** (Seshat, CC BY, v0.2.2 din nov. 2026):
+      ~14.000 de poligoane, 3400 î.Hr.–2024, cu intervale de ani **pentru fiecare stat** (hartă pentru orice an,
+      nu doar 43 de momente) și ID Wikidata pe fiecare entitate (deci nume în română direct din Wikidata).
+      Arhiva are 54 MB; în CI se simplifică și se decupează pe coastă, apoi se împarte pe perioade.
