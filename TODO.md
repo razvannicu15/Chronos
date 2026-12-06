@@ -66,4 +66,5 @@ Se adună aici; build-ul se face doar când spune Răzvan.
 4. [ ] Dunga „fără stat” din nord: insule/fâșii mici → cel mai apropiat stat (<50 km); zone polare fără hașură; opțional etichete de popoare (Sami, Neneți…); comutator hașură în Setări.
 5. [ ] Compară doi ani; evoluția unui stat; trasee (campanii, călătorii, migrații); mod România; personalități pe hartă (naștere–moarte); Antichitate mai bogată; hărți descărcate pe epoci.
 6. [ ] Panteon (zei greci, romani, hinduși…): de decis — modul în World History sau aplicație separată (vezi recomandarea).
+7. [ ] Traducere RO mai bună (acum uneori bizară, ex. „Bătălia de la Prague”, „1648 Siege din Praga”): întâi textele RO existente (etichete și articole Wikipedia RO), nume de orașe/locuri în română din Wikidata în titluri, reguli de titlu mai complete, traducerea automată doar ca ultimă variantă și pe propoziții întregi; opțional, traducere online mai bună când e internet; posibilitatea de a semnala o traducere greșită.
 Nu: quiz, widget, partajare.
