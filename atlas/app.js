@@ -56,9 +56,9 @@ let L=T.ro;
 const CATC={war:"#C24A44",pol:"#3C78C3",sci:"#23968A",cult:"#9558C2",expl:"#D97E26",rel:"#AE8726",nat:"#687890"};
 let CHG=[];/* anii în care se schimbă harta politică (Cliopatria) */
 const MINT=-3000,MAXT=2026.99;
-const PAL={light:["#E8D6B3","#C9DEBE","#D4CAE6","#F0C6B4","#C2D9E7","#E3DDAB","#D7C0D7","#C4DFD3","#E8CBA0","#D0D6BB","#BCCFE7","#E7C1C8"],
+const PAL={light:["#E8D6B3","#C9DEBE","#D4CAE6","#F0C6B4","#E9D3E2","#E3DDAB","#D7C0D7","#C4DFD3","#E8CBA0","#D0D6BB","#DCCFA0","#E7C1C8"],
  dark:["#4C412F","#2F4735","#3E3652","#58372B","#2C4454","#504B2B","#4C3448","#2D4B43","#5C4527","#404534","#2F3B57","#57313C"],
- sepia:["#DCC59A","#C0C597","#D4B48C","#CAA683","#BCC19E","#DDCB9C","#CCAE8D","#B7BD94","#D8BA88","#C5B699","#C0B48F","#D3AE92"]};
+ sepia:["#DCC59A","#C9A27A","#D9B4A0","#B8A07A","#E6D3A0","#C4AE8C","#D3A78A","#BFAE90","#E0BE86","#CDB79E","#B49A84","#D9C1A8"]};
 
 /* ---------- stare ---------- */
 const S={t:ls.get("t",1656.5),ppy:ls.get("ppy",3),mode:ls.get("mode","2d"),themeSel:ls.get("theme","auto"),theme:"light",lang:ls.get("lang","ro"),
@@ -184,10 +184,21 @@ function snapLabel(){$("#snap").innerHTML=`${L.borders} <b>${esc(fmtY(snapY))}</
 function drawStates(){const old=gSt.selectAll("g.lay"),dur=S.playing?260:600,first=old.empty();
  const lay=gSt.append("g").attr("class","lay").style("opacity",first?1:0);
  lay.selectAll("path").data(feats).enter().append("path").attr("class","st").classed("on",d=>!!S.selState&&d.properties.NAME===S.selState).on("click",(e,d)=>{e.stopPropagation();const pt=d3.pointer(e,svg.node());const ll=S.mode==="2d"?p2.invert(zt.invert(pt)):pg.invert(pt);openState(d,ll)}).attr("d",path).classed("on",d=>!!d.properties.NAME&&S.selState===d.properties.NAME);
- paint();buildLabels();schedule();
+ assignColors(feats);paint();buildLabels();schedule();
  if(!first){lay.transition("fade").duration(dur).ease(d3.easeCubicOut).style("opacity",1);old.transition("fade").duration(dur).ease(d3.easeCubicIn).style("opacity",0).remove()}}
+/* culori: vecinii primesc nuanțe diferite (colorare greedy pe vecinătate), iar o entitate își păstrează culoarea
+   de la un an la altul cât timp nu se ciocnește cu un vecin */
+const COL=new Map();let colFor=new WeakMap();
+function assignColors(fs){const n=PAL.light.length,bb=fs.map(f=>{let b=bbC.get(f);if(!b){b=d3.geoBounds(f);bbC.set(f,b)}return b});
+ const near=(a,b)=>{const e=.6;return !(a[1][0]+e<b[0][0]||b[1][0]+e<a[0][0]||a[1][1]+e<b[0][1]||b[1][1]+e<a[0][1])||a[0][0]>a[1][0]||b[0][0]>b[1][0]};
+ const ord=fs.map((f,i)=>i).sort((i,j)=>(bb[j][1][0]-bb[j][0][0])*(bb[j][1][1]-bb[j][0][1])-(bb[i][1][0]-bb[i][0][0])*(bb[i][1][1]-bb[i][0][1]));
+ const got=new Array(fs.length);colFor=new WeakMap();
+ for(const i of ord){const nm=fs[i].properties.NAME,used=new Set();for(let j=0;j<fs.length;j++)if(j!==i&&got[j]!=null&&near(bb[i],bb[j]))used.add(got[j]);
+  const pref=[COL.get(nm),hash(nm)%n];let c=pref.find(v=>v!=null&&!used.has(v));if(c==null){for(let k=0;k<n;k++){const v=(hash(nm)+k)%n;if(!used.has(v)){c=v;break}}}if(c==null)c=hash(nm)%n;
+  got[i]=c;COL.set(nm,c);colFor.set(fs[i],c)}}
+const colorIdx=d=>{const c=colFor.get(d);return c!=null?c:hash(d.properties.NAME)};
 function paint(){if(!S.theme)return;const pal=PAL[S.theme];
- gSt.selectAll("path").attr("fill",d=>pal[hash(d.properties.NAME)%pal.length]);
+ gSt.selectAll("path").attr("fill",d=>pal[colorIdx(d)%pal.length]);
  gSea.attr("fill",css("--sea"));hpBg.attr("fill",css("--land"));hpLn.attr("stroke",css("--line"));gLand.attr("fill","url(#hatch)");gGrat.attr("stroke",css("--line"))}
 function buildLabels(){const pa=d3.geoPath(p2);labC=[];
  for(const f of feats){const n=f.properties.NAME;if(!n)continue;const geo=f.geometry;const polys=geo.type==="MultiPolygon"?geo.coordinates:[geo.coordinates];let best=null,ba=-1;
@@ -317,7 +328,7 @@ function drawTL(){if(!S.theme)return;const Wt=tlw.clientWidth;if(!Wt)return;
   for(const o of pk.out){queueTr(o.s);const s=o.s,c=gk==="ppl"?"#B0782A":CATC[s.cat]||"#888",on=S.sel===s,yy=Y+o.r*26,a=Math.max(o.a,-6),b=Math.min(o.b,Wt+6),w=Math.max(5,b-a);
    const op=on?1:S.theme==="dark"?.5:.26;
    h+=`<rect class="bar" data-id="${s.id}" x="${a}" y="${yy}" width="${w}" height="22" rx="8" fill="${c}" fill-opacity="${op}" stroke="${on?css("--acc"):c}" stroke-opacity="${on?1:.55}" stroke-width="${on?2:1}"><title>${esc(nm(s)+" · "+fmtShort(s))}</title></rect>`;
-   const tx=o.inside?Math.max(a,2)+8:b+5;if(o.inside||tx<Wt-20)h+=`<text x="${tx}" y="${yy+16}" style="pointer-events:none;font-weight:550">${esc(nm(s))}</text>`}
+   const tw=nm(s).length*7.6+16;let tx=o.inside?Math.max(a,2)+8:b+5;if(o.inside&&b-tx<tw-8)tx=b-tw+8;if(o.inside&&tx<a+2)continue;if(o.inside||tx<Wt-20)h+=`<text x="${tx}" y="${yy+16}" style="pointer-events:none;font-weight:550">${esc(nm(s))}</text>`}
   Y+=Math.max(pk.n,1)*26+8}
  tl.setAttribute("height",Y);tl.innerHTML=h}
 /* interacțiune timeline: trage, ciupește, rotiță, atinge */

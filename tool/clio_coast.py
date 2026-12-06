@@ -21,6 +21,18 @@ d = json.load(open(src))
 F = [f for f in d["features"] if f["geometry"]]
 G = [make_valid(shape(f["geometry"])) for f in F]
 T = [(f["properties"]["FromYear"], f["properties"]["ToYear"]) for f in F]
+# corecturi de date: entități care lipsesc din Cliopatria într-un interval (teritoriul lor a fost pus în alt stat)
+PATCH = [("Czechoslovakia", 1953, 1991)]  # Cehoslovacia lipsește 1969–1991 (apare în URSS)
+for name, frm, to in PATCH:
+    for i, f in enumerate(F):
+        p = f["properties"]
+        if p["Name"] == name and p["FromYear"] == frm:
+            p["ToYear"] = to; T[i] = (frm, to)
+            for j, h in enumerate(F):
+                if j == i or not (T[j][0] <= to and frm <= T[j][1]): continue
+                if G[j].intersects(G[i]) and G[j].intersection(G[i]).area > .3 * G[i].area:
+                    G[j] = make_valid(G[j].difference(G[i])); h["geometry"] = mapping(G[j])
+                    print("corectat:", h["properties"]["Name"], T[j], "fără", name)
 tree = STRtree(G)
 added = 0
 for i, f in enumerate(F):
