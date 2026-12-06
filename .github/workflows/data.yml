@@ -1,0 +1,43 @@
+name: Date Wikidata
+
+# Reconstruiește datele din Wikidata și le publică în release-ul „data”:
+# core.json + manifest.json (incluse în APK) și pachetele regiune × epocă.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"   # luni dimineața
+  push:
+    branches: [main]
+    paths: ["tool/build_data.py", ".github/workflows/data.yml"]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: data
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  REPO: ${{ github.repository }}
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Construiește datele
+        run: python tool/build_data.py
+      - name: Publică release-ul „data”
+        run: |
+          gh release view data -R "$REPO" >/dev/null 2>&1 || \
+            gh release create data -R "$REPO" --prerelease --title "Date Chronos" --notes "Pachete de date generate automat din Wikidata."
+          gh release upload data dist/packs/*.json.gz dist/packs/manifest.json atlas/data/core.json -R "$REPO" --clobber
+          gh release edit data -R "$REPO" --notes "Date generate pe $(date -u +'%d.%m.%Y') din Wikidata. $(ls dist/packs/*.json.gz | wc -l) pachete."
+      - name: Pornește build-ul aplicației cu datele noi
+        run: gh workflow run build.yml -R "$REPO" --ref main

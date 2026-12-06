@@ -1,0 +1,89 @@
+name: Build Chronos
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  REPO: ${{ github.repository }}
+
+jobs:
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # Datele cele mai noi din release-ul „data” (dacă există); altfel rămân cele din repo.
+      - name: Date Wikidata
+        run: |
+          if gh release view data -R "$REPO" >/dev/null 2>&1; then
+            gh release download data -R "$REPO" -p core.json -D atlas/data --clobber && \
+            gh release download data -R "$REPO" -p manifest.json -D atlas/data --clobber && \
+            echo "date din release" || echo "folosesc datele din repo"
+          fi
+          ls -la atlas/data
+
+      - name: Verifică atlasul (sintaxă JS)
+        run: node --check atlas/app.js
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate platform files
+        run: flutter create --platforms=android --org ro.noraz --project-name chronos .
+
+      - run: flutter pub get
+
+      - name: Patch Android
+        run: dart run tool/patch_platforms.dart
+
+      - name: App icons
+        run: dart run flutter_launcher_icons
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Unit tests
+        run: flutter test
+
+      - name: Build APK
+        run: |
+          BUILD=$((100 + GITHUB_RUN_NUMBER))
+          flutter build apk --release --target-platform android-arm64 --build-number=$BUILD --build-name=0.1.$BUILD --dart-define=BUILD=0.1.$BUILD
+          cp build/app/outputs/flutter-apk/app-release.apk Chronos-android.apk
+          ls -la Chronos-android.apk
+
+      - name: Publish release
+        if: github.event_name != 'pull_request'
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            TAG="$GITHUB_REF_NAME"
+            gh release view "$TAG" -R "$REPO" >/dev/null 2>&1 || \
+              gh release create "$TAG" -R "$REPO" --title "Chronos $TAG" --generate-notes
+          else
+            TAG=latest
+            gh release view latest -R "$REPO" >/dev/null 2>&1 || \
+              gh release create latest -R "$REPO" --target "$GITHUB_SHA" --latest \
+                --title "Chronos - ultima versiune" --notes "Build automat."
+            gh release edit latest -R "$REPO" --notes "Versiunea 0.1.$((100 + GITHUB_RUN_NUMBER)) din $(TZ=Europe/Bucharest date +'%d.%m.%Y %H:%M') (commit ${GITHUB_SHA::7}). Versiunea apare în Setări › Despre."
+          fi
+          gh release upload "$TAG" Chronos-android.apk -R "$REPO" --clobber

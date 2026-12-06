@@ -1,0 +1,496 @@
+{
+/* =====================================================================
+   Chronos – atlas istoric. Rulează în WebView-ul aplicației (server local
+   Dart pe 127.0.0.1) sau în orice browser (fără pachete/cache nativ).
+   ===================================================================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ls={get(k,d){try{const v=localStorage.getItem("ch_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("ch_"+k,JSON.stringify(v))}catch(e){}}};
+const ICO=(p,extra="")=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${extra}>${p}</svg>`;
+const IC={pin:'<path d="M12 21s7-6 7-12a7 7 0 10-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',bm:'<path d="M6 4h12v16l-6-4-6 4z"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',ok:'<path d="M5 12l5 5 9-10"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',tr:'<path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'};
+
+/* ---------- texte RO / EN ---------- */
+const T={
+ro:{bc:"î.Hr.",mon:["ian","feb","mar","apr","mai","iun","iul","aug","sep","oct","noi","dec"],monF:["ianuarie","februarie","martie","aprilie","mai","iunie","iulie","august","septembrie","octombrie","noiembrie","decembrie"],
+ cat:{war:"Războaie",pol:"Politică",sci:"Știință",cult:"Cultură",expl:"Explorări",rel:"Religie",nat:"Dezastre"},grp:{war:"RĂZBOAIE",pol:"STATE & IMPERII",idea:"EPOCI",ppl:"OAMENI",ev:"EVENIMENTE"},
+ eras:["Antichitatea timpurie","Antichitate","Evul Mediu","Epoca modernă timpurie","Epoca modernă","Epoca contemporană"],
+ borders:"Granițe ≈",ents:"entități",loading:"Se încarcă granițele",onMap:"Pe hartă",save:"Salvează",saved:"Salvat",wiki:"Wikipedia",ctx:"În contextul",alive:"Contemporani",near:"În aceeași perioadă",
+ person:"Personalitate",years:"ani",goStart:"Mergi la început",during:"Ce s-a întâmplat atunci",none:"Nimic în datele încărcate pentru acest interval.",fromWiki:"Din Wikipedia",fromWikiEn:"Din Wikipedia (în engleză)",offline:"Fără internet: se afișează rezumatul din Wikidata.",
+ entity:"Entitate politică",partOf:"Parte din",stateNote:"Teritoriu aproximativ. Mută timeline-ul ca să vezi cum se schimbă granițele.",search:"Caută evenimente, oameni, state…",savedT:"Salvate",recent:"Văzute recent",noSaved:"Nimic salvat încă. Deschide un eveniment și apasă „Salvează”.",noRes:"Niciun rezultat.",onMapNow:"pe harta",
+ settings:"Setări",look:"ASPECT",theme:"Temă",themes:["Lumină","Întuneric","Pergament","Auto"],lang:"Limbă",mapS:"HARTĂ",cities:"Orașe",citiesS:"Cu numele din epoca respectivă, unde se știu",rivers:"Râuri și lacuri",cards:"Bule cu evenimente",cardsS:"Card cu imagine și dată, legat de loc",
+ off:"DATE OFFLINE",auto:"Descarcă automat pe Wi-Fi",autoS:"Pachetul zonei pe care o explorezi se ia singur",incl:"Inclus în aplicație",inclS:"evenimente majore, oameni, state și orașe din toată lumea",dlAll:"Descarcă tot",get:"Descarcă",inst:"Instalat",del:"Șterge",used:"Spațiu folosit",cache:"Cache Wikipedia și imagini",clear:"Golește",onlyApp:"Pachetele se descarcă din aplicația Android.",noPacks:"Lista pachetelor apare după primul build de date.",ev:"evenimente",
+ about:"DESPRE",ver:"Versiune",data:"Date",src:"Surse: Wikidata (CC0), Wikipedia (CC BY-SA), historical-basemaps de A. Ourednik (GPL-3.0), Natural Earth (domeniu public). Granițele sunt aproximative.",guide:"Revezi ghidul",
+ goTo:"Mergi la data",go:"Mergi",today:"Azi",quick:[["Piramidele",-2560],["Grecia clasică",-450],["Roma lui Augustus",14],["Carol cel Mare",800],["Cruciadele",1150],["Renașterea",1500],["1600",1600],["Revoluțiile",1789],["1918",1918],["Al Doilea Război Mondial",1942],["1989",1989]],
+ added:n=>`Am adăugat ${n} evenimente pentru zona aceasta`,dlStart:r=>`Descarc ${r} pe Wi-Fi…`,
+ intro:[["Bun venit în Chronos","Un atlas al istoriei lumii: granițele, orașele și evenimentele se schimbă pe măsură ce derulezi timpul."],["Trage timeline-ul","Jos e discul timpului. Trage stânga–dreapta, ciupește pentru zoom (până la zile). ⏮ ⏭ sar la evenimentul anterior sau următor."],["Atinge orice","Atinge un eveniment, un stat sau o bară din timeline pentru detalii din Wikipedia. Apasă pe anul mare de sus ca să sari direct la o dată."]],next:"Mai departe",start:"Începe",
+ clusterTip:n=>`${n} evenimente – mărește harta`,demo:"Date demonstrative"},
+en:{bc:"BC",mon:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],monF:["January","February","March","April","May","June","July","August","September","October","November","December"],
+ cat:{war:"Wars",pol:"Politics",sci:"Science",cult:"Culture",expl:"Exploration",rel:"Religion",nat:"Disasters"},grp:{war:"WARS",pol:"STATES & EMPIRES",idea:"ERAS",ppl:"PEOPLE",ev:"EVENTS"},
+ eras:["Early antiquity","Antiquity","Middle Ages","Early modern period","Modern era","Contemporary era"],
+ borders:"Borders ≈",ents:"entities",loading:"Loading borders",onMap:"On map",save:"Save",saved:"Saved",wiki:"Wikipedia",ctx:"Context",alive:"Contemporaries",near:"Around the same time",
+ person:"Person",years:"years",goStart:"Go to start",during:"What happened then",none:"Nothing in the loaded data for this range.",fromWiki:"From Wikipedia",fromWikiEn:"From Wikipedia",offline:"Offline: showing the Wikidata summary.",
+ entity:"Political entity",partOf:"Part of",stateNote:"Approximate territory. Move the timeline to watch borders change.",search:"Search events, people, states…",savedT:"Saved",recent:"Recently viewed",noSaved:"Nothing saved yet. Open an event and tap “Save”.",noRes:"No results.",onMapNow:"on the map",
+ settings:"Settings",look:"APPEARANCE",theme:"Theme",themes:["Light","Dark","Parchment","Auto"],lang:"Language",mapS:"MAP",cities:"Cities",citiesS:"With period names where known",rivers:"Rivers and lakes",cards:"Event callouts",cardsS:"Card with image and date, linked to the place",
+ off:"OFFLINE DATA",auto:"Auto-download on Wi-Fi",autoS:"The pack for the area you explore downloads itself",incl:"Included in the app",inclS:"major events, people, states and cities worldwide",dlAll:"Download all",get:"Download",inst:"Installed",del:"Delete",used:"Storage used",cache:"Wikipedia and image cache",clear:"Clear",onlyApp:"Packs download in the Android app.",noPacks:"The pack list appears after the first data build.",ev:"events",
+ about:"ABOUT",ver:"Version",data:"Data",src:"Sources: Wikidata (CC0), Wikipedia (CC BY-SA), historical-basemaps by A. Ourednik (GPL-3.0), Natural Earth (public domain). Borders are approximate.",guide:"Show the guide again",
+ goTo:"Go to date",go:"Go",today:"Today",quick:[["Pyramids",-2560],["Classical Greece",-450],["Augustus",14],["Charlemagne",800],["Crusades",1150],["Renaissance",1500],["1600",1600],["Revolutions",1789],["1918",1918],["World War II",1942],["1989",1989]],
+ added:n=>`Added ${n} events for this area`,dlStart:r=>`Downloading ${r} on Wi-Fi…`,
+ intro:[["Welcome to Chronos","An atlas of world history: borders, cities and events change as you scroll through time."],["Drag the timeline","The bottom bar is the dial of time. Drag left–right, pinch to zoom (down to days). ⏮ ⏭ jump to the previous or next event."],["Tap anything","Tap an event, a state or a timeline bar for details from Wikipedia. Tap the big year at the top to jump to a date."]],next:"Next",start:"Start",
+ clusterTip:n=>`${n} events – zoom in`,demo:"Demo data"}};
+let L=T.ro;
+const CATC={war:"#C24A44",pol:"#3C78C3",sci:"#23968A",cult:"#9558C2",expl:"#D97E26",rel:"#AE8726",nat:"#687890"};
+const MAPY=[-3000,-2000,-1000,-500,-323,-200,-1,100,200,300,400,500,600,700,800,900,1000,1100,1200,1279,1300,1400,1492,1500,1530,1600,1650,1700,1715,1783,1800,1815,1880,1900,1914,1920,1930,1938,1945,1960,1994,2000,2010];
+const MINT=-3000,MAXT=2026.99;
+const PAL={light:["#E8D6B3","#C9DEBE","#D4CAE6","#F0C6B4","#C2D9E7","#E3DDAB","#D7C0D7","#C4DFD3","#E8CBA0","#D0D6BB","#BCCFE7","#E7C1C8"],
+ dark:["#4C412F","#2F4735","#3E3652","#58372B","#2C4454","#504B2B","#4C3448","#2D4B43","#5C4527","#404534","#2F3B57","#57313C"],
+ sepia:["#DCC59A","#C0C597","#D4B48C","#CAA683","#BCC19E","#DDCB9C","#CCAE8D","#B7BD94","#D8BA88","#C5B699","#C0B48F","#D3AE92"]};
+
+/* ---------- stare ---------- */
+const S={t:ls.get("t",1656.5),ppy:ls.get("ppy",3),mode:ls.get("mode","2d"),themeSel:ls.get("theme","auto"),theme:"light",lang:ls.get("lang","ro"),
+ filt:new Set(ls.get("filt",Object.keys(CATC))),sel:null,selState:null,saved:new Set(ls.get("saved",[])),recent:ls.get("recent",[]),
+ playing:false,speed:1,cities:ls.get("cities",true),rivers:ls.get("rivers",true),cards:ls.get("cards",true),auto:ls.get("auto",true),native:false,ver:""};
+L=T[S.lang]||T.ro;document.documentElement.lang=S.lang;
+
+/* ---------- date ---------- */
+let EV=[],SP=[],PP=[],CT=[],BYID=new Map(),QSEEN=new Set(),GEN="";
+const nm=o=>S.lang==="ro"?(o.ro||o.en):(o.en||o.ro);
+const fracT=(y,m,d)=>y+(m?(m-1+(d?(d-1)/31:.5))/12:.5);
+function mkEv(a,src){return{id:"e"+a[0],q:a[0],y:a[1],m:a[2],d:a[3],t:fracT(a[1],a[2],a[3]),cat:a[4],lat:a[5],lon:a[6],ro:a[7],en:a[8],dro:a[9],den:a[10],tro:a[11],ten:a[12],img:a[13],links:a[14],ey:a[15],k:"ev",src}}
+function mkSp(a){return{id:"s"+a[0],q:a[0],s:a[1],e:a[2],g:a[3],cat:a[4],ro:a[5],en:a[6],desc:a[7],tro:a[8],ten:a[9],links:a[10],img:a[11],k:"sp"}}
+function mkPp(a){return{id:"p"+a[0],q:a[0],s:a[1],e:a[2]==null?(a[1]>1920?2026:a[1]+60):a[2],alive:a[2]==null&&a[1]>1920,ro:a[3],en:a[4],desc:a[5],tro:a[6],ten:a[7],img:a[8],links:a[9],lat:a[10],lon:a[11],g:"ppl",cat:"ppl",k:"pp"}}
+function mkCt(a){return{q:a[0],lat:a[1],lon:a[2],ro:a[3],en:a[4],links:a[5],inc:a[6],dis:a[7],names:a[8]||[]}}
+function addEvents(list){let n=0;for(const e of list){if(QSEEN.has(e.id))continue;QSEEN.add(e.id);EV.push(e);BYID.set(e.id,e);n++}EV.sort((a,b)=>a.t-b.t);return n}
+function lowerT(t){let lo=0,hi=EV.length;while(lo<hi){const m=(lo+hi)>>1;if(EV[m].t<t)lo=m+1;else hi=m}return lo}
+
+/* ---------- formatare ---------- */
+const yOf=t=>{let y=Math.floor(t);return y===0?1:y};
+const fmtY=y=>{y=Math.round(y);return y<0?`${-y} ${L.bc}`:String(y)};
+function partsOf(t){const y=yOf(t);const f=t-Math.floor(t);const mi=clamp(Math.floor(f*12),0,11);const d=clamp(Math.floor((f*12-mi)*31)+1,1,31);return{y,mi,d}}
+function fmtWhen(o){if(o.k!=="ev")return `${fmtY(o.s)} – ${o.alive?"…":fmtY(o.e)}`;let s=fmtY(o.y);if(o.m)s=(o.d?o.d+" ":"")+L.monF[o.m-1]+" "+s;return s}
+function fmtShort(o){if(o.k!=="ev")return `${fmtY(o.s)}–${o.alive?"":fmtY(o.e)}`;if(o.m&&o.d)return `${o.d} ${L.mon[o.m-1]} ${fmtY(o.y)}`;if(o.m)return `${L.mon[o.m-1]} ${fmtY(o.y)}`;return fmtY(o.y)}
+const eraOf=y=>L.eras[y<-800?0:y<476?1:y<1453?2:y<1789?3:y<1914?4:5];
+
+/* ---------- nativ ---------- */
+async function api(path,opt){const r=await fetch(path,Object.assign({cache:"no-store"},opt||{}));if(!r.ok)throw new Error(r.status);return r.json()}
+function openExt(url){if(S.native)fetch("/api/open?u="+encodeURIComponent(url)).catch(()=>{});else window.open(url,"_blank","noopener")}
+const commons=f=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${f.toLowerCase().endsWith(".svg")?160:200}`;
+const imgURL=u=>S.native?"/img?u="+encodeURIComponent(u):u;
+document.addEventListener("click",e=>{const a=e.target.closest("a[data-ext]");if(a){e.preventDefault();openExt(a.href)}});
+
+/* ---------- temă și limbă ---------- */
+function resolveTheme(){return S.themeSel==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):S.themeSel}
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function applyTheme(){S.theme=resolveTheme();document.documentElement.dataset.theme=S.theme;const bg=css("--panel");document.querySelector('meta[name=theme-color]').content=bg;
+ if(S.native)fetch(`/api/ui?dark=${S.theme==="dark"?1:0}&bg=${encodeURIComponent(bg)}`).catch(()=>{});paint();drawTL()}
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(S.themeSel==="auto")applyTheme()});
+
+/* ---------- toast ---------- */
+let toastT=0;function toast(s){const el=$("#toast");el.textContent=s;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),2600)}
+
+/* ---------- filtre ---------- */
+function drawChips(){$("#chips").innerHTML=Object.keys(CATC).map(k=>`<button class="chip" data-c="${k}" aria-pressed="${S.filt.has(k)}"><i style="background:${CATC[k]}"></i>${L.cat[k]}</button>`).join("")}
+$("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const c=b.dataset.c;if(S.filt.has(c)&&S.filt.size===Object.keys(CATC).length){S.filt=new Set([c])}else{S.filt.has(c)?S.filt.delete(c):S.filt.add(c);if(!S.filt.size)S.filt=new Set(Object.keys(CATC))}ls.set("filt",[...S.filt]);drawChips();schedule()};
+
+/* =====================================================================
+   HARTA
+   ===================================================================== */
+const stage=$("#stage"),svg=d3.select("#map");
+const g=svg.append("g"),gSea=g.append("path"),gGrat=g.append("path"),gLand=g.append("path").attr("class","land"),gSt=g.append("g"),gLk=g.append("g"),gRv=g.append("g");
+const ui=svg.append("g"),gSeaL=ui.append("g"),gStL=ui.append("g"),gCt=ui.append("g"),gLdr=ui.append("g"),gDot=ui.append("g");
+const p2=d3.geoNaturalEarth1(),pg=d3.geoOrthographic().clipAngle(90).precision(.4);
+const path=d3.geoPath(),grat=d3.geoGraticule10();
+let W=0,H=0,baseG=1,zt=d3.zoomIdentity,prevT=d3.zoomIdentity,rot=ls.get("rot",[-20,-38]);
+let feats=[],land=null,phys=null,rivers=null,lakes=null,snapY=null,mapCache={},labC=[];
+const proj=()=>S.mode==="2d"?p2:pg;
+const zoom=d3.zoom().scaleExtent([1,60]).on("zoom",onZoom).on("end",()=>ls.set("zt",[zt.x/W,zt.y/H,zt.k]));
+svg.call(zoom).on("dblclick.zoom",null);
+function size(){W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;svg.attr("viewBox",`0 0 ${W} ${H}`);
+ p2.fitExtent([[6,52],[W-6,H-8]],{type:"Sphere"});baseG=Math.min(W,H-40)/2.1;pg.translate([W/2,H/2+18]).scale(baseG*zt.k).rotate(rot);render()}
+function onZoom(e){const t=e.transform;
+ if(S.mode==="2d"){zt=t;g.attr("transform",t)}
+ else{const k=t.k,sens=75/(baseG*k);if(Math.abs(k-prevT.k)<1e-6)rot=[rot[0]+(t.x-prevT.x)*sens,clamp(rot[1]-(t.y-prevT.y)*sens,-85,85)];zt=t;pg.scale(baseG*k).rotate(rot);render()}
+ prevT=t;schedule()}
+function render(){path.projection(proj());
+ gSea.attr("d",path({type:"Sphere"})).attr("fill",css("--sea"));
+ gGrat.attr("d",path(grat)).attr("fill","none").attr("stroke",css("--line")).attr("stroke-width",.6).attr("vector-effect","non-scaling-stroke").attr("opacity",S.mode==="2d"?.5:.8);
+ if(land)gLand.attr("d",path(land)).attr("fill",css("--land"));
+ gSt.selectAll("path").attr("d",path);gLk.selectAll("path").attr("d",path);gRv.selectAll("path").attr("d",path);schedule()}
+function setMode(m){S.mode=m;ls.set("mode",m);if(S.sel&&S.sel.lon!=null)rot=[-S.sel.lon,-S.sel.lat];
+ zoom.scaleExtent(m==="2d"?[1,60]:[.75,14]);prevT=d3.zoomIdentity;zt=d3.zoomIdentity;g.attr("transform",null);svg.call(zoom.transform,d3.zoomIdentity);
+ stage.classList.toggle("globe",m==="3d");size()}
+$("#bGlobe").onclick=()=>setMode(S.mode==="2d"?"3d":"2d");
+$("#zIn").onclick=()=>svg.transition().duration(260).call(zoom.scaleBy,1.7,[W/2,H/2]);
+$("#zOut").onclick=()=>svg.transition().duration(260).call(zoom.scaleBy,1/1.7,[W/2,H/2]);
+function scr(ll){const p=proj()(ll);if(!p)return null;
+ if(S.mode==="3d"){const c=pg.invert([W/2,H/2+18]);if(!c||d3.geoDistance(ll,c)>1.5)return null;return p}
+ return zt.apply(p)}
+function centerLL(){if(S.mode==="3d")return pg.invert([W/2,H/2+18]);return p2.invert(zt.invert([W/2,H/2]))}
+function flyTo(lon,lat,k){if(lon==null)return;
+ if(S.mode==="2d"){const p=p2([lon,lat]);const kk=k||Math.max(zt.k,3.2);const cy=window.innerWidth<900&&!$("#sheet").hidden?H*.3:H*.5;svg.transition().duration(750).call(zoom.transform,d3.zoomIdentity.translate(W/2-p[0]*kk,cy-p[1]*kk).scale(kk))}
+ else{const it=d3.interpolate(rot.slice(),[-lon,-lat]);d3.transition().duration(850).tween("r",()=>t=>{rot=it(t);pg.rotate(rot);render()}).on("end",()=>ls.set("rot",rot))}}
+
+/* ---------- granițe ---------- */
+const snapFor=t=>{let s=MAPY[0];for(const m of MAPY)if(m<=t)s=m;return s};
+const fname=y=>y<0?"bc"+(-y):String(y);
+function loadMap(y){if(mapCache[y])return mapCache[y];
+ return mapCache[y]=fetch("maps/"+fname(y)+".json").then(r=>r.json()).then(t=>topojson.feature(t,Object.values(t.objects)[0]).features.filter(f=>f.geometry)).catch(()=>{delete mapCache[y];return null})}
+let snapTimer=0;
+function ensureSnap(){clearTimeout(snapTimer);snapTimer=setTimeout(()=>{const s=snapFor(S.t);if(s===snapY)return;
+ $("#snap").innerHTML=`<span class="spin"></span>${L.loading} · ${esc(fmtY(s))}`;
+ loadMap(s).then(f=>{if(!f||snapFor(S.t)!==s)return;snapY=s;feats=f;drawStates();snapLabel();
+  const i=MAPY.indexOf(s);[MAPY[i-1],MAPY[i+1]].forEach(m=>m!=null&&loadMap(m))})},S.playing?30:90)}
+function snapLabel(){$("#snap").innerHTML=`${L.borders} <b>${esc(fmtY(snapY))}</b> · ${feats.filter(x=>x.properties.NAME).length} ${L.ents}${GEN==="demo"?" · "+L.demo:""}`}
+function drawStates(){const s=gSt.selectAll("path").data(feats);s.exit().remove();
+ s.enter().append("path").attr("class","st").on("click",(e,d)=>{e.stopPropagation();openState(d)}).merge(s).attr("d",path).classed("on",d=>!!d.properties.NAME&&S.selState===d.properties.NAME);
+ paint();buildLabels();schedule()}
+function paint(){if(!S.theme)return;const pal=PAL[S.theme];
+ gSt.selectAll("path").attr("fill",d=>{const k=d.properties.SUBJECTO||d.properties.NAME;return k?pal[hash(k)%pal.length]:css("--land")});
+ gSea.attr("fill",css("--sea"));gLand.attr("fill",css("--land"));gGrat.attr("stroke",css("--line"))}
+function buildLabels(){const pa=d3.geoPath(p2);labC=[];
+ for(const f of feats){const n=f.properties.NAME;if(!n)continue;const geo=f.geometry;const polys=geo.type==="MultiPolygon"?geo.coordinates:[geo.coordinates];let best=null,ba=-1;
+  for(const c of polys){const p={type:"Polygon",coordinates:c};const a=d3.geoArea(p);if(a>ba){ba=a;best=p}}
+  if(!best)continue;const a=pa.area(best);if(a<30)continue;
+  // orientare (PCA pe inelul proiectat)
+  const pts=best.coordinates[0].map(c=>p2(c)).filter(Boolean);let mx=0,my=0;pts.forEach(p=>{mx+=p[0];my+=p[1]});mx/=pts.length;my/=pts.length;
+  let sxx=0,syy=0,sxy=0;pts.forEach(p=>{const dx=p[0]-mx,dy=p[1]-my;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy});
+  let ang=.5*Math.atan2(2*sxy,sxx-syy)*180/Math.PI;ang=clamp(ang,-32,32);const elong=Math.sqrt((sxx+syy+Math.sqrt((sxx-syy)**2+4*sxy*sxy))/(sxx+syy-Math.sqrt((sxx-syy)**2+4*sxy*sxy)+1e-9));
+  labC.push({n,c:d3.geoCentroid(best),a,ang:elong>1.6?ang:0,len:Math.sqrt(sxx/pts.length+syy/pts.length)*2.2})}
+ labC.sort((a,b)=>b.a-a.a)}
+
+/* ---------- fizic (râuri, lacuri, mări) ---------- */
+function drawPhys(){if(!phys)return;gRv.style("display",S.rivers?null:"none");gLk.style("display",S.rivers?null:"none");
+ gLk.selectAll("path").data(lakes.features).join("path").attr("class","lk").attr("d",path);
+ gRv.selectAll("path").data(rivers.features).join("path").attr("class","rv").attr("d",path)}
+
+/* ---------- etichete, orașe, evenimente pe hartă ---------- */
+let raf=0;function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;placeUI();drawTL()})}
+const hit=(b,arr)=>arr.some(o=>!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]));
+function win(){const span=(tlw.clientWidth||600)/S.ppy;return Math.max(.04,span*.075)}
+const cardEls=new Map();
+function placeUI(){if(!W)return;
+ const k=S.mode==="2d"?zt.k:zt.k*1.25,phone=W<600,boxes=[[0,0,W,50],[W-58,0,W,220],[0,H-38,Math.min(W,330),H]];
+ const y=yOf(S.t),w=win();
+ /* 1. evenimente vizibile */
+ const vis=[];const i0=lowerT(S.t-w),i1=lowerT(S.t+w);
+ for(let i=i0;i<i1;i++){const e=EV[i];if(e.lat==null||!S.filt.has(e.cat))continue;const p=scr([e.lon,e.lat]);if(!p||p[0]<-20||p[0]>W+20||p[1]<-20||p[1]>H+20)continue;
+  vis.push({e,x:p[0],y:p[1],sc:(e===S.sel?1e9:0)+e.links*(1.15-Math.abs(e.t-S.t)/w)})}
+ if(S.sel&&S.sel.k==="ev"&&S.sel.lat!=null&&!vis.some(v=>v.e===S.sel)){const p=scr([S.sel.lon,S.sel.lat]);if(p)vis.push({e:S.sel,x:p[0],y:p[1],sc:1e9})}
+ vis.sort((a,b)=>b.sc-a.sc);
+ /* 2. carduri */
+ const maxC=S.cards?(phone?3:9):0,cards=[],CW=phone?156:196,CH=phone?46:54;
+ const dirs=[[1,-1],[-1,-1],[1,1],[-1,1],[1,0],[-1,0],[0,-1],[0,1]];
+ for(const v of vis){if(cards.length>=maxC)break;let placed=null;
+  for(const dist of [34,64,96]){for(const [dx,dy] of dirs){const cx=v.x+dx*dist*(dy?0.75:1),cy=v.y+dy*dist*.8;
+    const l=dx>0?cx:dx<0?cx-CW:cx-CW/2,t=dy>0?cy:dy<0?cy-CH:cy-CH/2;const b=[l-4,t-4,l+CW+4,t+CH+4];
+    if(l<4||t<54||l+CW>W-4||t+CH>H-4)continue;if(hit(b,boxes))continue;placed={l,t,b};break}if(placed)break}
+  if(placed){boxes.push(placed.b);boxes.push([v.x-8,v.y-8,v.x+8,v.y+8]);cards.push({...v,...placed})}}
+ const cardIds=new Set(cards.map(c=>c.e.id));
+ /* 3. puncte + grupuri */
+ const rest=vis.filter(v=>!cardIds.has(v.e.id)),cells=new Map(),dots=[];
+ for(const v of rest){const key=Math.round(v.x/30)+":"+Math.round(v.y/30);const c=cells.get(key);if(c){c.n++;continue}const o={...v,n:1};cells.set(key,o);dots.push(o)}
+ for(const c of cards)boxes.push([c.x-7,c.y-7,c.x+7,c.y+7]);
+ /* 4. mări */
+ const seaOut=[];if(phys){const lim=k<1.4?0:k<2.4?1:k<4?2:3;for(const s of phys.seas){if(s[4]>lim)continue;const p=scr([s[2],s[3]]);if(!p)continue;const txt=S.lang==="ro"?s[1]:s[0];const fs=s[4]===0?14:12,wd=txt.length*fs*.72;const b=[p[0]-wd/2,p[1]-10,p[0]+wd/2,p[1]+8];if(b[0]<0||b[2]>W||b[1]<50||hit(b,boxes))continue;boxes.push(b);seaOut.push({x:p[0],y:p[1],t:txt,fs})}}
+ /* 5. state */
+ const stOut=[];for(const Lb of labC){if(stOut.length>(phone?28:60))break;const ap=Lb.a*k*k;if(ap<1100)continue;const p=scr(Lb.c);if(!p)continue;
+  const fs=clamp(Math.sqrt(ap)*.055,9.5,phone?17:21),sp=fs*(ap>40000?.42:.22),wd=Lb.n.length*(fs*.66+sp),hh=fs*1.2;
+  if(wd>Math.max(Lb.len*k*1.7,70)&&ap<40000)continue;const ang=S.mode==="2d"?Lb.ang:0,ra=Math.abs(ang)*Math.PI/180;
+  const bw=wd*Math.cos(ra)+hh*Math.sin(ra),bh=wd*Math.sin(ra)+hh*Math.cos(ra),b=[p[0]-bw/2,p[1]-bh/2,p[0]+bw/2,p[1]+bh/2];
+  if(b[0]<2||b[2]>W-2||b[1]<52||b[3]>H-2||hit(b,boxes))continue;boxes.push(b);stOut.push({x:p[0],y:p[1],n:Lb.n,fs,sp,ang})}
+ /* 6. orașe */
+ const ctOut=[];if(S.cities){const lim=Math.round((phone?10:20)*Math.pow(k,1.35));let n=0;
+  for(const c of CT){if(n>=lim)break;if(c.inc!=null&&c.inc>y)continue;if(c.dis!=null&&c.dis<y)continue;n++;const p=scr([c.lon,c.lat]);if(!p||p[0]<0||p[0]>W||p[1]<50||p[1]>H)continue;
+   let label=nm(c);for(const h of c.names){if(y<=h[1]){label=h[0];break}}
+   const wd=label.length*6.3+10,b=[p[0]-4,p[1]-8,p[0]+wd,p[1]+8];if(hit(b,boxes))continue;boxes.push(b);ctOut.push({x:p[0],y:p[1],n:label,cap:c.links>140})}}
+ /* desen */
+ gSeaL.selectAll("text").data(seaOut).join("text").attr("class","sea").attr("x",d=>d.x).attr("y",d=>d.y).style("font-size",d=>d.fs+"px").text(d=>d.t);
+ gStL.selectAll("text").data(stOut).join("text").attr("class","sl").attr("transform",d=>`translate(${d.x},${d.y}) rotate(${d.ang})`).attr("dy","0.35em").style("font-size",d=>d.fs+"px").style("letter-spacing",d=>d.sp+"px").text(d=>d.n);
+ const cg=gCt.selectAll("g").data(ctOut).join(en=>{const x=en.append("g");x.append("circle").attr("r",2.6);x.append("text").attr("x",6).attr("dy","0.35em");return x});
+ cg.attr("class",d=>"ct"+(d.cap?" cap":"")).attr("transform",d=>`translate(${d.x},${d.y})`).select("text").text(d=>d.n);
+ gLdr.selectAll("path").data(cards).join("path").attr("class",d=>"ldr"+(d.e===S.sel?" on":"")).attr("d",d=>{const bx=clamp(d.x,d.l+10,d.l+CW-10),by=clamp(d.y,d.t,d.t+CH);return `M${d.x},${d.y}L${bx},${by}`});
+ const all=[...cards.map(c=>({...c,n:1,card:1})),...dots];
+ const dg=gDot.selectAll("g").data(all,d=>d.e.id).join(en=>{const x=en.append("g").attr("tabindex",0).attr("role","button");x.append("circle").attr("class","pr");x.append("circle").attr("class","d");x.append("text");return x});
+ dg.attr("class",d=>d.n>1?"cl":"dot").attr("transform",d=>`translate(${d.x},${d.y})`).attr("aria-label",d=>d.n>1?L.clusterTip(d.n):nm(d.e)+", "+fmtShort(d.e))
+  .on("click",(ev,d)=>{ev.stopPropagation();if(d.n>1){if(S.mode==="2d")svg.transition().duration(450).call(zoom.scaleBy,2,[d.x,d.y]);else svg.transition().call(zoom.scaleBy,1.8)}else openItem(d.e,false)})
+  .on("keydown",(ev,d)=>{if(ev.key==="Enter")openItem(d.e,false)});
+ dg.select("circle.d").attr("r",d=>d.n>1?clamp(10+Math.log2(d.n)*2.5,11,18):d.e===S.sel?8:d.card?6:5.5).attr("fill",d=>d.n>1?css("--panel"):CATC[d.e.cat]).attr("stroke",d=>d.n>1?css("--acc"):css("--panel")).attr("stroke-width",d=>d.n>1?2:2);
+ dg.select("circle.pr").attr("class",d=>d.e===S.sel&&d.n===1?"pr pulse":"pr").attr("stroke",d=>CATC[d.e.cat]).attr("r",0);
+ dg.select("text").text(d=>d.n>1?d.n:"").attr("dy","0.35em").style("font","700 11px Inter,sans-serif").attr("text-anchor","middle").attr("fill",css("--ink"));
+ /* carduri HTML */
+ const keep=new Set();const box=$("#cards");
+ for(const c of cards){keep.add(c.e.id);let el=cardEls.get(c.e.id);
+  if(!el){el=document.createElement("button");el.className="card";el.dataset.id=c.e.id;
+   const im=c.e.img&&(S.native||navigator.onLine)?`<img alt="" loading="lazy" src="${esc(imgURL(commons(c.e.img)))}">`:"";
+   el.innerHTML=`${im||`<div class="ph"><i style="background:${CATC[c.e.cat]}"></i></div>`}<div><b>${esc(fmtShort(c.e))}</b><span>${esc(nm(c.e))}</span></div>`;
+   const img=el.querySelector("img");if(img)img.onerror=()=>{img.outerHTML=`<div class="ph"><i style="background:${CATC[c.e.cat]}"></i></div>`};
+   el.onclick=()=>openItem(c.e,false);box.appendChild(el);cardEls.set(c.e.id,el)}
+  el.style.width=CW+"px";el.style.transform=`translate(${c.l}px,${c.t}px)`;el.classList.toggle("on",c.e===S.sel)}
+ for(const [id,el] of cardEls)if(!keep.has(id)){el.remove();cardEls.delete(id)}}
+svg.on("click",()=>{if(S.selState){S.selState=null;gSt.selectAll("path").classed("on",false)}});
+
+/* =====================================================================
+   TIMP
+   ===================================================================== */
+let tlRaf=0;
+function setT(t,o){S.t=clamp(t,MINT,MAXT);const p=partsOf(S.t);
+ $("#yr").textContent=fmtY(p.y);$("#yrm").textContent=S.ppy>=12*40?(S.ppy>=365*22?`${p.d} ${L.mon[p.mi]}`:L.mon[p.mi]):"";$("#era").textContent=eraOf(p.y);
+ schedule();ensureSnap();packsTick();clearTimeout(setT.s);setT.s=setTimeout(()=>ls.set("t",S.t),400)}
+function tweenT(to,ms){const from=S.t;if(Math.abs(to-from)<1e-4)return;d3.transition("time").duration(ms||clamp(320+Math.log10(1+Math.abs(to-from))*260,320,1100)).tween("t",()=>x=>setT(from+(to-from)*d3.easeCubicInOut(x)))}
+function play(){S.playing=!S.playing;$("#playIco").innerHTML=S.playing?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5l11 7-11 7z"/>';$("#bPlay").setAttribute("aria-label",S.playing?"Pauză":"Pornește animația");
+ if(S.playing){if(S.t>=MAXT-.1)setT(MINT);let last=performance.now();const step=now=>{if(!S.playing)return;const dt=Math.min(.05,(now-last)/1000);last=now;setT(S.t+dt*S.speed*70/S.ppy);if(S.t>=MAXT){play();return}requestAnimationFrame(step)};requestAnimationFrame(step)}}
+$("#bPlay").onclick=play;
+$("#spd").onclick=()=>{S.speed=S.speed===1?2:S.speed===2?4:S.speed===4?.5:1;$("#spd").textContent=(S.speed===.5?"½":S.speed)+"×"};
+$("#bToday").onclick=()=>{const d=new Date();tweenT(d.getFullYear()+(d.getMonth()+(d.getDate()-1)/31)/12)};
+function minLinks(){return S.ppy<1.5?45:S.ppy<6?28:S.ppy<30?14:0}
+function stepEvent(dir){const ml=minLinks();let i=dir>0?lowerT(S.t+1e-6):lowerT(S.t-1e-6)-1;
+ while(i>=0&&i<EV.length){const e=EV[i];if(S.filt.has(e.cat)&&e.links>=ml&&e!==S.sel){openItem(e,true);return}i+=dir}}
+$("#bPrev").onclick=()=>stepEvent(-1);$("#bNext").onclick=()=>stepEvent(1);
+
+/* ---------- timeline ---------- */
+const tl=$("#tl"),tlw=$("#tlw");
+function ticks(t0,t1){const out=[];const ppy=S.ppy;
+ if(ppy>=365*20){const dStep=ppy/372>=60?1:ppy/372>=28?2:5;for(let m=Math.floor(t0*12)-1;m<=Math.ceil(t1*12);m++){const y=Math.floor(m/12),mo=m-y*12;for(let d=1;d<=31;d+=dStep){const t=y+(mo+(d-1)/31)/12;if(t<t0||t>t1)continue;out.push({t,l:d===1?`${d} ${L.mon[mo]} ${y!==yOf(S.t)?fmtY(y):""}`.trim():String(d),maj:d===1})}}return out}
+ if(ppy>=12*42){const ms=ppy/12>=60?1:3;for(let m=Math.floor(t0*12);m<=Math.ceil(t1*12);m++){const y=Math.floor(m/12),mo=m-y*12;if(mo%ms)continue;const t=y+mo/12;if(t===0)continue;out.push({t,l:mo===0?fmtY(yOf(t+.01)):L.mon[mo],maj:mo===0})}return out}
+ const st=[1,2,5,10,20,50,100,200,500,1000].find(s=>s*ppy>=74)||1000;for(let t=Math.ceil(t0/st)*st;t<=t1;t+=st){if(t===0||t<MINT)continue;out.push({t,l:fmtY(t),maj:t%(st*5)===0})}return out}
+function packRows(items,x,Wt,maxR,labelOut){const rows=[];const out=[];
+ for(const s of items){const a=x(s.s),b=x(s.e+1),tw=nm(s).length*6.7+14;const inside=b-a>tw;const end=inside?b:Math.min(b+tw+4,a+Math.max(b-a,0)+tw+4);
+  let r=rows.findIndex(e=>e<a-3);if(r<0){if(rows.length>=maxR)continue;r=rows.length;rows.push(0)}rows[r]=Math.max(b,labelOut&&!inside?end:b);out.push({s,a,b,r,inside})}
+ return{out,n:rows.length}}
+function drawTL(){if(!S.theme)return;const Wt=tlw.clientWidth;if(!Wt)return;
+ const x=t=>Wt/2+(t-S.t)*S.ppy,t0=S.t-Wt/2/S.ppy,t1=S.t+Wt/2/S.ppy,line=css("--line"),panel=css("--panel");let h="",Y=26;
+ for(const k of ticks(t0,t1)){const X=x(k.t);h+=`<line x1="${X}" x2="${X}" y1="${k.maj?0:4}" y2="2000" stroke="${line}" ${k.maj?"":'stroke-dasharray="2 4"'}/><text class="${k.maj?"axm":"ax"}" x="${X+4}" y="15">${esc(k.l)}</text>`}
+ h+=`<text class="gl" x="10" y="${Y+11}">${L.grp.ev}</text>`;Y+=16;
+ // evenimente: câte unul pe 7px, cel mai cunoscut
+ const bk=new Map();const i0=lowerT(t0-1),i1=lowerT(t1+1);for(let i=i0;i<i1;i++){const e=EV[i];if(!S.filt.has(e.cat))continue;const X=x(e.t),c=Math.round(X/7);const o=bk.get(c);if(!o||o.links<e.links)bk.set(c,e)}
+ for(const e of bk.values()){const on=e===S.sel;h+=`<circle class="ev" data-id="${e.id}" cx="${x(e.t)}" cy="${Y+8}" r="${on?7:Math.min(6,3.2+e.links/40)}" fill="${CATC[e.cat]}" stroke="${on?css("--acc"):panel}" stroke-width="${on?2.5:1.5}"><title>${esc(nm(e)+" · "+fmtShort(e))}</title></circle>`}
+ if(S.sel&&S.sel.k==="ev"&&!bk.has(Math.round(x(S.sel.t)/7))&&S.sel.t>t0&&S.sel.t<t1)h+=`<circle class="ev" data-id="${S.sel.id}" cx="${x(S.sel.t)}" cy="${Y+8}" r="7" fill="${CATC[S.sel.cat]}" stroke="${css("--acc")}" stroke-width="2.5"/>`;
+ Y+=26;
+ const groups=[["war",SP,4],["pol",SP,4],["idea",SP,2],["ppl",PP,5]];
+ for(const [gk,src,maxR] of groups){const items=src.filter(s=>s.g===gk&&s.e>=t0&&s.s<=t1&&(gk!=="ppl"||s.links>=(S.ppy<1?120:S.ppy<4?70:S.ppy<15?45:0))).sort((a,b)=>b.links-a.links);
+  const pk=packRows(items,x,Wt,maxR,true);if(!pk.n&&gk!=="war"&&gk!=="pol")continue;
+  h+=`<text class="gl" x="10" y="${Y+11}">${L.grp[gk]}</text>`;Y+=16;
+  for(const o of pk.out){const s=o.s,c=gk==="ppl"?css("--ink2"):CATC[s.cat]||"#888",on=S.sel===s,yy=Y+o.r*24,a=Math.max(o.a,-6),b=Math.min(o.b,Wt+6),w=Math.max(5,b-a);
+   const op=on?1:S.theme==="dark"?.5:.26;
+   h+=gk==="ppl"?`<rect class="bar" data-id="${s.id}" x="${a}" y="${yy+6}" width="${w}" height="8" rx="4" fill="${c}" fill-opacity="${on?.9:.35}" stroke="${on?css("--acc"):"none"}" stroke-width="2"><title>${esc(nm(s)+" · "+fmtShort(s))}</title></rect>`
+    :`<rect class="bar" data-id="${s.id}" x="${a}" y="${yy}" width="${w}" height="20" rx="7" fill="${c}" fill-opacity="${op}" stroke="${on?css("--acc"):c}" stroke-opacity="${on?1:.55}" stroke-width="${on?2:1}"><title>${esc(nm(s)+" · "+fmtShort(s))}</title></rect>`;
+   const tx=o.inside?Math.max(a,2)+8:b+5;if(o.inside||tx<Wt-20)h+=`<text x="${tx}" y="${yy+14}" style="pointer-events:none;font-weight:${gk==="ppl"?500:550}">${esc(nm(s))}</text>`}
+  Y+=Math.max(pk.n,1)*24+8}
+ tl.setAttribute("height",Y);tl.innerHTML=h}
+/* interacțiune timeline: trage, ciupește, rotiță, atinge */
+const ptrs=new Map();let drag=null;
+tl.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;ptrs.set(e.pointerId,e.clientX);tl.setPointerCapture(e.pointerId);
+ if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,t:S.t,mv:0,id:e.target.dataset?e.target.dataset.id:null,pd:0,pp:S.ppy,vx:0,lt:performance.now(),lx:e.clientX,vert:false};else if(drag){drag.pd=0;drag.mv=99}});
+tl.addEventListener("pointermove",e=>{if(!drag||!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,e.clientX);
+ if(ptrs.size>=2){const [a,b]=[...ptrs.values()];const d=Math.abs(a-b)+1;if(!drag.pd){drag.pd=d;drag.pp=S.ppy}else{S.ppy=clamp(drag.pp*d/drag.pd,.04,365*60);ls.set("ppy",S.ppy);setT(S.t)}return}
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.mv&&Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){drag.vert=true}if(drag.vert)return;
+ drag.mv=Math.max(drag.mv,Math.abs(dx));if(drag.mv>5){if(S.playing)play();const now=performance.now();drag.vx=(e.clientX-drag.lx)/Math.max(1,now-drag.lt);drag.lx=e.clientX;drag.lt=now;setT(drag.t-dx/S.ppy)}});
+function upPtr(e){ptrs.delete(e.pointerId);if(!drag)return;if(ptrs.size)return;
+ if(drag.mv<=5&&!drag.vert&&drag.id){const o=BYID.get(drag.id);if(o)openItem(o,true)}
+ else if(drag.mv>5&&Math.abs(drag.vx)>.25&&!drag.vert){let v=drag.vx;const run=()=>{v*=.94;if(Math.abs(v)<.02)return;setT(S.t-v*16/S.ppy);requestAnimationFrame(run)};requestAnimationFrame(run)}
+ drag=null}
+tl.addEventListener("pointerup",upPtr);tl.addEventListener("pointercancel",upPtr);
+tlw.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();setT(S.t+e.deltaX/S.ppy);return}
+ if(e.shiftKey)return;e.preventDefault();S.ppy=clamp(S.ppy*Math.exp(-e.deltaY*.0018),.04,365*60);ls.set("ppy",S.ppy);setT(S.t)},{passive:false});
+document.addEventListener("keydown",e=>{if(e.target.closest("input"))return;const st=S.ppy>=12*40?1/12:1;
+ if(e.key==="ArrowLeft")setT(S.t-(e.shiftKey?10:1)*st);else if(e.key==="ArrowRight")setT(S.t+(e.shiftKey?10:1)*st);else if(e.key==="Escape")window.chronosBack();else if(e.key==="/"){e.preventDefault();openSearch()}else if(e.key===" "){e.preventDefault();play()}});
+
+/* =====================================================================
+   DETALII
+   ===================================================================== */
+const sheet=$("#sheet");
+function showSheet(meta,title,body){$("#shMeta").innerHTML=meta;$("#shTitle").textContent=title;$("#shBody").innerHTML=body;sheet.hidden=false;$("#shBody").scrollTop=0}
+function closeSheet(){sheet.hidden=true;S.sel=null;S.selState=null;gSt.selectAll("path").classed("on",false);schedule()}
+$("#shClose").onclick=closeSheet;
+/* glisare în jos pe telefon */
+{let sy=null;$("#grab").parentElement.addEventListener("touchstart",e=>{if(e.target.closest(".shb")&&$("#shBody").scrollTop>0)return;sy=e.touches[0].clientY},{passive:true});
+ sheet.addEventListener("touchmove",e=>{if(sy==null)return;const d=e.touches[0].clientY-sy;if(d>0)sheet.style.transform=`translateY(${d}px)`},{passive:true});
+ sheet.addEventListener("touchend",e=>{if(sy==null)return;const d=e.changedTouches[0].clientY-sy;sheet.style.transform="";sy=null;if(d>110)closeSheet()})}
+const wikiTitle=o=>S.lang==="ro"?(o.tro?["ro",o.tro]:o.ten?["en",o.ten]:null):(o.ten?["en",o.ten]:o.tro?["ro",o.tro]:null);
+function wikiLink(o,n){const w=wikiTitle(o);if(w)return `https://${w[0]}.wikipedia.org/wiki/${encodeURIComponent(w[1].replace(/ /g,"_"))}`;return `https://${S.lang}.wikipedia.org/w/index.php?search=${encodeURIComponent(n||nm(o))}`}
+const wcache=new Map();
+async function wikiSummary(o){const w=wikiTitle(o);if(!w)return null;const key=w.join(":");if(wcache.has(key))return wcache.get(key);
+ const enc=encodeURIComponent(w[1].replace(/ /g,"_"));const urls=S.native?[`/wiki/${w[0]}/${enc}`]:[`https://${w[0]}.wikipedia.org/api/rest_v1/page/summary/${enc}`];
+ for(const u of urls){try{const r=await fetch(u);if(r.ok){const j=await r.json();const res={lang:w[0],text:j.extract,img:j.thumbnail&&j.thumbnail.source,orig:j.originalimage&&j.originalimage.source};wcache.set(key,res);return res}}catch(e){}}return null}
+function relItem(o){return `<button class="ri" data-id="${o.id}"><i style="background:${o.k==="pp"?css("--ink2"):CATC[o.cat]}"></i><span>${esc(nm(o))}</span><em>${esc(fmtShort(o))}</em></button>`}
+function actions(o,first){const sv=S.saved.has(o.id);return `<div class="acts">${first}<button class="act ${sv?"on":""}" data-a="save" aria-pressed="${sv}">${ICO(IC.bm)}${sv?L.saved:L.save}</button><a class="act" data-ext href="${esc(wikiLink(o))}">${ICO(IC.ext)}${L.wiki}</a></div>`}
+function pushRecent(o){S.recent=[o.id,...S.recent.filter(x=>x!==o.id)].slice(0,30);ls.set("recent",S.recent)}
+function openItem(o,fly){o.k==="ev"?openEvent(o,fly):openSpan(o)}
+function openEvent(e,fly){S.sel=e;S.selState=null;pushRecent(e);
+ if(Math.abs(S.t-e.t)>.002)tweenT(e.t);
+ const ctx=SP.filter(s=>s.s<=e.y&&s.e>=e.y).sort((a,b)=>b.links-a.links).slice(0,4),alive=PP.filter(p=>p.s<=e.y&&p.e>=e.y).sort((a,b)=>b.links-a.links).slice(0,5);
+ const i=lowerT(e.t);const near=[];for(let j=Math.max(0,i-40);j<Math.min(EV.length,i+40);j++){const o=EV[j];if(o!==e&&o.links>=12)near.push(o)}near.sort((a,b)=>Math.abs(a.t-e.t)-Math.abs(b.t-e.t));
+ const descTxt=(S.lang==="ro"?(e.dro||e.den):(e.den||e.dro))||"";
+ showSheet(`<i style="background:${CATC[e.cat]}"></i><span style="color:${CATC[e.cat]}">${L.cat[e.cat]}</span><span style="color:var(--mut)">· ${esc(fmtWhen(e))}</span>`,nm(e),
+  `<div id="wk"><div class="skel" style="height:180px;border-radius:14px"></div><div class="skel"></div><div class="skel" style="width:70%"></div></div>
+  ${actions(e,`<button class="act" data-a="fly">${ICO(IC.pin)}${L.onMap}</button>`)}
+  ${ctx.length?`<div class="secT">${L.ctx.toUpperCase()}</div><div class="rel">${ctx.map(relItem).join("")}</div>`:""}
+  ${alive.length?`<div class="secT">${L.alive.toUpperCase()}</div><div class="rel">${alive.map(relItem).join("")}</div>`:""}
+  ${near.length?`<div class="secT">${L.near.toUpperCase()}</div><div class="rel">${near.slice(0,5).map(relItem).join("")}</div>`:""}`);
+ fillWiki(e,descTxt);if(fly!==false&&e.lat!=null)flyTo(e.lon,e.lat);schedule()}
+async function fillWiki(o,fallback){const box=()=>document.getElementById("wk");const w=await wikiSummary(o);if(S.sel!==o||!box())return;
+ const imgSrc=w&&w.img?imgURL(w.img):o.img&&(S.native||navigator.onLine)?imgURL(commons(o.img)):null;
+ if(w&&w.text)box().innerHTML=`${imgSrc?`<img class="hero" alt="" src="${esc(imgSrc)}" onerror="this.remove()">`:""}<p class="desc">${esc(w.text)}</p><p class="src">${w.lang==="en"&&S.lang==="ro"?L.fromWikiEn+" · EN":L.fromWiki}</p>`;
+ else box().innerHTML=`${imgSrc?`<img class="hero" alt="" src="${esc(imgSrc)}" onerror="this.remove()">`:""}${fallback?`<p class="desc">${esc(fallback.charAt(0).toUpperCase()+fallback.slice(1))}</p>`:""}<p class="src">${esc(L.offline)}</p>`}
+function openSpan(s){S.sel=s;pushRecent(s);const isP=s.k==="pp";
+ const inside=[];const i0=lowerT(s.s),i1=lowerT(s.e+1);for(let i=i0;i<i1;i++){const e=EV[i];if(e.links>=15)inside.push(e)}inside.sort((a,b)=>b.links-a.links);
+ const mid=isP?s.s+Math.min(35,(s.e-s.s)/2):s.s+.5;if(S.t<s.s||S.t>s.e+1)tweenT(mid);
+ showSheet(`<i style="background:${isP?css("--ink2"):CATC[s.cat]}"></i><span>${isP?L.person:s.g==="war"?L.cat.war:s.g==="pol"?L.cat.pol:L.grp.idea.charAt(0)+L.grp.idea.slice(1).toLowerCase()}</span><span style="color:var(--mut)">· ${esc(fmtWhen(s))} (${(s.alive?2026:s.e)-s.s} ${L.years})</span>`,nm(s),
+  `<div id="wk"><div class="skel" style="height:160px;border-radius:14px"></div><div class="skel"></div></div>
+  ${actions(s,`<button class="act" data-a="start">${ICO(IC.clock)}${esc(fmtY(s.s))}</button>`)}
+  <div class="secT">${L.during.toUpperCase()}</div>${inside.length?`<div class="rel">${inside.slice(0,10).sort((a,b)=>a.t-b.t).map(relItem).join("")}</div>`:`<p class="note">${L.none}</p>`}`);
+ fillWiki(s,s.desc);if(isP&&s.lat!=null)flyTo(s.lon,s.lat);schedule()}
+function openState(d){const n=d.properties.NAME;if(!n)return;S.selState=n;S.sel=null;gSt.selectAll("path").classed("on",x=>x.properties.NAME===n);
+ const sub=d.properties.SUBJECTO&&d.properties.SUBJECTO!==n?d.properties.SUBJECTO:null;const fake={ten:n,tro:null,en:n,ro:n};
+ showSheet(`<i style="background:${css("--acc")}"></i><span>${L.entity}</span><span style="color:var(--mut)">· ${L.borders} ${esc(fmtY(snapY))}</span>`,n,
+  `${sub?`<p class="desc">${L.partOf}: <b>${esc(sub)}</b></p>`:""}<div id="wk"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
+  <div class="acts"><a class="act" data-ext href="${esc(`https://en.wikipedia.org/wiki/${encodeURIComponent(n.replace(/ /g,"_"))}`)}">${ICO(IC.ext)}Wikipedia</a><a class="act" data-ext href="${esc(`https://ro.wikipedia.org/w/index.php?search=${encodeURIComponent(n)}`)}">${ICO(IC.ext)}Wiki RO</a><button class="act" data-a="close">${ICO(IC.x)}OK</button></div>
+  <p class="note">${L.stateNote}</p>`);
+ S.sel=fake;wikiSummary(fake).then(w=>{const b=document.getElementById("wk");if(!b||S.sel!==fake)return;b.innerHTML=w&&w.text?`${w.img?`<img class="hero" alt="" src="${esc(imgURL(w.img))}" onerror="this.remove()">`:""}<p class="desc">${esc(w.text)}</p><p class="src">${L.fromWikiEn} · EN</p>`:""});schedule()}
+$("#shBody").onclick=e=>{const r=e.target.closest(".ri");if(r){const o=BYID.get(r.dataset.id);if(o)openItem(o,true);return}
+ const a=e.target.closest("[data-a]");if(!a)return;const A=a.dataset.a,o=S.sel;
+ if(A==="fly"&&o)flyTo(o.lon,o.lat,Math.max(zt.k,5));if(A==="start"&&o)tweenT(o.s+.5);if(A==="close")closeSheet();
+ if(A==="save"&&o){S.saved.has(o.id)?S.saved.delete(o.id):S.saved.add(o.id);ls.set("saved",[...S.saved]);a.classList.toggle("on");a.innerHTML=ICO(IC.bm)+(S.saved.has(o.id)?L.saved:L.save)}};
+
+/* =====================================================================
+   CĂUTARE / SALVATE
+   ===================================================================== */
+function openOv(id){document.querySelectorAll(".ov").forEach(o=>{if(o.id!==id)o.hidden=true});$("#"+id).hidden=false}
+function closeOv(){let any=false;document.querySelectorAll(".ov").forEach(o=>{if(!o.hidden){o.hidden=true;any=true}});return any}
+document.querySelectorAll(".ov").forEach(o=>o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-close]"))o.hidden=true}));
+let sMode="q";
+function openSearch(mode){sMode=mode||"q";openOv("ovSearch");$("#q").value="";$("#q").placeholder=L.search;$("#q").parentElement.style.display=sMode==="q"?"":"none";
+ if(sMode==="q")setTimeout(()=>$("#q").focus(),50);renderRes()}
+$("#bSearch").onclick=()=>openSearch("q");$("#bSaved").onclick=()=>openSearch("saved");
+$("#q").oninput=()=>renderRes();
+function renderRes(){const box=$("#res");
+ if(sMode==="saved"){const sv=[...S.saved].map(id=>BYID.get(id)).filter(Boolean),rc=S.recent.map(id=>BYID.get(id)).filter(Boolean).slice(0,12);
+  box.innerHTML=`<div class="bh" style="padding:0 2px 8px;border:0"><h3>${L.savedT}</h3><button class="ib" data-close aria-label="Închide">${ICO(IC.x)}</button></div>`+(sv.length?sv.map(relItem).join(""):`<p class="note">${L.noSaved}</p>`)+(rc.length?`<div class="grp">${L.recent.toUpperCase()}</div>`+rc.map(relItem).join(""):"");return}
+ const q=norm($("#q").value.trim());
+ if(q.length<2){const near=[];const i=lowerT(S.t);for(let j=Math.max(0,i-30);j<Math.min(EV.length,i+30);j++)if(EV[j].links>=20)near.push(EV[j]);near.sort((a,b)=>Math.abs(a.t-S.t)-Math.abs(b.t-S.t));
+  const rc=S.recent.map(id=>BYID.get(id)).filter(Boolean).slice(0,5);box.innerHTML=(rc.length?`<div class="grp">${L.recent.toUpperCase()}</div>${rc.map(relItem).join("")}`:"")+`<div class="grp">${esc(fmtY(yOf(S.t)))}</div>`+near.slice(0,8).map(relItem).join("");return}
+ const sc=o=>{const n=norm(nm(o)),n2=norm(S.lang==="ro"?o.en:o.ro);if(n.startsWith(q))return 3;if(n.includes(" "+q))return 2;if(n.includes(q)||n2.includes(q))return 1;return 0};
+ const res=[];for(const o of EV){const s=sc(o);if(s)res.push([s,o])}for(const o of SP){const s=sc(o);if(s)res.push([s+.5,o])}for(const o of PP){const s=sc(o);if(s)res.push([s+.4,o])}
+ res.sort((a,b)=>b[0]-a[0]||b[1].links-a[1].links);
+ const st=[...new Set(feats.map(f=>f.properties.NAME).filter(n=>n&&norm(n).includes(q)))].slice(0,4);
+ box.innerHTML=res.slice(0,40).map(r=>relItem(r[1])).join("")+st.map(n=>`<button class="ri" data-st="${esc(n)}"><i style="background:var(--acc)"></i><span>${esc(n)}</span><em>${L.onMapNow} ${esc(fmtY(snapY))}</em></button>`).join("")||`<p class="note">${L.noRes}</p>`}
+$("#res").addEventListener("click",e=>{const r=e.target.closest(".ri");if(!r)return;closeOv();
+ if(r.dataset.st){const f=feats.find(x=>x.properties.NAME===r.dataset.st);if(f){openState(f);const c=d3.geoCentroid(f);flyTo(c[0],c[1])}return}
+ const o=BYID.get(r.dataset.id);if(o)openItem(o,true)});
+
+/* =====================================================================
+   ROATA DE DATĂ
+   ===================================================================== */
+const WH={y:1656,m:0,d:0};
+function wheelCol(min,max,get,set,fmt){const col=document.createElement("div");col.className="col";const RH=46;let off=0,vel=0,dragY=null,lastY=0,lt=0;
+ const draw=()=>{const v=get();let h="";for(let i=-3;i<=3;i++){const val=v+i;if(val<min||val>max)continue;h+=`<div class="${i===0?"c":""}" style="top:${102+i*RH+off}px">${esc(fmt(val))}</div>`}col.innerHTML=h};
+ const settle=()=>{if(Math.abs(off)>RH/2){const s=-Math.sign(off)*Math.round(Math.abs(off)/RH);set(clamp(get()+s,min,max));off+=s*RH}};
+ col.addEventListener("pointerdown",e=>{dragY=e.clientY;lastY=e.clientY;lt=performance.now();vel=0;col.setPointerCapture(e.pointerId)});
+ col.addEventListener("pointermove",e=>{if(dragY==null)return;const dy=e.clientY-lastY;const now=performance.now();vel=dy/Math.max(1,now-lt);lt=now;lastY=e.clientY;off+=dy;settle();draw()});
+ const up=()=>{if(dragY==null)return;dragY=null;let v=vel*16;const run=()=>{v*=.92;off+=v;settle();if(Math.abs(v)>.6){draw();requestAnimationFrame(run)}else{off=0;draw()}};requestAnimationFrame(run)};
+ col.addEventListener("pointerup",up);col.addEventListener("pointercancel",up);
+ col.addEventListener("wheel",e=>{e.preventDefault();set(clamp(get()+Math.sign(e.deltaY)*(e.shiftKey?10:1),min,max));draw()},{passive:false});
+ col.draw=draw;return col}
+function openDate(){const p=partsOf(S.t);WH.y=p.y;WH.m=S.ppy>=12*40?p.mi+1:0;WH.d=S.ppy>=365*22?p.d:0;
+ const w=$("#wheel");w.innerHTML="";
+ const cy=wheelCol(MINT,2026,()=>WH.y,v=>{WH.y=v===0?(WH.y>0?-1:1):v},v=>fmtY(v));
+ const cm=wheelCol(0,12,()=>WH.m,v=>{WH.m=v;if(!v)WH.d=0;cd.draw()},v=>v?L.mon[v-1]:"—");
+ const cd=wheelCol(0,31,()=>WH.d,v=>{WH.d=WH.m?v:0},v=>v?String(v):"—");
+ [cy,cm,cd].forEach(c=>{w.appendChild(c);c.draw()});
+ $("#dT").textContent=L.goTo;$("#dGo").textContent=L.go;
+ $("#quick").innerHTML=L.quick.map(q=>`<button data-y="${q[1]}">${esc(q[0])}</button>`).join("");
+ $("#quick").onclick=e=>{const b=e.target.closest("button");if(!b)return;WH.y=+b.dataset.y;WH.m=0;WH.d=0;[cy,cm,cd].forEach(c=>c.draw())};
+ openOv("ovDate")}
+$("#bWhen").onclick=openDate;
+$("#dGo").onclick=()=>{closeOv();if(WH.m&&S.ppy<12*40){S.ppy=WH.d?365*25:12*60;ls.set("ppy",S.ppy)}tweenT(fracT(WH.y,WH.m,WH.d))};
+
+/* =====================================================================
+   PACHETE OFFLINE
+   ===================================================================== */
+const PK={man:null,inst:{},prog:{},wifi:false,cache:0,loaded:new Set(),dwell:{id:null,since:0},polling:false};
+function regionOf(lat,lon){if(lat==null)return null;if(lon<-30||lon>170)return lon<-30&&lon>-170?"am":"oc";if(lat<-11&&lon>105)return"oc";if(lat>=42&&lon<=60)return"eu";if(lat>=36&&lon<=26)return"eu";if(lat>=12&&lon<=63)return"me";if(lat<12&&lon<=52)return"af";return"as"}
+const eraKey=y=>y<500?"ant":y<1500?"med":y<1800?"emod":y<1914?"mod":"cont";
+const loc=()=>S.lang==="ro"?"ro-RO":"en-GB";const fmtN=n=>n.toLocaleString(loc());
+const mb=b=>(b/1e6).toLocaleString(S.lang==="ro"?"ro-RO":"en-GB",{maximumFractionDigits:1})+" MB";
+async function refreshPacks(){if(!S.native)return;try{const j=await api("/api/packs");PK.inst=j.installed||{};PK.prog=j.progress||{};PK.wifi=!!j.wifi;PK.cache=j.cache||0}catch(e){}}
+async function loadPack(id){if(PK.loaded.has(id))return 0;PK.loaded.add(id);try{const r=await fetch("/packs/"+id+".json");const j=await r.json();
+ const evs=[],pps=[];for(const it of j.items){if(it[0]==="P"){const p=mkPp(it.slice(1));if(!BYID.has(p.id)){PP.push(p);BYID.set(p.id,p)}}else evs.push(mkEv(it,id))}
+ const n=addEvents(evs);schedule();return n}catch(e){PK.loaded.delete(id);return 0}}
+async function downloadPack(id,quiet){if(!S.native||PK.inst[id]||PK.prog[id]!=null)return;PK.prog[id]=0;try{await api("/api/packs/download?id="+id,{method:"POST"})}catch(e){delete PK.prog[id];return}
+ if(!quiet)renderSet();pollPacks()}
+async function pollPacks(){if(PK.polling)return;PK.polling=true;
+ while(Object.keys(PK.prog).length){await new Promise(r=>setTimeout(r,700));const before=new Set(Object.keys(PK.inst));await refreshPacks();
+  for(const id of Object.keys(PK.inst))if(!before.has(id)){const n=await loadPack(id);if(n)toast(L.added(fmtN(n)))}
+  if(!$("#ovSet").hidden)renderSet()}
+ PK.polling=false}
+function packsTick(){if(!S.native||!PK.man)return;clearTimeout(packsTick.t);packsTick.t=setTimeout(()=>{const c=centerLL();if(!c)return;const id=regionOf(c[1],c[0])+"-"+eraKey(yOf(S.t));
+ if(!PK.man.packs.some(p=>p.id===id))return;if(PK.inst[id]){loadPack(id);return}
+ if(!S.auto||!PK.wifi)return;if(PK.dwell.id!==id){PK.dwell={id,since:Date.now()};return}
+ if(Date.now()-PK.dwell.since>2500&&PK.prog[id]==null){const p=PK.man.packs.find(x=>x.id===id);toast(L.dlStart(`${PK.man.regions[p.r]} · ${PK.man.eras[p.e]}`));downloadPack(id,true)}},600)}
+setInterval(()=>packsTick(),3000);
+
+/* =====================================================================
+   SETĂRI
+   ===================================================================== */
+const sw=(id,on,t,s)=>`<div class="row"><div class="t"><b>${t}</b>${s?`<small>${s}</small>`:""}</div><button class="sw" role="switch" data-sw="${id}" aria-checked="${on}" aria-label="${esc(t)}"></button></div>`;
+function renderSet(){$("#setT").textContent=L.settings;const ths=["light","dark","sepia","auto"];
+ let h=`<div class="grp">${L.look}</div><div class="seg" id="segTh">${ths.map((t,i)=>`<button data-th="${t}" aria-pressed="${S.themeSel===t}">${L.themes[i]}</button>`).join("")}</div>
+ <div class="seg" id="segLg" style="margin-top:8px"><button data-lg="ro" aria-pressed="${S.lang==="ro"}">Română</button><button data-lg="en" aria-pressed="${S.lang==="en"}">English</button></div>
+ <div class="grp">${L.mapS}</div>${sw("cities",S.cities,L.cities,L.citiesS)}${sw("rivers",S.rivers,L.rivers)}${sw("cards",S.cards,L.cards,L.cardsS)}
+ <div class="grp">${L.off}</div>
+ <div class="pk"><div class="t"><b>${L.incl}</b><small>${fmtN(EV.filter(e=>!e.src).length)} ${L.ev}, ${L.inclS}</small></div><span class="pkb ok">${ICO(IC.ok)}</span></div>`;
+ if(!S.native)h+=`<p class="note">${L.onlyApp}</p>`;else h+=sw("auto",S.auto,L.auto,L.autoS);
+ if(PK.man&&PK.man.packs.length){const byR={};PK.man.packs.forEach(p=>(byR[p.r]=byR[p.r]||[]).push(p));const order=["ant","med","emod","mod","cont"];
+  const missing=PK.man.packs.filter(p=>!PK.inst[p.id]);if(S.native&&missing.length)h+=`<button class="btn2" data-dlall="1">${ICO(IC.dl)} ${L.dlAll} · ${mb(missing.reduce((a,p)=>a+p.bytes,0))}</button>`;
+  for(const r of Object.keys(PK.man.regions)){if(!byR[r])continue;h+=`<div class="grp" style="text-transform:none;letter-spacing:0;color:var(--ink);font-size:14px">${esc(PK.man.regions[r])}</div>`;
+   for(const p of byR[r].sort((a,b)=>order.indexOf(a.e)-order.indexOf(b.e))){const inst=PK.inst[p.id],pr=PK.prog[p.id];
+    h+=`<div class="pk"><div class="t"><b>${esc(PK.man.eras[p.e])}</b><small>${fmtN(p.n)} ${L.ev} · ${mb(p.bytes)}</small>${pr!=null?`<div class="bar0"><i style="width:${Math.round(pr*100)}%"></i></div>`:""}</div>${!S.native?"":inst?`<button class="pkb ok" data-del="${p.id}" aria-label="${L.del}">${ICO(IC.ok)}${L.inst}</button>`:pr!=null?`<span class="pkb"><span class="spin"></span>${Math.round(pr*100)}%</span>`:`<button class="pkb" data-dl="${p.id}">${ICO(IC.dl)}${L.get}</button>`}</div>`}}}
+ else h+=`<p class="note">${L.noPacks}</p>`;
+ if(S.native){const used=Object.values(PK.inst).reduce((a,p)=>a+(p.bytes||0),0);h+=`<div class="row"><div class="t"><b>${L.used}</b><small>${mb(used)} + ${L.cache.toLowerCase()} ${mb(PK.cache)}</small></div><button class="pkb" data-clear="1">${ICO(IC.tr)}${L.clear}</button></div>`}
+ h+=`<div class="grp">${L.about}</div><p class="note">Chronos ${esc(S.ver||"web")} · ${L.data}: ${esc(GEN)}<br>${L.src}</p><button class="btn2" data-guide="1">${L.guide}</button>`;
+ $("#setB").innerHTML=h}
+$("#bMenu").onclick=async()=>{await refreshPacks();renderSet();openOv("ovSet")};
+$("#setB").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.th){S.themeSel=b.dataset.th;ls.set("theme",S.themeSel);applyTheme();renderSet()}
+ else if(b.dataset.lg){S.lang=b.dataset.lg;ls.set("lang",S.lang);L=T[S.lang];document.documentElement.lang=S.lang;relabel();renderSet()}
+ else if(b.dataset.sw){const k=b.dataset.sw;S[k]=!S[k];ls.set(k,S[k]);b.setAttribute("aria-checked",S[k]);if(k==="rivers")drawPhys();if(k==="auto"&&S.native)fetch("/api/settings?auto="+(S.auto?1:0),{method:"POST"}).catch(()=>{});schedule()}
+ else if(b.dataset.dl)downloadPack(b.dataset.dl);
+ else if(b.dataset.dlall){for(const p of PK.man.packs)if(!PK.inst[p.id])await downloadPack(p.id,true);renderSet()}
+ else if(b.dataset.del){if(b.dataset.confirm){await api("/api/packs/delete?id="+b.dataset.del,{method:"POST"}).catch(()=>{});PK.loaded.delete(b.dataset.del);await refreshPacks();renderSet()}else{b.dataset.confirm=1;b.classList.remove("ok");b.innerHTML=ICO(IC.tr)+L.del}}
+ else if(b.dataset.clear){await api("/api/cache/clear",{method:"POST"}).catch(()=>{});await refreshPacks();renderSet()}
+ else if(b.dataset.guide){closeOv();showIntro()}};
+function relabel(){drawChips();setT(S.t);if(snapY!=null)snapLabel();for(const el of cardEls.values())el.remove();cardEls.clear();schedule();if(!sheet.hidden&&S.sel&&S.sel.k)openItem(S.sel,false)}
+
+/* ---------- ghid la prima pornire ---------- */
+function showIntro(){let i=0;const draw=()=>{const s=L.intro[i];$("#intro").innerHTML=`<div style="display:flex;gap:6px;margin-bottom:16px">${L.intro.map((_,j)=>`<i style="height:4px;flex:1;border-radius:2px;background:${j<=i?"var(--acc)":"var(--line)"}"></i>`).join("")}</div>
+ <h3 style="font:650 26px/1.15 Fraunces,serif;margin:0 0 10px">${esc(s[0])}</h3><p style="font-size:16px;line-height:1.55;margin:0 0 20px;color:var(--ink2)">${esc(s[1])}</p><button class="btn" id="inN" style="width:100%">${i<L.intro.length-1?L.next:L.start}</button>`;
+ $("#inN").onclick=()=>{if(i<L.intro.length-1){i++;draw()}else{closeOv();ls.set("intro",1)}}};draw();openOv("ovIntro")}
+
+/* ---------- butonul Înapoi (Android) ---------- */
+window.chronosBack=()=>{if(closeOv())return true;if(!sheet.hidden){closeSheet();return true}return false};
+
+/* =====================================================================
+   PORNIRE
+   ===================================================================== */
+new ResizeObserver(()=>{size();schedule()}).observe(stage);
+new ResizeObserver(()=>schedule()).observe(tlw);
+drawChips();applyTheme();
+if(S.mode==="3d"){zoom.scaleExtent([.75,14]);stage.classList.add("globe")}
+size();
+{const z=ls.get("zt",null);if(S.mode==="2d"&&W){if(z)svg.call(zoom.transform,d3.zoomIdentity.translate(z[0]*W,z[1]*H).scale(z[2]));else{const k=W<600?3.4:2.2,p=p2([22,44]);svg.call(zoom.transform,d3.zoomIdentity.translate(W/2-p[0]*k,H/2-p[1]*k).scale(k))}}}
+setT(S.t);
+(async()=>{
+ try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),700);const j=await (await fetch("/api/ping",{signal:ctl.signal,cache:"no-store"})).json();S.native=!!j.native;S.ver=j.version||"";if(j.auto!=null)S.auto=!!j.auto}catch(e){}
+ const [core,man,ph,lnd]=await Promise.all([fetch("data/core.json").then(r=>r.json()),fetch("data/manifest.json").then(r=>r.json()).catch(()=>null),fetch("data/physical.json").then(r=>r.json()).catch(()=>null),fetch("maps/land.json").then(r=>r.json()).catch(()=>null)]);
+ GEN=core.gen||"";PK.man=man;
+ SP=core.spans.map(mkSp);PP=core.people.map(mkPp);CT=core.cities.map(mkCt).sort((a,b)=>b.links-a.links);
+ SP.forEach(s=>BYID.set(s.id,s));PP.forEach(p=>BYID.set(p.id,p));addEvents(core.events.map(a=>mkEv(a,null)));
+ if(lnd){land=topojson.feature(lnd,lnd.objects.land)}
+ if(ph){phys=ph;rivers=topojson.feature(ph,ph.objects.rivers);lakes=topojson.feature(ph,ph.objects.lakes)}
+ render();drawPhys();snapY=null;ensureSnap();
+ if(S.native){await refreshPacks();for(const id of Object.keys(PK.inst))loadPack(id);if(Object.keys(PK.prog).length)pollPacks()}
+ if(!ls.get("intro",0))showIntro();
+ schedule()})();
+}

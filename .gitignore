@@ -1,0 +1,18 @@
+# Generat de `flutter create` în CI
+/android/
+/ios/
+/linux/
+/macos/
+/web/
+/windows/
+/build/
+/dist/
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock
+*.iml
+.idea/
+.vscode/
+tool/__pycache__/
