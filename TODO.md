@@ -25,7 +25,7 @@ Se adună aici; build-ul se face doar când spune Răzvan.
   (inclusă în ML Kit, putea opri procesul); cale de rezervă prin `translateText`; eroarea apare în Setări › Traducere.
 
 ## Următorul build
-- [ ] **Traducerea nu pornește: `MissingPluginException … google_mlkit_on_device_translator`.**
+- [x] **Traducerea nu pornește: `MissingPluginException … google_mlkit_on_device_translator`.**
       Cauză: în APK-ul de release, componenta nativă ML Kit nu e înregistrată. Cel mai probabil o elimină
       micșorarea codului (R8/minify) la build-ul de release.
       Fix: în `patch_platforms.dart`, pentru `release`: `isMinifyEnabled = false`, `isShrinkResources = false`,

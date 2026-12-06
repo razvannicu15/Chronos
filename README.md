@@ -19,4 +19,4 @@ Atlas al istoriei lumii pentru Android, fără reclame: granițele, orașele și
 
 APK-ul: **Releases › latest › Chronos-android.apk**.
 
-Surse: Wikidata (CC0), Wikipedia (CC BY-SA), [historical-basemaps](https://github.com/aourednik/historical-basemaps) (GPL-3.0), Natural Earth (domeniu public).
+Surse: Wikidata (CC0), Wikipedia (CC BY-SA), [Cliopatria](https://github.com/Seshat-Global-History-Databank/cliopatria) – Seshat Global History Databank (CC BY 4.0; granițe an cu an, 3400 î.Hr.–2024), Natural Earth (domeniu public).

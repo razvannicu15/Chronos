@@ -29,6 +29,7 @@ flutter:
     - atlas/
     - atlas/lib/
     - atlas/maps/
+    - atlas/maps/clio/
     - atlas/data/
     - atlas/fonts/
 

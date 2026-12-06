@@ -16,6 +16,15 @@ void patch(String path, String Function(String) change) {
 }
 
 void main() {
+  final pro = File('android/app/proguard-rules.pro');
+  if (Directory('android/app').existsSync()) {
+    pro.writeAsStringSync('''-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit_translate.** { *; }
+-keep class com.google_mlkit_translation.** { *; }
+-keep class com.google_mlkit_commons.** { *; }
+-dontwarn com.google.mlkit.**
+''');
+  }
   patch('android/app/src/main/AndroidManifest.xml', (s) {
     const perms = ['android.permission.INTERNET', 'android.permission.ACCESS_NETWORK_STATE'];
     final block = perms.where((p) => !s.contains(p)).map((p) => '    <uses-permission android:name="$p"/>\n').join();
@@ -34,6 +43,12 @@ void main() {
     if (!s.contains('tool/debug.keystore')) {
       s = s.replaceFirst('android {',
           'android {\n    signingConfigs {\n        getByName("debug") {\n            storeFile = file("../../tool/debug.keystore")\n        }\n    }');
+    }
+    // R8 strică înregistrarea pluginului ML Kit (MissingPluginException la traducere):
+    // fără micșorare în release + reguli de păstrare, pentru siguranță.
+    if (!s.contains('chronos-noshrink')) {
+      s = s.replaceFirst('signingConfig = signingConfigs.getByName("debug")',
+          'signingConfig = signingConfigs.getByName("debug")\n            // chronos-noshrink\n            isMinifyEnabled = false\n            isShrinkResources = false\n            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")');
     }
     return s;
   });

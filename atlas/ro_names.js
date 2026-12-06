@@ -4,7 +4,7 @@ window.RO_STATES={"Ottoman Empire":"Imperiul Otoman","Ottoman Sultanate":"Sultan
 window.roState=function(n){if(!n)return n;const d=window.RO_STATES;if(d[n])return d[n];let m;
  const tr=s=>d[s]||s;
  if(m=n.match(/^(.*) \((british|france|french|spain|spanish|portugal|portuguese|italy|italian|germany|german|netherlands|dutch|belgium|russia|ottoman|japan|usa)\)$/i)){const own={british:"britanic",france:"francez",french:"francez",spain:"spaniol",spanish:"spaniol",portugal:"portughez",portuguese:"portughez",italy:"italian",italian:"italian",germany:"german",german:"german",netherlands:"olandez",dutch:"olandez",belgium:"belgian",russia:"rus",ottoman:"otoman",japan:"japonez",usa:"american"}[m[2].toLowerCase()];return `${window.roState(m[1])} (${own})`}
- if(m=n.match(/^Kingdom of (.+)$/))return "Regatul "+tr(m[1]);if(m=n.match(/^(.+) Kingdom$/))return "Regatul "+tr(m[1]);
+ if(m=n.match(/^Kingdom of (?:the )?(.+)$/))return "Regatul "+tr(m[1]);if(m=n.match(/^(.+) Kingdom$/))return "Regatul "+tr(m[1]);
  if(m=n.match(/^Empire of (.+)$/))return "Imperiul "+tr(m[1]);if(m=n.match(/^(.+) Empire$/))return "Imperiul "+tr(m[1]);
  if(m=n.match(/^Grand Duchy of (.+)$/))return "Marele Ducat "+tr(m[1]);if(m=n.match(/^Duchy of (.+)$/))return "Ducatul "+tr(m[1]);
  if(m=n.match(/^Principality of (.+)$/))return "Principatul "+tr(m[1]);if(m=n.match(/^Republic of (.+)$/))return "Republica "+tr(m[1]);

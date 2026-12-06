@@ -19,10 +19,10 @@ ro:{bc:"î.Hr.",mon:["ian","feb","mar","apr","mai","iun","iul","aug","sep","oct"
  eras:["Antichitatea timpurie","Antichitate","Evul Mediu","Epoca modernă timpurie","Epoca modernă","Epoca contemporană"],
  borders:"Granițe ≈",ents:"entități",loading:"Se încarcă granițele",onMap:"Pe hartă",save:"Salvează",saved:"Salvat",wiki:"Wikipedia",ctx:"În contextul",alive:"Contemporani",near:"În aceeași perioadă",
  person:"Personalitate",years:"ani",goStart:"Mergi la început",during:"Ce s-a întâmplat atunci",none:"Nimic în datele încărcate pentru acest interval.",fromWiki:"Din Wikipedia",fromWikiEn:"Din Wikipedia (în engleză)",offline:"Fără internet: se afișează rezumatul din Wikidata.",
- entity:"Entitate politică",partOf:"Parte din",stateNote:"Teritoriu aproximativ. Mută timeline-ul ca să vezi cum se schimbă granițele.",search:"Caută evenimente, oameni, state…",savedT:"Salvate",recent:"Văzute recent",noSaved:"Nimic salvat încă. Deschide un eveniment și apasă „Salvează”.",noRes:"Niciun rezultat.",onMapNow:"pe harta",
+ entity:"Entitate politică",partOf:"Parte din",stateNote:"Teritoriu aproximativ (Cliopatria · Seshat). Mută timeline-ul ca să vezi cum se schimbă granițele.",noState:"Teritoriu fără stat documentat în acest an (triburi, populații nomade sau date lipsă).",search:"Caută evenimente, oameni, state…",savedT:"Salvate",recent:"Văzute recent",noSaved:"Nimic salvat încă. Deschide un eveniment și apasă „Salvează”.",noRes:"Niciun rezultat.",onMapNow:"pe harta",
  settings:"Setări",look:"ASPECT",theme:"Temă",themes:["Lumină","Întuneric","Pergament","Auto"],lang:"Limbă",mapS:"HARTĂ",cities:"Orașe",citiesS:"Cu numele din epoca respectivă, unde se știu",rivers:"Râuri și lacuri",cards:"Bule cu evenimente",cardsS:"Card cu imagine și dată, legat de loc",
  off:"DATE OFFLINE",auto:"Descarcă automat pe Wi-Fi",autoS:"Pachetul zonei pe care o explorezi se ia singur",incl:"Inclus în aplicație",inclS:"evenimente majore, oameni, state și orașe din toată lumea",dlAll:"Descarcă tot",get:"Descarcă",inst:"Instalat",del:"Șterge",used:"Spațiu folosit",cache:"Cache Wikipedia și imagini",clear:"Golește",onlyApp:"Pachetele se descarcă din aplicația Android.",noPacks:"Lista pachetelor apare după primul build de date.",ev:"evenimente",
- about:"DESPRE",ver:"Versiune",data:"Date",src:"Surse: Wikidata (CC0), Wikipedia (CC BY-SA), historical-basemaps de A. Ourednik (GPL-3.0), Natural Earth (domeniu public). Granițele sunt aproximative.",guide:"Revezi ghidul",
+ about:"DESPRE",ver:"Versiune",data:"Date",src:"Surse: Wikidata (CC0), Wikipedia (CC BY-SA), Cliopatria – Seshat Global History Databank (CC BY 4.0), Natural Earth (domeniu public). Granițele sunt aproximative.",guide:"Revezi ghidul",
  goTo:"Mergi la data",go:"Mergi",today:"Azi",quick:[["Piramidele",-2560],["Grecia clasică",-450],["Roma lui Augustus",14],["Carol cel Mare",800],["Cruciadele",1150],["Renașterea",1500],["1600",1600],["Revoluțiile",1789],["1918",1918],["Al Doilea Război Mondial",1942],["1989",1989]],
  added:n=>`Am adăugat ${n} evenimente pentru zona aceasta`,dlStart:r=>`Descarc ${r} pe Wi-Fi…`,
  intro:[["Bun venit în Chronos","Un atlas al istoriei lumii: granițele, orașele și evenimentele se schimbă pe măsură ce derulezi timpul."],["Trei moduri","Atlas – hărțile politice ale fiecărei epoci. Evenimente – ce s-a întâmplat și unde. Cronologie – istoria citită ca o carte, cu harta lângă."],["Trage timeline-ul","Jos e discul timpului. Trage stânga–dreapta, ciupește pentru zoom (până la zile). ⏮ ⏭ sar la evenimentul anterior sau următor."],["Atinge orice","Atinge un eveniment, un stat sau o bară din timeline pentru detalii din Wikipedia. Apasă pe anul mare de sus ca să sari direct la o dată."]],next:"Mai departe",start:"Începe",
@@ -32,10 +32,10 @@ en:{bc:"BC",mon:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","No
  eras:["Early antiquity","Antiquity","Middle Ages","Early modern period","Modern era","Contemporary era"],
  borders:"Borders ≈",ents:"entities",loading:"Loading borders",onMap:"On map",save:"Save",saved:"Saved",wiki:"Wikipedia",ctx:"Context",alive:"Contemporaries",near:"Around the same time",
  person:"Person",years:"years",goStart:"Go to start",during:"What happened then",none:"Nothing in the loaded data for this range.",fromWiki:"From Wikipedia",fromWikiEn:"From Wikipedia",offline:"Offline: showing the Wikidata summary.",
- entity:"Political entity",partOf:"Part of",stateNote:"Approximate territory. Move the timeline to watch borders change.",search:"Search events, people, states…",savedT:"Saved",recent:"Recently viewed",noSaved:"Nothing saved yet. Open an event and tap “Save”.",noRes:"No results.",onMapNow:"on the map",
+ entity:"Political entity",partOf:"Part of",stateNote:"Approximate territory (Cliopatria · Seshat). Move the timeline to watch borders change.",noState:"No documented state here this year (tribes, nomadic peoples or missing data).",search:"Search events, people, states…",savedT:"Saved",recent:"Recently viewed",noSaved:"Nothing saved yet. Open an event and tap “Save”.",noRes:"No results.",onMapNow:"on the map",
  settings:"Settings",look:"APPEARANCE",theme:"Theme",themes:["Light","Dark","Parchment","Auto"],lang:"Language",mapS:"MAP",cities:"Cities",citiesS:"With period names where known",rivers:"Rivers and lakes",cards:"Event callouts",cardsS:"Card with image and date, linked to the place",
  off:"OFFLINE DATA",auto:"Auto-download on Wi-Fi",autoS:"The pack for the area you explore downloads itself",incl:"Included in the app",inclS:"major events, people, states and cities worldwide",dlAll:"Download all",get:"Download",inst:"Installed",del:"Delete",used:"Storage used",cache:"Wikipedia and image cache",clear:"Clear",onlyApp:"Packs download in the Android app.",noPacks:"The pack list appears after the first data build.",ev:"events",
- about:"ABOUT",ver:"Version",data:"Data",src:"Sources: Wikidata (CC0), Wikipedia (CC BY-SA), historical-basemaps by A. Ourednik (GPL-3.0), Natural Earth (public domain). Borders are approximate.",guide:"Show the guide again",
+ about:"ABOUT",ver:"Version",data:"Data",src:"Sources: Wikidata (CC0), Wikipedia (CC BY-SA), Cliopatria – Seshat Global History Databank (CC BY 4.0), Natural Earth (public domain). Borders are approximate.",guide:"Show the guide again",
  goTo:"Go to date",go:"Go",today:"Today",quick:[["Pyramids",-2560],["Classical Greece",-450],["Augustus",14],["Charlemagne",800],["Crusades",1150],["Renaissance",1500],["1600",1600],["Revolutions",1789],["1918",1918],["World War II",1942],["1989",1989]],
  added:n=>`Added ${n} events for this area`,dlStart:r=>`Downloading ${r} on Wi-Fi…`,
  intro:[["Welcome to Chronos","An atlas of world history: borders, cities and events change as you scroll through time."],["Three modes","Atlas – the political maps of every era. Events – what happened and where. Chronology – history read like a book, with the map beside it."],["Drag the timeline","The bottom bar is the dial of time. Drag left–right, pinch to zoom (down to days). ⏮ ⏭ jump to the previous or next event."],["Tap anything","Tap an event, a state or a timeline bar for details from Wikipedia. Tap the big year at the top to jump to a date."]],next:"Next",start:"Start",
@@ -43,7 +43,7 @@ en:{bc:"BC",mon:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","No
 function roman(n){const m=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];let r="";for(const [v,c] of m)while(n>=v){r+=c;n-=v}return r}
 let L=T.ro;
 const CATC={war:"#C24A44",pol:"#3C78C3",sci:"#23968A",cult:"#9558C2",expl:"#D97E26",rel:"#AE8726",nat:"#687890"};
-const MAPY=[-3000,-2000,-1000,-500,-323,-200,-1,100,200,300,400,500,600,700,800,900,1000,1100,1200,1279,1300,1400,1492,1500,1530,1600,1650,1700,1715,1783,1800,1815,1880,1900,1914,1920,1930,1938,1945,1960,1994,2000,2010];
+let CHG=[];/* anii în care se schimbă harta politică (Cliopatria) */
 const MINT=-3000,MAXT=2026.99;
 const PAL={light:["#E8D6B3","#C9DEBE","#D4CAE6","#F0C6B4","#C2D9E7","#E3DDAB","#D7C0D7","#C4DFD3","#E8CBA0","#D0D6BB","#BCCFE7","#E7C1C8"],
  dark:["#4C412F","#2F4735","#3E3652","#58372B","#2C4454","#504B2B","#4C3448","#2D4B43","#5C4527","#404534","#2F3B57","#57313C"],
@@ -102,6 +102,9 @@ $("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const c=b
    ===================================================================== */
 const stage=$("#stage"),svg=d3.select("#map");
 const g=svg.append("g"),gSea=g.append("path"),gGrat=g.append("path"),gLand=g.append("path").attr("class","land"),gSt=g.append("g"),gLk=g.append("g"),gRv=g.append("g"),gCoast=g.append("path").attr("class","coast"),gModern=g.append("path").attr("class","modern");
+const hp=svg.append("defs").append("pattern").attr("id","hatch").attr("patternUnits","userSpaceOnUse").attr("width",6).attr("height",6).attr("patternTransform","rotate(45)");
+const hpBg=hp.append("rect").attr("width",6).attr("height",6),hpLn=hp.append("line").attr("x1",0).attr("y1",0).attr("x2",0).attr("y2",6).attr("stroke-width",1.1);
+gLand.on("click",e=>{e.stopPropagation();if(S.selState){S.selState=null;gSt.selectAll("path").classed("on",false)}toast(L.noState)});
 const ui=svg.append("g"),gSeaL=ui.append("g"),gStL=ui.append("g"),gCt=ui.append("g"),gLdr=ui.append("g"),gDot=ui.append("g");
 const p2=d3.geoNaturalEarth1(),pg=d3.geoOrthographic().clipAngle(90).precision(.4);
 const path=d3.geoPath(),grat=d3.geoGraticule10();
@@ -122,7 +125,7 @@ function onZoom(e){const t=e.transform;
 function render(){path.projection(proj());
  gSea.attr("d",path({type:"Sphere"})).attr("fill",css("--sea"));
  gGrat.attr("d",path(grat)).attr("fill","none").attr("stroke",css("--line")).attr("stroke-width",.6).attr("vector-effect","non-scaling-stroke").attr("opacity",S.mode==="2d"?.5:.8);
- if(land){gLand.attr("d",path(land)).attr("fill",css("--land"));gCoast.attr("d",path(land))}
+ if(land){gLand.attr("d",path(land)).attr("fill","url(#hatch)");gCoast.attr("d",path(land))}
  if(modernMesh&&S.modern)gModern.attr("d",path(modernMesh));gModern.style("display",S.modern?null:"none");
  gSt.selectAll("path").attr("d",path);gLk.selectAll("path").attr("d",path);gRv.selectAll("path").attr("d",path);schedule()}
 function setMode(m){S.mode=m;ls.set("mode",m);if(S.sel&&S.sel.lon!=null)rot=[-S.sel.lon,-S.sel.lat];
@@ -144,35 +147,46 @@ function flyTo(lon,lat,k){if(lon==null)return;
  else{const it=d3.interpolate(rot.slice(),[-lon,-lat]);d3.transition().duration(850).tween("r",()=>t=>{rot=it(t);pg.rotate(rot);render()}).on("end",()=>ls.set("rot",rot))}}
 
 /* ---------- granițe ---------- */
-const snapFor=t=>{let s=MAPY[0];for(const m of MAPY)if(m<=t)s=m;return s};
-const fname=y=>y<0?"bc"+(-y):String(y);
-function loadMap(y){if(mapCache[y])return mapCache[y];
- return mapCache[y]=fetch("maps/"+fname(y)+".json").then(r=>r.json()).then(t=>topojson.feature(t,Object.values(t.objects)[0]).features.filter(f=>f.geometry)).catch(()=>{delete mapCache[y];return null})}
+let CLIO=null,curSig="",lastDraw=0,drawTimer=0,PRO={};const loadedC=new Set();
+fetch("data/polity_ro.json").then(r=>r.json()).then(j=>{PRO=j||{};if(feats.length&&S.lang==="ro"){buildLabels();schedule()}}).catch(()=>{});
+function clioIdx(){return CLIO||(CLIO=fetch("maps/clio/index.json").then(r=>r.json()).then(j=>{j.set=new Set(j.chunks);CHG=j.changes;return j}))}
+const chunkOf=y=>Math.floor(y/100),yKey=()=>Math.floor(S.t);
+function loadMap(c){if(mapCache[c])return mapCache[c];
+ return mapCache[c]=fetch("maps/clio/c"+c+".json").then(r=>r.json()).then(t=>{loadedC.add(c);return topojson.feature(t,Object.values(t.objects)[0]).features.filter(f=>f.geometry).map(f=>{const p=f.properties;p.NAME=p.Name;p.from=p.FromYear;p.to=p.ToYear;p.wp=p.Wikipedia||p.Name;p.qid=p.Wikidata;return f})}).catch(()=>{delete mapCache[c];return null})}
+/* numele unei entități: eticheta RO din Wikidata (când articolul e chiar entitatea), altfel regulile proprii */
+function pName(pr){const n=pr.NAME;if(S.lang!=="ro")return n;const D=window.RO_STATES||{},w=PRO[pr.qid];if(D[n])return D[n];
+ if(w&&w[0]&&!pr.Wikipedia)return w[0];const r=window.roState?window.roState(n):n;if(r!==n)return r;return w&&w[0]&&!/^\w+ \(|perioad|period/i.test(w[0])?w[0]:n}
 let snapTimer=0;
-let snapLoading=null;
-function doSnap(){const s=snapFor(S.t);if(s===snapY||s===snapLoading)return;snapLoading=s;
- $("#snap").innerHTML=`<span class="spin"></span>${L.loading} · ${esc(fmtY(s))}`;
- loadMap(s).then(f=>{if(snapLoading===s)snapLoading=null;if(!f)return;if(snapFor(S.t)!==s){ensureSnap();return}snapY=s;feats=f;drawStates();snapLabel();
-  const i=MAPY.indexOf(s);[MAPY[i-1],MAPY[i+1],MAPY[i+2]].forEach(m=>m!=null&&loadMap(m))})}
-function ensureSnap(){clearTimeout(snapTimer);if(S.playing){doSnap();return}snapTimer=setTimeout(doSnap,90)}
-function snapLabel(){$("#snap").innerHTML=`${L.borders} <b>${esc(fmtY(snapY))}</b> · ${feats.filter(x=>x.properties.NAME).length} ${L.ents}${GEN==="demo"?" · "+L.demo:""}`}
+async function doSnap(){const ix=await clioIdx();const y=yKey(),c=chunkOf(y);
+ if(!ix.set.has(c)){apply([],y);return}
+ if(!loadedC.has(c))$("#snap").innerHTML=`<span class="spin"></span>${L.loading} · ${esc(fmtY(y))}`;
+ const fs=await loadMap(c);if(!fs)return;if(chunkOf(yKey())!==c){ensureSnap();return}
+ const y2=yKey();apply(fs.filter(f=>f.properties.from<=y2&&y2<=f.properties.to),y2);
+ [c+1,c-1,c+2].forEach(k=>ix.set.has(k)&&loadMap(k))}
+function apply(act,y){snapY=y;const sig=act.map(f=>f.properties.qid+":"+f.properties.from).join(",");if(sig===curSig){snapLabel();return}
+ const now=performance.now(),gap=S.playing?240:0;
+ if(now-lastDraw<gap){clearTimeout(drawTimer);drawTimer=setTimeout(doSnap,gap-(now-lastDraw)+5);return}
+ curSig=sig;feats=act;lastDraw=now;drawStates();snapLabel()}
+function ensureSnap(){clearTimeout(snapTimer);if(S.playing){doSnap();return}snapTimer=setTimeout(doSnap,60)}
+const curChange=()=>{const y=yKey();let c=null;for(const v of CHG){if(v>y)break;c=v}return c};
+function snapLabel(){$("#snap").innerHTML=`${L.borders} <b>${esc(fmtY(snapY))}</b> · ${feats.length} ${L.ents}${GEN==="demo"?" · "+L.demo:""}`}
 function drawStates(){const old=gSt.selectAll("g.lay"),dur=S.playing?260:600,first=old.empty();
  const lay=gSt.append("g").attr("class","lay").style("opacity",first?1:0);
  lay.selectAll("path").data(feats).enter().append("path").attr("class","st").on("click",(e,d)=>{e.stopPropagation();const pt=d3.pointer(e,svg.node());const ll=S.mode==="2d"?p2.invert(zt.invert(pt)):pg.invert(pt);openState(d,ll)}).attr("d",path).classed("on",d=>!!d.properties.NAME&&S.selState===d.properties.NAME);
  paint();buildLabels();schedule();
  if(!first){lay.transition("fade").duration(dur).ease(d3.easeCubicOut).style("opacity",1);old.transition("fade").duration(dur).ease(d3.easeCubicIn).style("opacity",0).remove()}}
 function paint(){if(!S.theme)return;const pal=PAL[S.theme];
- gSt.selectAll("path").attr("fill",d=>{const k=d.properties.SUBJECTO||d.properties.NAME;return k?pal[hash(k)%pal.length]:css("--land")});
- gSea.attr("fill",css("--sea"));gLand.attr("fill",css("--land"));gGrat.attr("stroke",css("--line"))}
+ gSt.selectAll("path").attr("fill",d=>pal[hash(d.properties.NAME)%pal.length]);
+ gSea.attr("fill",css("--sea"));hpBg.attr("fill",css("--land"));hpLn.attr("stroke",css("--line"));gLand.attr("fill","url(#hatch)");gGrat.attr("stroke",css("--line"))}
 function buildLabels(){const pa=d3.geoPath(p2);labC=[];
  for(const f of feats){const n=f.properties.NAME;if(!n)continue;const geo=f.geometry;const polys=geo.type==="MultiPolygon"?geo.coordinates:[geo.coordinates];let best=null,ba=-1;
   for(const c of polys){const p={type:"Polygon",coordinates:c};const a=d3.geoArea(p);if(a>ba){ba=a;best=p}}
-  if(!best)continue;const a=pa.area(best);if(a<30)continue;
+  if(!best)continue;const a=pa.area(best);if(a<3)continue;
   // orientare (PCA pe inelul proiectat)
   const pts=best.coordinates[0].map(c=>p2(c)).filter(Boolean);let mx=0,my=0;pts.forEach(p=>{mx+=p[0];my+=p[1]});mx/=pts.length;my/=pts.length;
   let sxx=0,syy=0,sxy=0;pts.forEach(p=>{const dx=p[0]-mx,dy=p[1]-my;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy});
   let ang=.5*Math.atan2(2*sxy,sxx-syy)*180/Math.PI;ang=clamp(ang,-32,32);const elong=Math.sqrt((sxx+syy+Math.sqrt((sxx-syy)**2+4*sxy*sxy))/(sxx+syy-Math.sqrt((sxx-syy)**2+4*sxy*sxy)+1e-9));
-  labC.push({n:S.lang==="ro"&&window.roState?window.roState(n):n,c:d3.geoCentroid(best),a,ang:elong>1.6?ang:0,len:Math.sqrt(sxx/pts.length+syy/pts.length)*2.2})}
+  labC.push({n:pName(f.properties),c:d3.geoCentroid(best),a,ang:elong>1.6?ang:0,len:Math.sqrt(sxx/pts.length+syy/pts.length)*2.2})}
  labC.sort((a,b)=>b.a-a.a)}
 
 /* ---------- fizic (râuri, lacuri, mări) ---------- */
@@ -207,14 +221,14 @@ function placeUI(){if(!W)return;
  const rest=vis.filter(v=>!cardIds.has(v.e.id)),cells=new Map(),dots=[];
  for(const v of rest){const key=Math.round(v.x/30)+":"+Math.round(v.y/30);const c=cells.get(key);if(c){c.n++;continue}const o={...v,n:1};cells.set(key,o);dots.push(o)}
  for(const c of cards)boxes.push([c.x-7,c.y-7,c.x+7,c.y+7]);
- /* 4. mări */
- const seaOut=[];if(phys){const lim=k<1.4?0:k<2.4?1:k<4?2:3;for(const s of phys.seas){if(s[4]>lim)continue;const p=scr([s[2],s[3]]);if(!p)continue;const txt=S.lang==="ro"?s[1]:s[0];const fs=s[4]===0?16:14,wd=txt.length*fs*.74;const b=[p[0]-wd/2,p[1]-10,p[0]+wd/2,p[1]+8];if(b[0]<0||b[2]>W||b[1]<50||hit(b,boxes))continue;boxes.push(b);seaOut.push({x:p[0],y:p[1],t:txt,fs})}}
  /* 5. state */
  const stOut=[];for(const Lb of labC){if(stOut.length>(phone?(evOn?28:45):(evOn?60:90)))break;const ap=Lb.a*k*k;if(ap<700)continue;const p=scr(Lb.c);if(!p)continue;
   const fs=clamp(Math.sqrt(ap)*.06,11.5,phone?19:23),sp=fs*(ap>40000?.36:.16),wd=Lb.n.length*(fs*.7+sp),hh=fs*1.25;
-  if(wd>Math.max(Lb.len*k*1.9,64)&&ap<30000)continue;const ang=S.mode==="2d"?Lb.ang:0,ra=Math.abs(ang)*Math.PI/180;
-  const bw=wd*Math.cos(ra)+hh*Math.sin(ra),bh=wd*Math.sin(ra)+hh*Math.cos(ra),b=[p[0]-bw/2,p[1]-bh/2,p[0]+bw/2,p[1]+bh/2];
+  if(wd>Math.max(Lb.len*k*2.5,84)&&ap<30000)continue;const ang=S.mode==="2d"?Lb.ang:0,ra=Math.abs(ang)*Math.PI/180;
+  const bw=wd*Math.cos(ra)+hh*Math.sin(ra),bh=wd*Math.sin(ra)+hh*Math.cos(ra);{const nx=clamp(p[0],bw/2+4,W-bw/2-4);if(Math.abs(nx-p[0])<bw*.55)p[0]=nx}const b=[p[0]-bw/2,p[1]-bh/2,p[0]+bw/2,p[1]+bh/2];
   if(b[0]<2||b[2]>W-2||b[1]<52||b[3]>H-2||hit(b,boxes))continue;boxes.push(b);stOut.push({x:p[0],y:p[1],n:Lb.n,fs,sp,ang})}
+ /* 4. mări */
+ const seaOut=[];if(phys){const lim=k<1.4?0:k<2.4?1:k<4?2:3;for(const s of phys.seas){if(s[4]>lim)continue;const p=scr([s[2],s[3]]);if(!p)continue;const txt=S.lang==="ro"?s[1]:s[0];const fs=s[4]===0?13:11.5,wd=txt.length*fs*.66;const b=[p[0]-wd/2,p[1]-10,p[0]+wd/2,p[1]+8];if(b[0]<0||b[2]>W||b[1]<50||hit(b,boxes))continue;boxes.push(b);seaOut.push({x:p[0],y:p[1],t:txt,fs})}}
  /* 6. orașe */
  const ctOut=[];if(S.cities){const lim=Math.round((phone?10:20)*(evOn?1:1.6)*Math.pow(k,1.35));let n=0;
   for(const c of CT){if(n>=lim)break;if(c.inc!=null?c.inc>y:y<1200)continue;if(c.dis!=null&&c.dis<y)continue;n++;const p=scr([c.lon,c.lat]);if(!p||p[0]<0||p[0]>W||p[1]<50||p[1]>H)continue;
@@ -260,7 +274,7 @@ $("#bPlay").onclick=play;
 $("#spd").onclick=()=>{S.speed=S.speed===.5?1:S.speed===1?2:S.speed===2?4:S.speed===4?.25:.5;$("#spd").textContent=(S.speed===.5?"½":S.speed===.25?"¼":S.speed)+"×"};
 $("#bToday").onclick=()=>{const d=new Date();tweenT(d.getFullYear()+(d.getMonth()+(d.getDate()-1)/31)/12)};
 function minLinks(){return S.ppy<1.5?45:S.ppy<6?28:S.ppy<30?14:0}
-function stepEvent(dir){if(S.view==="atlas"){const cur=snapFor(S.t);const m=dir>0?MAPY.find(v=>v>cur):[...MAPY].reverse().find(v=>v<cur);if(m!=null)tweenT(m+.5);return}const ml=minLinks();let i=dir>0?lowerT(S.t+1e-6):lowerT(S.t-1e-6)-1;
+function stepEvent(dir){if(S.view==="atlas"){const y=yKey(),cur=curChange();const m=dir>0?CHG.find(v=>v>y):[...CHG].reverse().find(v=>cur==null?v<y:v<cur);if(m!=null)tweenT(m+.5);return}const ml=minLinks();let i=dir>0?lowerT(S.t+1e-6):lowerT(S.t-1e-6)-1;
  while(i>=0&&i<EV.length){const e=EV[i];if(S.filt.has(e.cat)&&e.links>=ml&&e!==S.sel){openItem(e,true);return}i+=dir}}
 $("#bPrev").onclick=()=>stepEvent(-1);$("#bNext").onclick=()=>stepEvent(1);
 
@@ -277,7 +291,7 @@ function packRows(items,x,Wt,maxR,labelOut){const rows=[];const out=[];
 function drawTL(){if(!S.theme)return;const Wt=tlw.clientWidth;if(!Wt)return;
  const x=t=>Wt/2+(t-S.t)*S.ppy,t0=S.t-Wt/2/S.ppy,t1=S.t+Wt/2/S.ppy,line=css("--line"),panel=css("--panel");let h="",Y=26;
  for(const k of ticks(t0,t1)){const X=x(k.t);h+=`<line x1="${X}" x2="${X}" y1="${k.maj?0:4}" y2="2000" stroke="${line}" ${k.maj?"":'stroke-dasharray="2 4"'}/><text class="${k.maj?"axm":"ax"}" x="${X+4}" y="15">${esc(k.l)}</text>`}
- if(S.view==="atlas"){for(const m of MAPY){if(m<t0||m>t1)continue;const X=x(m+.5),on=m===snapY;h+=`<rect x="${X-5}" y="21" width="10" height="10" rx="2" transform="rotate(45 ${X} 26)" fill="${on?css("--acc"):panel}" stroke="${css("--acc")}" stroke-width="1.6"><title>${esc(L.borders+" "+fmtY(m))}</title></rect>`}Y+=14}
+ if(S.view==="atlas"){const cc=curChange();let lx=-99;for(const m of CHG){if(m<t0||m>t1)continue;const X=x(m+.5),on=m===cc;if(!on&&X-lx<16)continue;lx=X;h+=`<rect x="${X-5}" y="21" width="10" height="10" rx="2" transform="rotate(45 ${X} 26)" fill="${on?css("--acc"):panel}" stroke="${css("--acc")}" stroke-width="1.6"><title>${esc(L.borders+" "+fmtY(m))}</title></rect>`}Y+=14}
  else{h+=`<text class="gl" x="10" y="${Y+12}">${L.grp.ev}</text>`;Y+=18;
  // evenimente: câte unul pe 7px, cel mai cunoscut
  const bk=new Map();const i0=lowerT(t0-1),i1=lowerT(t1+1);for(let i=i0;i<i1;i++){const e=EV[i];if(!S.filt.has(e.cat))continue;const X=x(e.t),c=Math.round(X/7);const o=bk.get(c);if(!o||o.links<e.links)bk.set(c,e)}
@@ -383,14 +397,14 @@ function openSpan(s){S.sel=s;pushRecent(s);queueTr(s);const isP=s.k==="pp";
   ${actions(s,`<button class="act" data-a="start">${ICO(IC.clock)}${esc(fmtY(s.s))}</button>`)}
   <div class="secT">${L.during.toUpperCase()}</div>${inside.length?`<div class="rel">${inside.slice(0,10).sort((a,b)=>a.t-b.t).map(relItem).join("")}</div>`:`<p class="note">${L.none}</p>`}`);
  fillWiki(s,s.desc);if(isP&&s.lat!=null)flyTo(s.lon,s.lat);schedule()}
-function openState(d,ll){const n=d.properties.NAME;if(!n)return;const nRo=S.lang==="ro"&&window.roState?window.roState(n):n;S.selState=n;S.sel=null;gSt.selectAll("path").classed("on",x=>x.properties.NAME===n);
- const sub0=d.properties.SUBJECTO&&d.properties.SUBJECTO!==n?d.properties.SUBJECTO:null,sub=sub0&&S.lang==="ro"&&window.roState?window.roState(sub0):sub0;const fake={ten:n,tro:null,en:n,ro:n};
- showSheet(`<i style="background:${css("--acc")}"></i><span>${L.entity}</span><span style="color:var(--mut)">· ${L.borders} ${esc(fmtY(snapY))}</span>`,nRo,
-  `${sub?`<p class="desc">${L.partOf}: <b>${esc(sub)}</b></p>`:""}<div id="wk"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
-  <div class="acts"><a class="act" data-ext href="${esc(`https://en.wikipedia.org/wiki/${encodeURIComponent(n.replace(/ /g,"_"))}`)}">${ICO(IC.ext)}Wikipedia</a><a class="act" data-ext href="${esc(`https://ro.wikipedia.org/w/index.php?search=${encodeURIComponent(n)}`)}">${ICO(IC.ext)}Wiki RO</a><button class="act" data-a="close">${ICO(IC.x)}OK</button></div>
+function openState(d,ll){const pr=d.properties,n=pr.NAME;if(!n)return;const nRo=pName(pr);S.selState=n;S.sel=null;gSt.selectAll("path").classed("on",x=>x.properties.NAME===n);
+ const roT=PRO[pr.qid]&&PRO[pr.qid][1]||null,fake={ten:pr.wp,tro:roT,en:n,ro:nRo};
+ showSheet(`<i style="background:${css("--acc")}"></i><span>${L.entity}</span><span style="color:var(--mut)">· ${esc(fmtY(pr.from))} – ${pr.to>=2024?L.today:esc(fmtY(pr.to))}</span>`,nRo,
+  `${pr.MemberOf&&pName({NAME:pr.MemberOf})!==nRo&&pr.MemberOf!==n?`<p class="desc">${L.partOf}: <b>${esc(S.lang==="ro"&&window.roState?window.roState(pr.MemberOf):pr.MemberOf)}</b></p>`:""}<div id="wk"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
+  <div class="acts"><a class="act" data-ext href="${esc(`https://en.wikipedia.org/wiki/${encodeURIComponent(pr.wp.replace(/ /g,"_"))}`)}">${ICO(IC.ext)}Wikipedia</a><a class="act" data-ext href="${esc(roT?`https://ro.wikipedia.org/wiki/${encodeURIComponent(roT.replace(/ /g,"_"))}`:`https://ro.wikipedia.org/w/index.php?search=${encodeURIComponent(nRo)}`)}">${ICO(IC.ext)}Wiki RO</a><button class="act" data-a="close">${ICO(IC.x)}OK</button></div>
   ${ll?`<div class="secT">${L.whoT}</div><div id="who"><button class="btn2" data-a="who" style="width:100%">${ICO('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>')} ${L.whoBtn}</button></div>`:""}
   <p class="note">${L.stateNote}</p>`);WHO_LL=ll;
- S.sel=fake;wikiSummary(fake).then(w=>{const b=document.getElementById("wk");if(!b||S.sel!==fake)return;b.innerHTML=w&&w.text?`${w.img?`<img class="hero" alt="" src="${esc(imgURL(w.img))}" onerror="this.remove()">`:""}<p class="desc" id="wkT">${esc(w.text)}</p><p class="src" id="wkS">${canTr()?L.translating:L.fromWikiEn+" · EN"}</p>`:"";if(w&&w.text&&canTr())trText(w.text).then(t=>{if(S.sel!==fake||!document.getElementById("wkT"))return;if(t){$("#wkT").textContent=t;$("#wkS").textContent=L.translated+" · Wikipedia EN"}else $("#wkS").textContent=L.trWait.replace(/:$/,"")+"."})});schedule()}
+ S.sel=fake;wikiSummary(fake).then(w=>{const b=document.getElementById("wk");if(!b||S.sel!==fake)return;const en=w&&w.lang==="en"&&S.lang==="ro";b.innerHTML=w&&w.text?`${w.img?`<img class="hero" alt="" src="${esc(imgURL(w.img))}" onerror="this.remove()">`:""}<p class="desc" id="wkT">${esc(w.text)}</p><p class="src" id="wkS">${en?(canTr()?L.translating:L.fromWikiEn+" · EN"):"Wikipedia "+w.lang.toUpperCase()}</p>`:"";if(en&&w.text&&canTr())trText(w.text).then(t=>{if(S.sel!==fake||!document.getElementById("wkT"))return;if(t){$("#wkT").textContent=t;$("#wkS").textContent=L.translated+" · Wikipedia EN"}else $("#wkS").textContent=L.trWait.replace(/:$/,"")+"."})});schedule()}
 $("#shBody").onclick=e=>{const ry=e.target.closest(".ri[data-y]");if(ry){tweenT(+ry.dataset.y+.5);return}const r=e.target.closest(".ri");if(r){const o=BYID.get(r.dataset.id);if(o)openItem(o,true);return}
  const a=e.target.closest("[data-a]");if(!a)return;const A=a.dataset.a,o=S.sel;
  if(A==="who"){whoRuled(WHO_LL);return}if(A==="fly"&&o)flyTo(o.lon,o.lat,Math.max(zt.k,5));if(A==="start"&&o)tweenT(o.s+.5);if(A==="close")closeSheet();
@@ -400,10 +414,16 @@ $("#shBody").onclick=e=>{const ry=e.target.closest(".ri[data-y]");if(ry){tweenT(
 /* ---------- cine a stăpânit acest loc ---------- */
 let WHO_LL=null;const bbC=new WeakMap();
 function featAt(fs,ll){for(const f of fs){let b=bbC.get(f);if(!b){b=d3.geoBounds(f);bbC.set(f,b)}const [[x0,y0],[x1,y1]]=b;if(ll[1]<y0||ll[1]>y1)continue;if(x0<=x1&&(ll[0]<x0||ll[0]>x1))continue;if(d3.geoContains(f,ll))return f}return null}
+function featsAt(fs,ll){const out=[];for(const f of fs){let b=bbC.get(f);if(!b){b=d3.geoBounds(f);bbC.set(f,b)}const [[x0,y0],[x1,y1]]=b;if(ll[1]<y0||ll[1]>y1)continue;if(x0<=x1&&(ll[0]<x0||ll[0]>x1))continue;if(d3.geoContains(f,ll))out.push(f)}return out}
 async function whoRuled(ll){const box=document.getElementById("who");if(!box||!ll)return;box.innerHTML=`<p class="note"><span class="spin" style="display:inline-block;vertical-align:middle"></span> ${L.whoLoad}</p>`;
- const rows=[];for(const m of MAPY){const fs=await loadMap(m);if(!fs)continue;const f=featAt(fs,ll);const n=f&&f.properties.NAME?(S.lang==="ro"&&window.roState?window.roState(f.properties.NAME):f.properties.NAME):null;
-  const last=rows[rows.length-1];if(last&&last.n===n)last.e=m;else rows.push({s:m,e:m,n});const b=document.getElementById("who");if(!b)return;
-  b.innerHTML=rows.map((r,i)=>{const next=rows[i+1];const end=next?next.s:null;const on=S.t>=r.s&&(end==null||S.t<end);return `<button class="ri${on?" on":""}" data-y="${r.s}"><i style="background:${r.n?PAL[S.theme][hash(r.n)%PAL[S.theme].length]:"var(--line)"}"></i><span>${esc(r.n||L.whoNone)}</span><em>${esc(fmtY(r.s))}${end!=null?" – "+esc(fmtY(end)):"+"}</em></button>`}).join("")+(m!==MAPY[MAPY.length-1]?`<p class="note"><span class="spin" style="display:inline-block;vertical-align:middle"></span> ${L.whoLoad}</p>`:"")}}
+ const ix=await clioIdx();const recs=new Map();const pal=PAL[S.theme];
+ const draw=done=>{const b=document.getElementById("who");if(!b)return false;
+  const rs=[...recs.values()].sort((a,b)=>a.s-b.s);const rows=[];
+  for(const r of rs){const l=rows.find(x=>x.n===r.n&&r.s<=x.e+1&&r.e>=x.s-1);if(l){l.s=Math.min(l.s,r.s);l.e=Math.max(l.e,r.e)}else rows.push({...r})}
+  rows.sort((a,b)=>a.s-b.s);const y=yKey();
+  b.innerHTML=(rows.length?rows.map(r=>`<button class="ri${y>=r.s&&y<=r.e?" on":""}" data-y="${r.s}"><i style="background:${pal[hash(r.n)%pal.length]}"></i><span>${esc(r.l)}</span><em>${esc(fmtY(r.s))} – ${r.e>=2024?L.today:esc(fmtY(r.e))}</em></button>`).join(""):done?`<p class="note">${L.whoNone}</p>`:"")+(done?"":`<p class="note"><span class="spin" style="display:inline-block;vertical-align:middle"></span> ${L.whoLoad}</p>`);return true};
+ for(const c of ix.chunks){const fs=await loadMap(c);if(!fs)continue;for(const f of featsAt(fs,ll)){const p=f.properties,k=p.qid+":"+p.from+":"+p.NAME;if(!recs.has(k))recs.set(k,{n:p.NAME,l:pName(p),s:p.from,e:p.to})}if(!draw(false))return}
+ draw(true)}
 /* =====================================================================
    CĂUTARE / SALVATE
    ===================================================================== */
@@ -570,7 +590,7 @@ setT(S.t);
  SP.forEach(s=>BYID.set(s.id,s));PP.forEach(p=>BYID.set(p.id,p));addEvents(core.events.map(a=>mkEv(a,null)));
  if(lnd){land=topojson.feature(lnd,lnd.objects.land)}
  if(ph){phys=ph;rivers=topojson.feature(ph,ph.objects.rivers);lakes=topojson.feature(ph,ph.objects.lakes)}
- render();drawPhys();snapY=null;ensureSnap();if(S.modern)toggleModern(true);if(S.native)trStatus();
+ render();drawPhys();snapY=null;curSig="";ensureSnap();if(S.modern)toggleModern(true);if(S.native)trStatus();
  if(S.native){await refreshPacks();for(const id of Object.keys(PK.inst))loadPack(id);if(Object.keys(PK.prog).length)pollPacks()}
  if(S.view==="feed")renderFeed();
  if(!ls.get("intro",0))showIntro();
