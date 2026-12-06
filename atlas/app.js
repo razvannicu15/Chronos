@@ -182,7 +182,7 @@ function placeUI(){if(!W)return;
  /* 2. carduri */
  const maxC=S.cards?(phone?3:9):0,cards=[],CW=phone?176:214,CH=phone?54:60;
  const dirs=[[1,-1],[-1,-1],[1,1],[-1,1],[1,0],[-1,0],[0,-1],[0,1]];
- for(const v of vis){if(cards.length>=maxC)break;let placed=null;
+ for(const v of vis){if(cards.length>=maxC)break;if(v.e!==S.sel&&Math.abs(v.e.t-S.t)>w*.6)continue;let placed=null;
   for(const dist of [34,64,96]){for(const [dx,dy] of dirs){const cx=v.x+dx*dist*(dy?0.75:1),cy=v.y+dy*dist*.8;
     const l=dx>0?cx:dx<0?cx-CW:cx-CW/2,t=dy>0?cy:dy<0?cy-CH:cy-CH/2;const b=[l-4,t-4,l+CW+4,t+CH+4];
     if(l<4||t<54||l+CW>W-4||t+CH>H-4)continue;if(hit(b,boxes))continue;placed={l,t,b};break}if(placed)break}

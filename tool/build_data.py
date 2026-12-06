@@ -48,15 +48,26 @@ CITY_CLASSES = ["Q515", "Q1549591", "Q200250", "Q15661340", "Q5119", "Q1637706"]
 LATIN_LANGS = {"ro", "en", "de", "la", "hu", "tr", "it", "fr", "pl", "es", "pt", "nl", "cs", "hr", "sq", "sk", "sl"}
 
 
-def sparql(q, tries=5):
+T0 = time.time()
+BUDGET = float(os.environ.get("DATA_BUDGET_MIN", "70")) * 60  # după buget, pașii opționali se sar
+
+
+def over_budget():
+    return time.time() - T0 > BUDGET
+
+
+def sparql(q, tries=3):
     data = urllib.parse.urlencode({"query": q, "format": "json"}).encode()
     for i in range(tries):
         try:
+            t = time.time()
             req = urllib.request.Request(EP, data=data, headers={"User-Agent": UA, "Accept": "application/sparql-results+json"})
-            with urllib.request.urlopen(req, timeout=90) as r:
-                return json.load(r)["results"]["bindings"]
+            with urllib.request.urlopen(req, timeout=70) as r:
+                rows = json.load(r)["results"]["bindings"]
+            print(f"    ({len(rows)} rânduri, {time.time() - t:.0f}s)", flush=True)
+            return rows
         except Exception as e:  # 429 / 5xx / timeout
-            wait = 8 * (i + 1)
+            wait = 6 * (i + 1)
             print(f"  ! {type(e).__name__}: {e} – reîncerc în {wait}s", file=sys.stderr)
             time.sleep(wait)
     raise RuntimeError("Wikidata nu răspunde")
@@ -163,7 +174,11 @@ def events():
           ?x wdt:P31 wd:{cls}; wikibase:sitelinks ?links. FILTER(?links >= {PACK_MIN})
           OPTIONAL{{?x wdt:P585 ?d1}} OPTIONAL{{?x wdt:P580 ?d2}} OPTIONAL{{?x wdt:P582 ?d3}}
           OPTIONAL{{?x wdt:P625 ?c1}} OPTIONAL{{?x wdt:P276/wdt:P625 ?c2}} {LABELS} }}"""
-        rows = sparql(q)
+        try:
+            rows = sparql(q)
+        except RuntimeError:
+            print(f"  ! {cls} sărit", file=sys.stderr)
+            continue
         n0 = len(out)
         for r in rows:
             k = qid(v(r, "x"))
@@ -179,7 +194,7 @@ def events():
                 continue
             out[k] = [k, d[0], d[1], d[2], cat, c[0] if c else None, c[1] if c else None, ro, en, dro, den, tro, ten, im,
                       int(v(r, "links")), end[0] if end and end[0] != d[0] else None]
-        print(f"  {cls} ({cat}): +{len(out) - n0}")
+        print(f"  {cls} ({cat}): +{len(out) - n0}", flush=True)
         time.sleep(1)
     return list(out.values())
 
@@ -190,7 +205,12 @@ def spans(classes, grp, cat, minl):
         q = f"""SELECT ?x ?links ?s ?e ?s2 ?e2 ?en ?ro ?den ?dro ?tro ?ten ?img WHERE {{
           ?x wdt:P31 wd:{cls}; wikibase:sitelinks ?links. FILTER(?links >= {minl})
           OPTIONAL{{?x wdt:P580 ?s}} OPTIONAL{{?x wdt:P582 ?e}} OPTIONAL{{?x wdt:P571 ?s2}} OPTIONAL{{?x wdt:P576 ?e2}} {LABELS} }}"""
-        for r in sparql(q):
+        try:
+            rows = sparql(q)
+        except RuntimeError:
+            print(f"  ! {cls} sărit", file=sys.stderr)
+            continue
+        for r in rows:
             k = qid(v(r, "x"))
             if k in out:
                 continue
@@ -209,6 +229,9 @@ def people(minl):
     out = {}
     ranges = [(y, y + 100) for y in range(-800, 1700, 100)] + [(y, y + 10) for y in range(1700, 2010, 10)]
     for a, b in ranges:
+        if over_budget():
+            print("  ! buget de timp depășit – opresc oamenii aici", file=sys.stderr)
+            break
         def lit(y):
             return f'"{"-" if y < 0 else ""}{abs(y):04d}-01-01T00:00:00Z"^^xsd:dateTime'
         q = f"""SELECT ?x ?links ?b ?d ?bc ?en ?ro ?den ?dro ?tro ?ten ?img WHERE {{
@@ -244,7 +267,11 @@ def cities(minl):
       OPTIONAL{{?x wdt:P571 ?inc}} OPTIONAL{{?x wdt:P576 ?dis}}
       OPTIONAL{{?x rdfs:label ?en FILTER(LANG(?en)='en')}} OPTIONAL{{?x rdfs:label ?ro FILTER(LANG(?ro)='ro')}} }}"""
     out = {}
-    for r in sparql(q):
+    try:
+        rows = sparql(q)
+    except RuntimeError:
+        return []
+    for r in rows:
         k = qid(v(r, "x"))
         if k in out:
             continue

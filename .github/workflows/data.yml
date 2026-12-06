@@ -25,13 +25,16 @@ env:
 jobs:
   data:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Construiește datele
+        env:
+          PYTHONUNBUFFERED: "1"
+          DATA_BUDGET_MIN: "70"
         run: python tool/build_data.py
       - name: Publică release-ul „data”
         run: |
