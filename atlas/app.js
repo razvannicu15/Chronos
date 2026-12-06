@@ -98,7 +98,7 @@ $("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const c=b
    HARTA
    ===================================================================== */
 const stage=$("#stage"),svg=d3.select("#map");
-const g=svg.append("g"),gSea=g.append("path"),gGrat=g.append("path"),gLand=g.append("path").attr("class","land"),gSt=g.append("g"),gLk=g.append("g"),gRv=g.append("g");
+const g=svg.append("g"),gSea=g.append("path"),gGrat=g.append("path"),gLand=g.append("path").attr("class","land"),gSt=g.append("g"),gLk=g.append("g"),gRv=g.append("g"),gCoast=g.append("path").attr("class","coast");
 const ui=svg.append("g"),gSeaL=ui.append("g"),gStL=ui.append("g"),gCt=ui.append("g"),gLdr=ui.append("g"),gDot=ui.append("g");
 const p2=d3.geoNaturalEarth1(),pg=d3.geoOrthographic().clipAngle(90).precision(.4);
 const path=d3.geoPath(),grat=d3.geoGraticule10();
@@ -116,7 +116,7 @@ function onZoom(e){const t=e.transform;
 function render(){path.projection(proj());
  gSea.attr("d",path({type:"Sphere"})).attr("fill",css("--sea"));
  gGrat.attr("d",path(grat)).attr("fill","none").attr("stroke",css("--line")).attr("stroke-width",.6).attr("vector-effect","non-scaling-stroke").attr("opacity",S.mode==="2d"?.5:.8);
- if(land)gLand.attr("d",path(land)).attr("fill",css("--land"));
+ if(land){gLand.attr("d",path(land)).attr("fill",css("--land"));gCoast.attr("d",path(land))}
  gSt.selectAll("path").attr("d",path);gLk.selectAll("path").attr("d",path);gRv.selectAll("path").attr("d",path);schedule()}
 function setMode(m){S.mode=m;ls.set("mode",m);if(S.sel&&S.sel.lon!=null)rot=[-S.sel.lon,-S.sel.lat];
  zoom.scaleExtent(m==="2d"?[1,60]:[.75,14]);prevT=d3.zoomIdentity;zt=d3.zoomIdentity;g.attr("transform",null);svg.call(zoom.transform,d3.zoomIdentity);
@@ -180,7 +180,7 @@ function placeUI(){if(!W)return;
  if(S.sel&&S.sel.k==="ev"&&S.sel.lat!=null&&!vis.some(v=>v.e===S.sel)){const p=scr([S.sel.lon,S.sel.lat]);if(p)vis.push({e:S.sel,x:p[0],y:p[1],sc:1e9})}
  vis.sort((a,b)=>b.sc-a.sc);
  /* 2. carduri */
- const maxC=S.cards?(phone?3:9):0,cards=[],CW=phone?156:196,CH=phone?46:54;
+ const maxC=S.cards?(phone?3:9):0,cards=[],CW=phone?176:214,CH=phone?54:60;
  const dirs=[[1,-1],[-1,-1],[1,1],[-1,1],[1,0],[-1,0],[0,-1],[0,1]];
  for(const v of vis){if(cards.length>=maxC)break;let placed=null;
   for(const dist of [34,64,96]){for(const [dx,dy] of dirs){const cx=v.x+dx*dist*(dy?0.75:1),cy=v.y+dy*dist*.8;
@@ -193,22 +193,22 @@ function placeUI(){if(!W)return;
  for(const v of rest){const key=Math.round(v.x/30)+":"+Math.round(v.y/30);const c=cells.get(key);if(c){c.n++;continue}const o={...v,n:1};cells.set(key,o);dots.push(o)}
  for(const c of cards)boxes.push([c.x-7,c.y-7,c.x+7,c.y+7]);
  /* 4. mări */
- const seaOut=[];if(phys){const lim=k<1.4?0:k<2.4?1:k<4?2:3;for(const s of phys.seas){if(s[4]>lim)continue;const p=scr([s[2],s[3]]);if(!p)continue;const txt=S.lang==="ro"?s[1]:s[0];const fs=s[4]===0?14:12,wd=txt.length*fs*.72;const b=[p[0]-wd/2,p[1]-10,p[0]+wd/2,p[1]+8];if(b[0]<0||b[2]>W||b[1]<50||hit(b,boxes))continue;boxes.push(b);seaOut.push({x:p[0],y:p[1],t:txt,fs})}}
+ const seaOut=[];if(phys){const lim=k<1.4?0:k<2.4?1:k<4?2:3;for(const s of phys.seas){if(s[4]>lim)continue;const p=scr([s[2],s[3]]);if(!p)continue;const txt=S.lang==="ro"?s[1]:s[0];const fs=s[4]===0?16:14,wd=txt.length*fs*.74;const b=[p[0]-wd/2,p[1]-10,p[0]+wd/2,p[1]+8];if(b[0]<0||b[2]>W||b[1]<50||hit(b,boxes))continue;boxes.push(b);seaOut.push({x:p[0],y:p[1],t:txt,fs})}}
  /* 5. state */
- const stOut=[];for(const Lb of labC){if(stOut.length>(phone?28:60))break;const ap=Lb.a*k*k;if(ap<1100)continue;const p=scr(Lb.c);if(!p)continue;
-  const fs=clamp(Math.sqrt(ap)*.055,9.5,phone?17:21),sp=fs*(ap>40000?.42:.22),wd=Lb.n.length*(fs*.66+sp),hh=fs*1.2;
-  if(wd>Math.max(Lb.len*k*1.7,70)&&ap<40000)continue;const ang=S.mode==="2d"?Lb.ang:0,ra=Math.abs(ang)*Math.PI/180;
+ const stOut=[];for(const Lb of labC){if(stOut.length>(phone?28:60))break;const ap=Lb.a*k*k;if(ap<700)continue;const p=scr(Lb.c);if(!p)continue;
+  const fs=clamp(Math.sqrt(ap)*.06,11.5,phone?19:23),sp=fs*(ap>40000?.36:.16),wd=Lb.n.length*(fs*.7+sp),hh=fs*1.25;
+  if(wd>Math.max(Lb.len*k*1.9,64)&&ap<30000)continue;const ang=S.mode==="2d"?Lb.ang:0,ra=Math.abs(ang)*Math.PI/180;
   const bw=wd*Math.cos(ra)+hh*Math.sin(ra),bh=wd*Math.sin(ra)+hh*Math.cos(ra),b=[p[0]-bw/2,p[1]-bh/2,p[0]+bw/2,p[1]+bh/2];
   if(b[0]<2||b[2]>W-2||b[1]<52||b[3]>H-2||hit(b,boxes))continue;boxes.push(b);stOut.push({x:p[0],y:p[1],n:Lb.n,fs,sp,ang})}
  /* 6. orașe */
  const ctOut=[];if(S.cities){const lim=Math.round((phone?10:20)*Math.pow(k,1.35));let n=0;
   for(const c of CT){if(n>=lim)break;if(c.inc!=null&&c.inc>y)continue;if(c.dis!=null&&c.dis<y)continue;n++;const p=scr([c.lon,c.lat]);if(!p||p[0]<0||p[0]>W||p[1]<50||p[1]>H)continue;
    let label=nm(c);for(const h of c.names){if(y<=h[1]){label=h[0];break}}
-   const wd=label.length*6.3+10,b=[p[0]-4,p[1]-8,p[0]+wd,p[1]+8];if(hit(b,boxes))continue;boxes.push(b);ctOut.push({x:p[0],y:p[1],n:label,cap:c.links>140})}}
+   const wd=label.length*7.6+12,b=[p[0]-5,p[1]-10,p[0]+wd,p[1]+10];if(hit(b,boxes))continue;boxes.push(b);ctOut.push({x:p[0],y:p[1],n:label,cap:c.links>140})}}
  /* desen */
  gSeaL.selectAll("text").data(seaOut).join("text").attr("class","sea").attr("x",d=>d.x).attr("y",d=>d.y).style("font-size",d=>d.fs+"px").text(d=>d.t);
  gStL.selectAll("text").data(stOut).join("text").attr("class","sl").attr("transform",d=>`translate(${d.x},${d.y}) rotate(${d.ang})`).attr("dy","0.35em").style("font-size",d=>d.fs+"px").style("letter-spacing",d=>d.sp+"px").text(d=>d.n);
- const cg=gCt.selectAll("g").data(ctOut).join(en=>{const x=en.append("g");x.append("circle").attr("r",2.6);x.append("text").attr("x",6).attr("dy","0.35em");return x});
+ const cg=gCt.selectAll("g").data(ctOut).join(en=>{const x=en.append("g");x.append("circle").attr("r",3.2);x.append("text").attr("x",7).attr("dy","0.35em");return x});
  cg.attr("class",d=>"ct"+(d.cap?" cap":"")).attr("transform",d=>`translate(${d.x},${d.y})`).select("text").text(d=>d.n);
  gLdr.selectAll("path").data(cards).join("path").attr("class",d=>"ldr"+(d.e===S.sel?" on":"")).attr("d",d=>{const bx=clamp(d.x,d.l+10,d.l+CW-10),by=clamp(d.y,d.t,d.t+CH);return `M${d.x},${d.y}L${bx},${by}`});
  const all=[...cards.map(c=>({...c,n:1,card:1})),...dots];
@@ -256,13 +256,13 @@ function ticks(t0,t1){const out=[];const ppy=S.ppy;
  if(ppy>=12*42){const ms=ppy/12>=60?1:3;for(let m=Math.floor(t0*12);m<=Math.ceil(t1*12);m++){const y=Math.floor(m/12),mo=m-y*12;if(mo%ms)continue;const t=y+mo/12;if(t===0)continue;out.push({t,l:mo===0?fmtY(yOf(t+.01)):L.mon[mo],maj:mo===0})}return out}
  const st=[1,2,5,10,20,50,100,200,500,1000].find(s=>s*ppy>=74)||1000;for(let t=Math.ceil(t0/st)*st;t<=t1;t+=st){if(t===0||t<MINT)continue;out.push({t,l:fmtY(t),maj:t%(st*5)===0})}return out}
 function packRows(items,x,Wt,maxR,labelOut){const rows=[];const out=[];
- for(const s of items){const a=x(s.s),b=x(s.e+1),tw=nm(s).length*6.7+14;const inside=b-a>tw;const end=inside?b:Math.min(b+tw+4,a+Math.max(b-a,0)+tw+4);
+ for(const s of items){const a=x(s.s),b=x(s.e+1),tw=nm(s).length*7.6+16;const inside=b-a>tw;const end=inside?b:Math.min(b+tw+4,a+Math.max(b-a,0)+tw+4);
   let r=rows.findIndex(e=>e<a-3);if(r<0){if(rows.length>=maxR)continue;r=rows.length;rows.push(0)}rows[r]=Math.max(b,labelOut&&!inside?end:b);out.push({s,a,b,r,inside})}
  return{out,n:rows.length}}
 function drawTL(){if(!S.theme)return;const Wt=tlw.clientWidth;if(!Wt)return;
  const x=t=>Wt/2+(t-S.t)*S.ppy,t0=S.t-Wt/2/S.ppy,t1=S.t+Wt/2/S.ppy,line=css("--line"),panel=css("--panel");let h="",Y=26;
  for(const k of ticks(t0,t1)){const X=x(k.t);h+=`<line x1="${X}" x2="${X}" y1="${k.maj?0:4}" y2="2000" stroke="${line}" ${k.maj?"":'stroke-dasharray="2 4"'}/><text class="${k.maj?"axm":"ax"}" x="${X+4}" y="15">${esc(k.l)}</text>`}
- h+=`<text class="gl" x="10" y="${Y+11}">${L.grp.ev}</text>`;Y+=16;
+ h+=`<text class="gl" x="10" y="${Y+12}">${L.grp.ev}</text>`;Y+=18;
  // evenimente: câte unul pe 7px, cel mai cunoscut
  const bk=new Map();const i0=lowerT(t0-1),i1=lowerT(t1+1);for(let i=i0;i<i1;i++){const e=EV[i];if(!S.filt.has(e.cat))continue;const X=x(e.t),c=Math.round(X/7);const o=bk.get(c);if(!o||o.links<e.links)bk.set(c,e)}
  for(const e of bk.values()){const on=e===S.sel;h+=`<circle class="ev" data-id="${e.id}" cx="${x(e.t)}" cy="${Y+8}" r="${on?7:Math.min(6,3.2+e.links/40)}" fill="${CATC[e.cat]}" stroke="${on?css("--acc"):panel}" stroke-width="${on?2.5:1.5}"><title>${esc(nm(e)+" · "+fmtShort(e))}</title></circle>`}
@@ -271,13 +271,13 @@ function drawTL(){if(!S.theme)return;const Wt=tlw.clientWidth;if(!Wt)return;
  const groups=[["war",SP,4],["pol",SP,4],["idea",SP,2],["ppl",PP,5]];
  for(const [gk,src,maxR] of groups){const items=src.filter(s=>s.g===gk&&s.e>=t0&&s.s<=t1&&(gk!=="ppl"||s.links>=(S.ppy<1?120:S.ppy<4?70:S.ppy<15?45:0))).sort((a,b)=>b.links-a.links);
   const pk=packRows(items,x,Wt,maxR,true);if(!pk.n&&gk!=="war"&&gk!=="pol")continue;
-  h+=`<text class="gl" x="10" y="${Y+11}">${L.grp[gk]}</text>`;Y+=16;
-  for(const o of pk.out){const s=o.s,c=gk==="ppl"?css("--ink2"):CATC[s.cat]||"#888",on=S.sel===s,yy=Y+o.r*24,a=Math.max(o.a,-6),b=Math.min(o.b,Wt+6),w=Math.max(5,b-a);
+  h+=`<text class="gl" x="10" y="${Y+12}">${L.grp[gk]}</text>`;Y+=18;
+  for(const o of pk.out){const s=o.s,c=gk==="ppl"?css("--ink2"):CATC[s.cat]||"#888",on=S.sel===s,yy=Y+o.r*26,a=Math.max(o.a,-6),b=Math.min(o.b,Wt+6),w=Math.max(5,b-a);
    const op=on?1:S.theme==="dark"?.5:.26;
-   h+=gk==="ppl"?`<rect class="bar" data-id="${s.id}" x="${a}" y="${yy+6}" width="${w}" height="8" rx="4" fill="${c}" fill-opacity="${on?.9:.35}" stroke="${on?css("--acc"):"none"}" stroke-width="2"><title>${esc(nm(s)+" · "+fmtShort(s))}</title></rect>`
-    :`<rect class="bar" data-id="${s.id}" x="${a}" y="${yy}" width="${w}" height="20" rx="7" fill="${c}" fill-opacity="${op}" stroke="${on?css("--acc"):c}" stroke-opacity="${on?1:.55}" stroke-width="${on?2:1}"><title>${esc(nm(s)+" · "+fmtShort(s))}</title></rect>`;
-   const tx=o.inside?Math.max(a,2)+8:b+5;if(o.inside||tx<Wt-20)h+=`<text x="${tx}" y="${yy+14}" style="pointer-events:none;font-weight:${gk==="ppl"?500:550}">${esc(nm(s))}</text>`}
-  Y+=Math.max(pk.n,1)*24+8}
+   h+=gk==="ppl"?`<rect class="bar" data-id="${s.id}" x="${a}" y="${yy+6}" width="${w}" height="10" rx="5" fill="${c}" fill-opacity="${on?.9:.35}" stroke="${on?css("--acc"):"none"}" stroke-width="2"><title>${esc(nm(s)+" · "+fmtShort(s))}</title></rect>`
+    :`<rect class="bar" data-id="${s.id}" x="${a}" y="${yy}" width="${w}" height="22" rx="8" fill="${c}" fill-opacity="${op}" stroke="${on?css("--acc"):c}" stroke-opacity="${on?1:.55}" stroke-width="${on?2:1}"><title>${esc(nm(s)+" · "+fmtShort(s))}</title></rect>`;
+   const tx=o.inside?Math.max(a,2)+8:b+5;if(o.inside||tx<Wt-20)h+=`<text x="${tx}" y="${yy+16}" style="pointer-events:none;font-weight:${gk==="ppl"?500:550}">${esc(nm(s))}</text>`}
+  Y+=Math.max(pk.n,1)*26+8}
  tl.setAttribute("height",Y);tl.innerHTML=h}
 /* interacțiune timeline: trage, ciupește, rotiță, atinge */
 const ptrs=new Map();let drag=null;
@@ -479,7 +479,7 @@ new ResizeObserver(()=>schedule()).observe(tlw);
 drawChips();applyTheme();
 if(S.mode==="3d"){zoom.scaleExtent([.75,14]);stage.classList.add("globe")}
 size();
-{const z=ls.get("zt",null);if(S.mode==="2d"&&W){if(z)svg.call(zoom.transform,d3.zoomIdentity.translate(z[0]*W,z[1]*H).scale(z[2]));else{const k=W<600?3.4:2.2,p=p2([22,44]);svg.call(zoom.transform,d3.zoomIdentity.translate(W/2-p[0]*k,H/2-p[1]*k).scale(k))}}}
+{const z=ls.get("zt",null);if(S.mode==="2d"&&W){if(z)svg.call(zoom.transform,d3.zoomIdentity.translate(z[0]*W,z[1]*H).scale(z[2]));else{const k=W<600?4.4:2.6,p=p2([24,46]);svg.call(zoom.transform,d3.zoomIdentity.translate(W/2-p[0]*k,H/2-p[1]*k).scale(k))}}}
 setT(S.t);
 (async()=>{
  try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),700);const j=await (await fetch("/api/ping",{signal:ctl.signal,cache:"no-store"})).json();S.native=!!j.native;S.ver=j.version||"";if(j.auto!=null)S.auto=!!j.auto}catch(e){}
