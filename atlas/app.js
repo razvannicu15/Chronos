@@ -183,7 +183,7 @@ const curChange=()=>{const y=yKey();let c=null;for(const v of CHG){if(v>y)break;
 function snapLabel(){$("#snap").innerHTML=`${L.borders} <b>${esc(fmtY(snapY))}</b> · ${feats.length} ${L.ents}${GEN==="demo"?" · "+L.demo:""}`}
 function drawStates(){const old=gSt.selectAll("g.lay"),dur=S.playing?260:600,first=old.empty();
  const lay=gSt.append("g").attr("class","lay").style("opacity",first?1:0);
- lay.selectAll("path").data(feats).enter().append("path").attr("class","st").on("click",(e,d)=>{e.stopPropagation();const pt=d3.pointer(e,svg.node());const ll=S.mode==="2d"?p2.invert(zt.invert(pt)):pg.invert(pt);openState(d,ll)}).attr("d",path).classed("on",d=>!!d.properties.NAME&&S.selState===d.properties.NAME);
+ lay.selectAll("path").data(feats).enter().append("path").attr("class","st").classed("on",d=>!!S.selState&&d.properties.NAME===S.selState).on("click",(e,d)=>{e.stopPropagation();const pt=d3.pointer(e,svg.node());const ll=S.mode==="2d"?p2.invert(zt.invert(pt)):pg.invert(pt);openState(d,ll)}).attr("d",path).classed("on",d=>!!d.properties.NAME&&S.selState===d.properties.NAME);
  paint();buildLabels();schedule();
  if(!first){lay.transition("fade").duration(dur).ease(d3.easeCubicOut).style("opacity",1);old.transition("fade").duration(dur).ease(d3.easeCubicIn).style("opacity",0).remove()}}
 function paint(){if(!S.theme)return;const pal=PAL[S.theme];
@@ -401,9 +401,17 @@ async function fillWiki(o,fallback){const box=()=>document.getElementById("wk");
   if(en&&canTr()){const t=await trText(w.text);if(S.sel!==o||!document.getElementById("wkT"))return;
    if(t){$("#wkT").textContent=t;$("#wkS").textContent=L.translated+" · Wikipedia EN"}else{$("#wkS").textContent=L.trWait.replace(/:$/,"")+"."}}}
  else box().innerHTML=`${hero}${fallback?`<p class="desc">${esc(cap(fallback))}</p>`:""}<p class="src">${esc(L.offline)}</p>`}
+/* bară din timeline (stat, imperiu, dinastie): încadrăm pe hartă teritoriul ei, dacă are unul în Cliopatria */
+async function focusSpan(s,y){const ix=await clioIdx(),qid="Q"+s.q,en=(s.en||"").toLowerCase();
+ const match=f=>f.properties.qid===qid||(en&&f.properties.NAME.toLowerCase()===en);
+ const years=[y];for(let c=chunkOf(s.s);c<=chunkOf(s.e);c++)if(c!==chunkOf(y))years.push(c*100+50);
+ for(const yy of years){const c=chunkOf(yy);if(!ix.set.has(c))continue;const fs=await loadMap(c);if(!fs)continue;
+  const cand=fs.filter(match);if(!cand.length)continue;
+  const at=cand.filter(f=>f.properties.from<=y&&y<=f.properties.to);const f=(at.length?at:cand).sort((a,b)=>Math.abs(a.properties.from-y)-Math.abs(b.properties.from-y))[0];
+  if(S.sel!==s)return;S.selState=f.properties.NAME;gSt.selectAll("path").classed("on",x=>x.properties.NAME===S.selState);fitFeature(f);return}}
 function openSpan(s){S.sel=s;pushRecent(s);queueTr(s);const isP=s.k==="pp";
  const inside=[];const i0=lowerT(s.s),i1=lowerT(s.e+1);for(let i=i0;i<i1;i++){const e=EV[i];if(e.links>=15)inside.push(e)}inside.sort((a,b)=>b.links-a.links);
- const mid=isP?s.s+Math.min(35,(s.e-s.s)/2):s.s+.5;if(S.t<s.s||S.t>s.e+1)tweenT(mid);
+ const mid=isP?s.s+Math.min(35,(s.e-s.s)/2):s.s+.5;if(S.t<s.s||S.t>s.e+1)tweenT(mid);if(!isP)focusSpan(s,S.t<s.s||S.t>s.e+1?Math.floor(mid):yKey());
  showSheet(`<i style="background:${isP?css("--ink2"):CATC[s.cat]}"></i><span>${isP?L.person:s.g==="war"?L.cat.war:s.g==="pol"?L.cat.pol:L.grp.idea.charAt(0)+L.grp.idea.slice(1).toLowerCase()}</span><span style="color:var(--mut)">· ${esc(fmtWhen(s))} (${(s.alive?2026:s.e)-s.s} ${L.years})</span>`,nm(s),
   `<div id="wk"><div class="skel" style="height:160px;border-radius:14px"></div><div class="skel"></div></div>
   ${actions(s,`<button class="act" data-a="start">${ICO(IC.clock)}${esc(fmtY(s.s))}</button>`)}
@@ -413,7 +421,8 @@ function openSpan(s){S.sel=s;pushRecent(s);queueTr(s);const isP=s.k==="pp";
 function fitFeature(f){const geo=f.geometry;const polys=geo.type==="MultiPolygon"?geo.coordinates:[geo.coordinates];let best=null,ba=-1;
  for(const c of polys){const p={type:"Polygon",coordinates:c};const a=d3.geoArea(p);if(a>ba){ba=a;best=p}}if(!best)return;
  if(S.mode!=="2d"){const c=d3.geoCentroid(best);flyTo(c[0],c[1]);return}
- const [[x0,y0],[x1,y1]]=d3.geoPath(p2).bounds(best);const phone=window.innerWidth<900,vh=phone?H*.5:H*.85,cy=phone?H*.3:H*.5;
+ const [[x0,y0],[x1,y1]]=d3.geoPath(p2).bounds(best);let vh=H*.85,cy=H*.5;
+ try{const m=svg.node().getBoundingClientRect(),sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.offsetHeight){const st=Math.max(window.innerHeight-sh.offsetHeight-m.top,110);if(st<H){vh=st-20;cy=st/2}}}catch(e){}
  const k=clamp(Math.min(W*.8/Math.max(x1-x0,1),vh*.8/Math.max(y1-y0,1)),1.2,24);const cx=(x0+x1)/2,cyb=(y0+y1)/2;
  svg.transition().duration(750).call(zoom.transform,d3.zoomIdentity.translate(W/2-cx*k,cy-cyb*k).scale(k))}
 function openState(d,ll){const pr=d.properties,n=pr.NAME;if(!n)return;const nRo=pName(pr);S.selState=n;S.sel=null;gSt.selectAll("path").classed("on",x=>x.properties.NAME===n);
