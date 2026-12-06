@@ -26,7 +26,7 @@ ro:{bc:"î.Hr.",mon:["ian","feb","mar","apr","mai","iun","iul","aug","sep","oct"
  goTo:"Mergi la data",go:"Mergi",today:"Azi",quick:[["Piramidele",-2560],["Grecia clasică",-450],["Roma lui Augustus",14],["Carol cel Mare",800],["Cruciadele",1150],["Renașterea",1500],["1600",1600],["Revoluțiile",1789],["1918",1918],["Al Doilea Război Mondial",1942],["1989",1989]],
  added:n=>`Am adăugat ${n} evenimente pentru zona aceasta`,dlStart:r=>`Descarc ${r} pe Wi-Fi…`,
  intro:[["Bun venit în Chronos","Un atlas al istoriei lumii: granițele, orașele și evenimentele se schimbă pe măsură ce derulezi timpul."],["Trei moduri","Atlas – hărțile politice ale fiecărei epoci. Evenimente – ce s-a întâmplat și unde. Cronologie – istoria citită ca o carte, cu harta lângă."],["Trage timeline-ul","Jos e discul timpului. Trage stânga–dreapta, ciupește pentru zoom (până la zile). ⏮ ⏭ sar la evenimentul anterior sau următor."],["Atinge orice","Atinge un eveniment, un stat sau o bară din timeline pentru detalii din Wikipedia. Apasă pe anul mare de sus ca să sari direct la o dată."]],next:"Mai departe",start:"Începe",
- clusterTip:n=>`${n} evenimente – mărește harta`,demo:"Date demonstrative",trS:"TRADUCERE",trOn:"Traducere automată în română",trOnS:"Pe telefon, fără internet după prima descărcare (Google ML Kit)",trReady:"Modelul de română e instalat",trBusy:"Se descarcă modelul de română…",trMissing:"Modelul de română (~30 MB) se descarcă singur pe Wi-Fi",trGet:"Descarcă acum",translating:"Se traduce…",translated:"Tradus automat din engleză",trWait:"Traducerea în română se pregătește (descărcare unică, ~30 MB pe Wi-Fi). Între timp, textul original:",whoT:"CINE A STĂPÂNIT ACEST LOC",whoBtn:"Arată istoria acestui loc",whoLoad:"Caut prin toate hărțile…",whoNone:"Nimeni (teritoriu neorganizat)",modern:"Granițele de azi",todayT:d=>`AZI, ${d}, ÎN ISTORIE`,winner:"Învingător",hint:{atlas:"Atlas: atinge o țară ca să afli ce era și cine a mai stăpânit locul. ⏮ ⏭ sar între hărți.",events:"Evenimente: atinge un punct sau o bulă. ⏮ ⏭ sar la evenimentul anterior/următor.",feed:"Cronologie: derulează lista – anul și harta te urmează."},tabs:["Atlas","Evenimente","Cronologie"],prevSnap:"Harta anterioară",nextSnap:"Harta următoare",prevEv:"Evenimentul anterior",nextEv:"Evenimentul următor",cent:c=>c<0?`Secolul ${roman(-c)} î.Hr.`:`Secolul ${roman(c)}`},
+ clusterTip:n=>`${n} evenimente – mărește harta`,demo:"Date demonstrative",trS:"TRADUCERE",trOn:"Traducere automată în română",trOnS:"Pe telefon, fără internet după prima descărcare (Google ML Kit)",trReady:"Modelul de română e instalat",trBusy:"Se descarcă modelul de română…",trMissing:"Modelul de română (~30 MB) se descarcă singur pe Wi-Fi",trGet:"Descarcă acum",trErr:"Descărcarea n-a reușit:",translating:"Se traduce…",translated:"Tradus automat din engleză",trWait:"Traducerea în română se pregătește (descărcare unică, ~30 MB pe Wi-Fi). Între timp, textul original:",whoT:"CINE A STĂPÂNIT ACEST LOC",whoBtn:"Arată istoria acestui loc",whoLoad:"Caut prin toate hărțile…",whoNone:"Nimeni (teritoriu neorganizat)",modern:"Granițele de azi",todayT:d=>`AZI, ${d}, ÎN ISTORIE`,winner:"Învingător",hint:{atlas:"Atlas: atinge o țară ca să afli ce era și cine a mai stăpânit locul. ⏮ ⏭ sar între hărți.",events:"Evenimente: atinge un punct sau o bulă. ⏮ ⏭ sar la evenimentul anterior/următor.",feed:"Cronologie: derulează lista – anul și harta te urmează."},tabs:["Atlas","Evenimente","Cronologie"],prevSnap:"Harta anterioară",nextSnap:"Harta următoare",prevEv:"Evenimentul anterior",nextEv:"Evenimentul următor",cent:c=>c<0?`Secolul ${roman(-c)} î.Hr.`:`Secolul ${roman(c)}`},
 en:{bc:"BC",mon:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],monF:["January","February","March","April","May","June","July","August","September","October","November","December"],
  cat:{war:"Wars",pol:"Politics",sci:"Science",cult:"Culture",expl:"Exploration",rel:"Religion",nat:"Disasters"},grp:{war:"WARS",pol:"STATES & EMPIRES",idea:"ERAS",ppl:"PEOPLE",ev:"EVENTS"},
  eras:["Early antiquity","Antiquity","Middle Ages","Early modern period","Modern era","Contemporary era"],
@@ -39,7 +39,7 @@ en:{bc:"BC",mon:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","No
  goTo:"Go to date",go:"Go",today:"Today",quick:[["Pyramids",-2560],["Classical Greece",-450],["Augustus",14],["Charlemagne",800],["Crusades",1150],["Renaissance",1500],["1600",1600],["Revolutions",1789],["1918",1918],["World War II",1942],["1989",1989]],
  added:n=>`Added ${n} events for this area`,dlStart:r=>`Downloading ${r} on Wi-Fi…`,
  intro:[["Welcome to Chronos","An atlas of world history: borders, cities and events change as you scroll through time."],["Three modes","Atlas – the political maps of every era. Events – what happened and where. Chronology – history read like a book, with the map beside it."],["Drag the timeline","The bottom bar is the dial of time. Drag left–right, pinch to zoom (down to days). ⏮ ⏭ jump to the previous or next event."],["Tap anything","Tap an event, a state or a timeline bar for details from Wikipedia. Tap the big year at the top to jump to a date."]],next:"Next",start:"Start",
- clusterTip:n=>`${n} events – zoom in`,demo:"Demo data",trS:"TRANSLATION",trOn:"Automatic translation",trOnS:"On the phone (Google ML Kit)",trReady:"Model installed",trBusy:"Downloading model…",trMissing:"Model downloads on Wi-Fi",trGet:"Download now",translating:"Translating…",translated:"Machine-translated",trWait:"Translation is being prepared. Original text:",whoT:"WHO RULED THIS PLACE",whoBtn:"Show this place's history",whoLoad:"Searching all maps…",whoNone:"Nobody (unorganised territory)",modern:"Today's borders",todayT:d=>`TODAY, ${d}, IN HISTORY`,winner:"Winner",hint:{atlas:"Atlas: tap a country to see what it was and who else ruled the place. ⏮ ⏭ jump between maps.",events:"Events: tap a dot or a callout. ⏮ ⏭ jump to the previous/next event.",feed:"Chronology: scroll the list – the year and the map follow you."},tabs:["Atlas","Events","Chronology"],prevSnap:"Previous map",nextSnap:"Next map",prevEv:"Previous event",nextEv:"Next event",cent:c=>{const n=Math.abs(c),sf=n%10===1&&n!==11?"st":n%10===2&&n!==12?"nd":n%10===3&&n!==13?"rd":"th";return `${n}${sf} century${c<0?" BC":""}`}}};
+ clusterTip:n=>`${n} events – zoom in`,demo:"Demo data",trS:"TRANSLATION",trOn:"Automatic translation",trOnS:"On the phone (Google ML Kit)",trReady:"Model installed",trBusy:"Downloading model…",trMissing:"Model downloads on Wi-Fi",trGet:"Download now",trErr:"Download failed:",translating:"Translating…",translated:"Machine-translated",trWait:"Translation is being prepared. Original text:",whoT:"WHO RULED THIS PLACE",whoBtn:"Show this place's history",whoLoad:"Searching all maps…",whoNone:"Nobody (unorganised territory)",modern:"Today's borders",todayT:d=>`TODAY, ${d}, IN HISTORY`,winner:"Winner",hint:{atlas:"Atlas: tap a country to see what it was and who else ruled the place. ⏮ ⏭ jump between maps.",events:"Events: tap a dot or a callout. ⏮ ⏭ jump to the previous/next event.",feed:"Chronology: scroll the list – the year and the map follow you."},tabs:["Atlas","Events","Chronology"],prevSnap:"Previous map",nextSnap:"Next map",prevEv:"Previous event",nextEv:"Next event",cent:c=>{const n=Math.abs(c),sf=n%10===1&&n!==11?"st":n%10===2&&n!==12?"nd":n%10===3&&n!==13?"rd":"th";return `${n}${sf} century${c<0?" BC":""}`}}};
 function roman(n){const m=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];let r="";for(const [v,c] of m)while(n>=v){r+=c;n-=v}return r}
 let L=T.ro;
 const CATC={war:"#C24A44",pol:"#3C78C3",sci:"#23968A",cult:"#9558C2",expl:"#D97E26",rel:"#AE8726",nat:"#687890"};
@@ -52,7 +52,7 @@ const PAL={light:["#E8D6B3","#C9DEBE","#D4CAE6","#F0C6B4","#C2D9E7","#E3DDAB","#
 /* ---------- stare ---------- */
 const S={t:ls.get("t",1656.5),ppy:ls.get("ppy",3),mode:ls.get("mode","2d"),themeSel:ls.get("theme","auto"),theme:"light",lang:ls.get("lang","ro"),
  filt:new Set(ls.get("v",0)<2?Object.keys(CATC):ls.get("filt",Object.keys(CATC))),sel:null,selState:null,saved:new Set(ls.get("saved",[])),recent:ls.get("recent",[]),
- playing:false,speed:1,cities:ls.get("cities",true),rivers:ls.get("rivers",true),cards:ls.get("cards",true),view:ls.get("view","events"),auto:ls.get("auto",true),tr:ls.get("tr",true),modern:ls.get("modern",false),native:false,ver:""};
+ playing:false,speed:.5,cities:ls.get("cities",true),rivers:ls.get("rivers",true),cards:ls.get("cards",true),view:ls.get("view","events"),auto:ls.get("auto",true),tr:ls.get("tr",true),modern:ls.get("modern",false),native:false,ver:""};
 L=T[S.lang]||T.ro;document.documentElement.lang=S.lang;ls.set("v",2);
 
 /* ---------- date ---------- */
@@ -149,10 +149,12 @@ const fname=y=>y<0?"bc"+(-y):String(y);
 function loadMap(y){if(mapCache[y])return mapCache[y];
  return mapCache[y]=fetch("maps/"+fname(y)+".json").then(r=>r.json()).then(t=>topojson.feature(t,Object.values(t.objects)[0]).features.filter(f=>f.geometry)).catch(()=>{delete mapCache[y];return null})}
 let snapTimer=0;
-function ensureSnap(){clearTimeout(snapTimer);snapTimer=setTimeout(()=>{const s=snapFor(S.t);if(s===snapY)return;
+let snapLoading=null;
+function doSnap(){const s=snapFor(S.t);if(s===snapY||s===snapLoading)return;snapLoading=s;
  $("#snap").innerHTML=`<span class="spin"></span>${L.loading} · ${esc(fmtY(s))}`;
- loadMap(s).then(f=>{if(!f||snapFor(S.t)!==s)return;snapY=s;feats=f;drawStates();snapLabel();
-  const i=MAPY.indexOf(s);[MAPY[i-1],MAPY[i+1]].forEach(m=>m!=null&&loadMap(m))})},S.playing?30:90)}
+ loadMap(s).then(f=>{if(snapLoading===s)snapLoading=null;if(!f)return;if(snapFor(S.t)!==s){ensureSnap();return}snapY=s;feats=f;drawStates();snapLabel();
+  const i=MAPY.indexOf(s);[MAPY[i-1],MAPY[i+1],MAPY[i+2]].forEach(m=>m!=null&&loadMap(m))})}
+function ensureSnap(){clearTimeout(snapTimer);if(S.playing){doSnap();return}snapTimer=setTimeout(doSnap,90)}
 function snapLabel(){$("#snap").innerHTML=`${L.borders} <b>${esc(fmtY(snapY))}</b> · ${feats.filter(x=>x.properties.NAME).length} ${L.ents}${GEN==="demo"?" · "+L.demo:""}`}
 function drawStates(){const old=gSt.selectAll("g.lay"),dur=S.playing?260:600,first=old.empty();
  const lay=gSt.append("g").attr("class","lay").style("opacity",first?1:0);
@@ -255,7 +257,7 @@ function tweenT(to,ms){const from=S.t;if(Math.abs(to-from)<1e-4)return;d3.transi
 function play(){S.playing=!S.playing;$("#playIco").innerHTML=S.playing?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5l11 7-11 7z"/>';$("#bPlay").setAttribute("aria-label",S.playing?"Pauză":"Pornește animația");
  if(S.playing){if(S.t>=MAXT-.1)setT(MINT);let last=performance.now();const step=now=>{if(!S.playing)return;const dt=Math.min(.05,(now-last)/1000);last=now;setT(S.t+dt*S.speed*70/S.ppy);if(S.t>=MAXT){play();return}requestAnimationFrame(step)};requestAnimationFrame(step)}}
 $("#bPlay").onclick=play;
-$("#spd").onclick=()=>{S.speed=S.speed===1?2:S.speed===2?4:S.speed===4?.5:1;$("#spd").textContent=(S.speed===.5?"½":S.speed)+"×"};
+$("#spd").onclick=()=>{S.speed=S.speed===.5?1:S.speed===1?2:S.speed===2?4:S.speed===4?.25:.5;$("#spd").textContent=(S.speed===.5?"½":S.speed===.25?"¼":S.speed)+"×"};
 $("#bToday").onclick=()=>{const d=new Date();tweenT(d.getFullYear()+(d.getMonth()+(d.getDate()-1)/31)/12)};
 function minLinks(){return S.ppy<1.5?45:S.ppy<6?28:S.ppy<30?14:0}
 function stepEvent(dir){if(S.view==="atlas"){const cur=snapFor(S.t);const m=dir>0?MAPY.find(v=>v>cur):[...MAPY].reverse().find(v=>v<cur);if(m!=null)tweenT(m+.5);return}const ml=minLinks();let i=dir>0?lowerT(S.t+1e-6):lowerT(S.t-1e-6)-1;
@@ -286,23 +288,23 @@ function drawTL(){if(!S.theme)return;const Wt=tlw.clientWidth;if(!Wt)return;
  for(const [gk,src,maxR] of groups){const items=src.filter(s=>s.g===gk&&s.e>=t0&&s.s<=t1&&(gk!=="ppl"||s.links>=(S.ppy<1?120:S.ppy<4?70:S.ppy<15?45:0))).sort((a,b)=>b.links-a.links);
   const pk=packRows(items,x,Wt,maxR,true);if(!pk.n&&gk!=="war"&&gk!=="pol")continue;
   h+=`<text class="gl" x="10" y="${Y+12}">${L.grp[gk]}</text>`;Y+=18;
-  for(const o of pk.out){queueTr(o.s);const s=o.s,c=gk==="ppl"?css("--ink2"):CATC[s.cat]||"#888",on=S.sel===s,yy=Y+o.r*26,a=Math.max(o.a,-6),b=Math.min(o.b,Wt+6),w=Math.max(5,b-a);
+  for(const o of pk.out){queueTr(o.s);const s=o.s,c=gk==="ppl"?"#B0782A":CATC[s.cat]||"#888",on=S.sel===s,yy=Y+o.r*26,a=Math.max(o.a,-6),b=Math.min(o.b,Wt+6),w=Math.max(5,b-a);
    const op=on?1:S.theme==="dark"?.5:.26;
-   h+=gk==="ppl"?`<rect class="bar" data-id="${s.id}" x="${a}" y="${yy+6}" width="${w}" height="10" rx="5" fill="${c}" fill-opacity="${on?.9:.35}" stroke="${on?css("--acc"):"none"}" stroke-width="2"><title>${esc(nm(s)+" · "+fmtShort(s))}</title></rect>`
-    :`<rect class="bar" data-id="${s.id}" x="${a}" y="${yy}" width="${w}" height="22" rx="8" fill="${c}" fill-opacity="${op}" stroke="${on?css("--acc"):c}" stroke-opacity="${on?1:.55}" stroke-width="${on?2:1}"><title>${esc(nm(s)+" · "+fmtShort(s))}</title></rect>`;
-   const tx=o.inside?Math.max(a,2)+8:b+5;if(o.inside||tx<Wt-20)h+=`<text x="${tx}" y="${yy+16}" style="pointer-events:none;font-weight:${gk==="ppl"?500:550}">${esc(nm(s))}</text>`}
+   h+=`<rect class="bar" data-id="${s.id}" x="${a}" y="${yy}" width="${w}" height="22" rx="8" fill="${c}" fill-opacity="${op}" stroke="${on?css("--acc"):c}" stroke-opacity="${on?1:.55}" stroke-width="${on?2:1}"><title>${esc(nm(s)+" · "+fmtShort(s))}</title></rect>`;
+   const tx=o.inside?Math.max(a,2)+8:b+5;if(o.inside||tx<Wt-20)h+=`<text x="${tx}" y="${yy+16}" style="pointer-events:none;font-weight:550">${esc(nm(s))}</text>`}
   Y+=Math.max(pk.n,1)*26+8}
  tl.setAttribute("height",Y);tl.innerHTML=h}
 /* interacțiune timeline: trage, ciupește, rotiță, atinge */
 const ptrs=new Map();let drag=null;
 tl.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;ptrs.set(e.pointerId,e.clientX);tl.setPointerCapture(e.pointerId);
- if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,t:S.t,mv:0,id:e.target.dataset?e.target.dataset.id:null,pd:0,pp:S.ppy,vx:0,lt:performance.now(),lx:e.clientX,vert:false};else if(drag){drag.pd=0;drag.mv=99}});
+ if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,t0:performance.now(),my:0,t:S.t,mv:0,id:e.target.dataset?e.target.dataset.id:null,pd:0,pp:S.ppy,vx:0,lt:performance.now(),lx:e.clientX,vert:false};else if(drag){drag.pd=0;drag.mv=99}});
 tl.addEventListener("pointermove",e=>{if(!drag||!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,e.clientX);
  if(ptrs.size>=2){const [a,b]=[...ptrs.values()];const d=Math.abs(a-b)+1;if(!drag.pd){drag.pd=d;drag.pp=S.ppy}else{S.ppy=clamp(drag.pp*d/drag.pd,.04,365*60);ls.set("ppy",S.ppy);setT(S.t)}return}
- const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.mv&&Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){drag.vert=true}if(drag.vert)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.my=Math.max(drag.my,Math.abs(dy));if(!drag.mv&&Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){drag.vert=true}if(drag.vert)return;
  drag.mv=Math.max(drag.mv,Math.abs(dx));if(drag.mv>5){if(S.playing)play();const now=performance.now();drag.vx=(e.clientX-drag.lx)/Math.max(1,now-drag.lt);drag.lx=e.clientX;drag.lt=now;setT(drag.t-dx/S.ppy)}});
 function upPtr(e){ptrs.delete(e.pointerId);if(!drag)return;if(ptrs.size)return;
- if(drag.mv<=5&&!drag.vert&&drag.id){const o=BYID.get(drag.id);if(o)openItem(o,true)}
+ const tap=e.type==="pointerup"&&drag.mv<8&&drag.my<8&&!drag.vert&&performance.now()-drag.t0<400;
+ if(tap&&drag.id){const o=BYID.get(drag.id);if(o)openItem(o,true)}
  else if(drag.mv>5&&Math.abs(drag.vx)>.25&&!drag.vert){let v=drag.vx;const run=()=>{v*=.94;if(Math.abs(v)<.02)return;setT(S.t-v*16/S.ppy);requestAnimationFrame(run)};requestAnimationFrame(run)}
  drag=null}
 tl.addEventListener("pointerup",upPtr);tl.addEventListener("pointercancel",upPtr);
@@ -331,7 +333,7 @@ function refreshTexts(items){for(const o of items){const el=cardEls.get(o.id);if
  document.querySelectorAll(`.ri[data-id="${o.id}"] span`).forEach(sp=>sp.textContent=nm(o));
  if(S.sel===o&&!sheet.hidden)$("#shTitle").textContent=nm(o)}schedule()}
 async function trText(text){if(!canTr()||!text)return null;try{const r=await (await fetch("/api/translate",{method:"POST",body:JSON.stringify({t:[text]})})).json();TR.ready=!!r.ready;TR.busy=!!r.busy;return r.ready?r.t[0]:null}catch(e){return null}}
-async function trStatus(){if(!S.native)return;try{const j=await api("/api/translate/status");TR.ready=!!j.ready;TR.busy=!!j.busy}catch(e){}}
+async function trStatus(){if(!S.native)return;try{const j=await api("/api/translate/status");TR.ready=!!j.ready;TR.busy=!!j.busy;TR.err=j.error||""}catch(e){}}
 /* =====================================================================
    DETALII
    ===================================================================== */
@@ -489,7 +491,7 @@ function renderSet(){$("#setT").textContent=L.settings;const ths=["light","dark"
  let h=`<div class="grp">${L.look}</div><div class="seg" id="segTh">${ths.map((t,i)=>`<button data-th="${t}" aria-pressed="${S.themeSel===t}">${L.themes[i]}</button>`).join("")}</div>
  <div class="seg" id="segLg" style="margin-top:8px"><button data-lg="ro" aria-pressed="${S.lang==="ro"}">Română</button><button data-lg="en" aria-pressed="${S.lang==="en"}">English</button></div>
  <div class="grp">${L.mapS}</div>${sw("cities",S.cities,L.cities,L.citiesS)}${sw("rivers",S.rivers,L.rivers)}${sw("cards",S.cards,L.cards,L.cardsS)}
- ${S.native?`<div class="grp">${L.trS}</div>${sw("tr",S.tr,L.trOn,L.trOnS)}<div class="row"><div class="t"><small>${TR.ready?L.trReady:TR.busy?L.trBusy:L.trMissing}</small></div>${!TR.ready&&!TR.busy?`<button class="pkb" data-trdl="1">${ICO(IC.dl)}${L.trGet}</button>`:TR.busy?`<span class="spin"></span>`:`<span class="pkb ok">${ICO(IC.ok)}</span>`}</div>`:""}
+ ${S.native?`<div class="grp">${L.trS}</div>${sw("tr",S.tr,L.trOn,L.trOnS)}<div class="row"><div class="t"><small>${TR.ready?L.trReady:TR.busy?L.trBusy:TR.err&&TR.err!=="wifi"?esc(L.trErr+" "+TR.err.slice(0,160)):L.trMissing}</small></div>${!TR.ready&&!TR.busy?`<button class="pkb" data-trdl="1">${ICO(IC.dl)}${L.trGet}</button>`:TR.busy?`<span class="spin"></span>`:`<span class="pkb ok">${ICO(IC.ok)}</span>`}</div>`:""}
  <div class="grp">${L.off}</div>
  <div class="pk"><div class="t"><b>${L.incl}</b><small>${fmtN(EV.filter(e=>!e.src).length)} ${L.ev}, ${L.inclS}</small></div><span class="pkb ok">${ICO(IC.ok)}</span></div>`;
  if(!S.native)h+=`<p class="note">${L.onlyApp}</p>`;else h+=sw("auto",S.auto,L.auto,L.autoS);

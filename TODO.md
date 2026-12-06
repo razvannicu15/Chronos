@@ -3,19 +3,23 @@
 Se adună aici; build-ul se face doar când spune Răzvan.
 
 ## Bug-uri
-- [ ] **Atlas: la Play granițele nu se schimbă în timp real** (la Evenimente merge).
+- [x] **Atlas: la Play granițele nu se schimbă în timp real** (la Evenimente merge).
       Cauză găsită: `ensureSnap()` folosește debounce (`clearTimeout` la fiecare `setT`); în timpul animației
       `setT` vine la ~16 ms, deci timer-ul de 30 ms nu apucă să ruleze și harta se schimbă abia la oprire.
       Fix: în timpul Play folosește throttle (încarcă harta când se trece pragul unei noi hărți), nu debounce;
       eventual preîncărcarea următoarelor 2 hărți din direcția de mers.
 
 ## Îmbunătățiri
-- [ ] **Viteza implicită la Play: ½×** (acum 1× e prea rapid ca să apuci să vezi ce se schimbă).
+- [x] **Viteza implicită la Play: ½×** (acum 1× e prea rapid ca să apuci să vezi ce se schimbă).
       În `app.js`: `speed:.5` în starea inițială și eticheta butonului „½×” la pornire.
-- [ ] **Banda „Oameni” din timeline e prea subțire și gri, nu se vede.**
+- [x] **Banda „Oameni” din timeline e prea subțire și gri, nu se vede.**
       Barele de oameni să fie ca celelalte (înălțime ~22 px, numele în interiorul barei), cu culoare clară
       (de ex. culoarea de accent, nu gri), contrast bun în toate temele; eventual o mică iconiță de persoană.
-- [ ] **Când derulezi timeline-ul în sus/jos se deschide din greșeală un eveniment.**
+- [x] **Când derulezi timeline-ul în sus/jos se deschide din greșeală un eveniment.**
       Cauză: la derularea verticală Android trimite `pointercancel`, iar `upPtr()` îl tratează ca pe o atingere.
       Fix: la `pointercancel` nu deschide nimic; deschide doar dacă degetul s-a mișcat < 8 px pe ambele axe
       și atingerea a durat < 400 ms. Aceeași regulă și pentru bulele/punctele de pe hartă.
+
+## Rezolvat în build-ul curent
+- Traducere: modelul de română se descarcă la pornire (pe Wi-Fi), fără descărcarea separată a englezei
+  (inclusă în ML Kit, putea opri procesul); cale de rezervă prin `translateText`; eroarea apare în Setări › Traducere.

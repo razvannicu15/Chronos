@@ -82,17 +82,40 @@ class LocalServer {
   }
 
   /// Descarcă modelul de română (~30 MB). Pe date mobile doar dacă utilizatorul a cerut explicit.
+  /// Engleza e inclusă în ML Kit, nu se descarcă separat.
   Future<void> _trDownload({required bool force}) async {
     if (_trReady || _trBusy) return;
-    if (!force && !await _wifi()) return;
+    if (!force && !await _wifi()) {
+      _trError = 'wifi';
+      return;
+    }
     _trBusy = true;
     _trError = '';
+    final mm = OnDeviceTranslatorModelManager();
+    final code = TranslateLanguage.romanian.bcpCode;
     try {
-      final mm = OnDeviceTranslatorModelManager();
-      await mm.downloadModel(TranslateLanguage.english.bcpCode, isWifiRequired: false);
-      _trReady = await mm.downloadModel(TranslateLanguage.romanian.bcpCode, isWifiRequired: false);
+      var ok = false;
+      try {
+        ok = await mm.downloadModel(code, isWifiRequired: false).timeout(const Duration(minutes: 6));
+      } catch (e) {
+        _trError = 'download: $e';
+      }
+      if (!ok) ok = await mm.isModelDownloaded(code);
+      if (!ok) {
+        // a doua cale: traducerea descarcă singură modelele care lipsesc
+        _translator ??= OnDeviceTranslator(sourceLanguage: TranslateLanguage.english, targetLanguage: TranslateLanguage.romanian);
+        try {
+          await _translator!.translateText('History').timeout(const Duration(minutes: 6));
+        } catch (e) {
+          _trError = '$_trError | translate: $e';
+        }
+        ok = await mm.isModelDownloaded(code);
+      }
+      _trReady = ok;
+      if (ok) _trError = '';
+      if (!ok && _trError.isEmpty) _trError = 'Modelul nu s-a descărcat (verifică internetul și Google Play Services).';
     } catch (e) {
-      _trError = e.toString();
+      _trError = '$e';
     } finally {
       _trBusy = false;
     }
@@ -147,6 +170,7 @@ class LocalServer {
     }
     port = _server!.port;
     await _trInit();
+    if (!_trReady) unawaited(_trDownload(force: false));
     _server!.listen((r) => _handle(r).catchError((Object e) {
           try {
             r.response.statusCode = 500;
