@@ -52,6 +52,8 @@ subprojects {
             }
         }
     }
+    // Lint-ul de release al unor pluginuri se blochează (bug lint); nu afectează APK-ul.
+    tasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false }
 }
 ''';
   });
