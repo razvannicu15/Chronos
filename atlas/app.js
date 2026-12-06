@@ -40,6 +40,11 @@ en:{bc:"BC",mon:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","No
  added:n=>`Added ${n} events for this area`,dlStart:r=>`Downloading ${r} on Wi-Fi…`,
  intro:[["Welcome to Chronos","An atlas of world history: borders, cities and events change as you scroll through time."],["Three modes","Atlas – the political maps of every era. Events – what happened and where. Chronology – history read like a book, with the map beside it."],["Drag the timeline","The bottom bar is the dial of time. Drag left–right, pinch to zoom (down to days). ⏮ ⏭ jump to the previous or next event."],["Tap anything","Tap an event, a state or a timeline bar for details from Wikipedia. Tap the big year at the top to jump to a date."]],next:"Next",start:"Start",
  clusterTip:n=>`${n} events – zoom in`,demo:"Demo data",trS:"TRANSLATION",trOn:"Automatic translation",trOnS:"On the phone (Google ML Kit)",trReady:"Model installed",trBusy:"Downloading model…",trMissing:"Model downloads on Wi-Fi",trGet:"Download now",trErr:"Download failed:",translating:"Translating…",translated:"Machine-translated",trWait:"Translation is being prepared. Original text:",whoT:"WHO RULED THIS PLACE",whoBtn:"Show this place's history",whoLoad:"Searching all maps…",whoNone:"Nobody (unorganised territory)",modern:"Today's borders",todayT:d=>`TODAY, ${d}, IN HISTORY`,winner:"Winner",hint:{atlas:"Atlas: tap a country to see what it was and who else ruled the place. ⏮ ⏭ jump between maps.",events:"Events: tap a dot or a callout. ⏮ ⏭ jump to the previous/next event.",feed:"Chronology: scroll the list – the year and the map follow you."},tabs:["Atlas","Events","Chronology"],prevSnap:"Previous map",nextSnap:"Next map",prevEv:"Previous event",nextEv:"Next event",cent:c=>{const n=Math.abs(c),sf=n%10===1&&n!==11?"st":n%10===2&&n!==12?"nd":n%10===3&&n!==13?"rd":"th";return `${n}${sf} century${c<0?" BC":""}`}}};
+/* anul din antet rămâne pe un rând: micșorăm fontul dacă nu încape (și la font de sistem mărit) */
+function fitYear(){const y=$(".yr"),b=$("#bWhen"),top=b.parentElement;if(!y||!top)return;y.style.fontSize="";
+ const room=top.clientWidth-[...top.children].filter(e=>e!==b).reduce((s,e)=>s+e.offsetWidth,0)-16;let fs=parseFloat(getComputedStyle(y).fontSize);
+ while(y.scrollWidth>room&&fs>18){fs-=2;y.style.fontSize=fs+"px"}}
+addEventListener("resize",()=>fitYear());
 function roman(n){const m=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];let r="";for(const [v,c] of m)while(n>=v){r+=c;n-=v}return r}
 let L=T.ro;
 const CATC={war:"#C24A44",pol:"#3C78C3",sci:"#23968A",cult:"#9558C2",expl:"#D97E26",rel:"#AE8726",nat:"#687890"};
@@ -102,8 +107,8 @@ $("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const c=b
    ===================================================================== */
 const stage=$("#stage"),svg=d3.select("#map");
 const g=svg.append("g"),gSea=g.append("path"),gGrat=g.append("path"),gLand=g.append("path").attr("class","land"),gSt=g.append("g"),gLk=g.append("g"),gRv=g.append("g"),gCoast=g.append("path").attr("class","coast"),gModern=g.append("path").attr("class","modern");
-const hp=svg.append("defs").append("pattern").attr("id","hatch").attr("patternUnits","userSpaceOnUse").attr("width",6).attr("height",6).attr("patternTransform","rotate(45)");
-const hpBg=hp.append("rect").attr("width",6).attr("height",6),hpLn=hp.append("line").attr("x1",0).attr("y1",0).attr("x2",0).attr("y2",6).attr("stroke-width",1.1);
+const hp=svg.append("defs").append("pattern").attr("id","hatch").attr("patternUnits","userSpaceOnUse").attr("width",9).attr("height",9).attr("patternTransform","rotate(45)");
+const hpBg=hp.append("rect").attr("width",9).attr("height",9),hpLn=hp.append("line").attr("x1",0).attr("y1",0).attr("x2",0).attr("y2",9).attr("stroke-width",.8).attr("stroke-opacity",.28);
 gLand.on("click",e=>{e.stopPropagation();if(S.selState){S.selState=null;gSt.selectAll("path").classed("on",false)}toast(L.noState)});
 const ui=svg.append("g"),gSeaL=ui.append("g"),gStL=ui.append("g"),gCt=ui.append("g"),gLdr=ui.append("g"),gDot=ui.append("g");
 const p2=d3.geoNaturalEarth1(),pg=d3.geoOrthographic().clipAngle(90).precision(.4);
@@ -119,7 +124,7 @@ function size(){const oW=W,oH=H,c0=oW&&oH&&S.mode==="2d"?centerLL():null;W=stage
  if(S.mode==="2d"){const b=d3.geoPath(p2).bounds({type:"Sphere"});zoom.translateExtent([[b[0][0]-40,b[0][1]-60],[b[1][0]+40,b[1][1]+60]])}else zoom.translateExtent([[-Infinity,-Infinity],[Infinity,Infinity]]);
  render()}
 function onZoom(e){const t=e.transform;
- if(S.mode==="2d"){zt=t;g.attr("transform",t)}
+ if(S.mode==="2d"){zt=t;g.attr("transform",t);hp.attr("patternTransform",`scale(${1/t.k}) rotate(45)`)}
  else{const k=t.k,sens=75/(baseG*k);if(Math.abs(k-prevT.k)<1e-6)rot=[rot[0]+(t.x-prevT.x)*sens,clamp(rot[1]-(t.y-prevT.y)*sens,-85,85)];zt=t;pg.scale(baseG*k).rotate(rot);render()}
  prevT=t;schedule()}
 function render(){path.projection(proj());
@@ -129,7 +134,7 @@ function render(){path.projection(proj());
  if(modernMesh&&S.modern)gModern.attr("d",path(modernMesh));gModern.style("display",S.modern?null:"none");
  gSt.selectAll("path").attr("d",path);gLk.selectAll("path").attr("d",path);gRv.selectAll("path").attr("d",path);schedule()}
 function setMode(m){S.mode=m;ls.set("mode",m);if(S.sel&&S.sel.lon!=null)rot=[-S.sel.lon,-S.sel.lat];
- zoom.scaleExtent(m==="2d"?[1,60]:[.75,14]);prevT=d3.zoomIdentity;zt=d3.zoomIdentity;g.attr("transform",null);svg.call(zoom.transform,d3.zoomIdentity);
+ zoom.scaleExtent(m==="2d"?[1,60]:[.75,14]);prevT=d3.zoomIdentity;zt=d3.zoomIdentity;g.attr("transform",null);hp.attr("patternTransform","rotate(45)");svg.call(zoom.transform,d3.zoomIdentity);
  stage.classList.toggle("globe",m==="3d");size()}
 $("#bGlobe").onclick=()=>setMode(S.mode==="2d"?"3d":"2d");
 async function toggleModern(force){S.modern=force!=null?force:!S.modern;ls.set("modern",S.modern);$("#bModern").setAttribute("aria-pressed",S.modern);
@@ -265,7 +270,7 @@ svg.on("click",()=>{if(S.selState){S.selState=null;gSt.selectAll("path").classed
    ===================================================================== */
 let tlRaf=0;
 function setT(t,o){S.t=clamp(t,MINT,MAXT);const p=partsOf(S.t);
- $("#yr").textContent=fmtY(p.y);$("#yrm").textContent=S.ppy>=12*40?(S.ppy>=365*22?`${p.d} ${L.mon[p.mi]}`:L.mon[p.mi]):"";$("#era").textContent=eraOf(p.y);
+ {const yt=fmtY(p.y);if($("#yr").textContent!==yt){$("#yr").textContent=yt;fitYear()}}$("#yrm").textContent=S.ppy>=12*40?(S.ppy>=365*22?`${p.d} ${L.mon[p.mi]}`:L.mon[p.mi]):"";$("#era").textContent=eraOf(p.y);
  schedule();ensureSnap();packsTick();clearTimeout(setT.s);setT.s=setTimeout(()=>ls.set("t",S.t),400)}
 function tweenT(to,ms){const from=S.t;if(Math.abs(to-from)<1e-4)return;d3.transition("time").duration(ms||clamp(320+Math.log10(1+Math.abs(to-from))*260,320,1100)).tween("t",()=>x=>setT(from+(to-from)*d3.easeCubicInOut(x)))}
 function play(){S.playing=!S.playing;$("#playIco").innerHTML=S.playing?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5l11 7-11 7z"/>';$("#bPlay").setAttribute("aria-label",S.playing?"Pauză":"Pornește animația");
@@ -397,13 +402,20 @@ function openSpan(s){S.sel=s;pushRecent(s);queueTr(s);const isP=s.k==="pp";
   ${actions(s,`<button class="act" data-a="start">${ICO(IC.clock)}${esc(fmtY(s.s))}</button>`)}
   <div class="secT">${L.during.toUpperCase()}</div>${inside.length?`<div class="rel">${inside.slice(0,10).sort((a,b)=>a.t-b.t).map(relItem).join("")}</div>`:`<p class="note">${L.none}</p>`}`);
  fillWiki(s,s.desc);if(isP&&s.lat!=null)flyTo(s.lon,s.lat);schedule()}
+/* încadrează pe hartă cea mai mare bucată a unei entități (deasupra foii de detalii pe telefon) */
+function fitFeature(f){const geo=f.geometry;const polys=geo.type==="MultiPolygon"?geo.coordinates:[geo.coordinates];let best=null,ba=-1;
+ for(const c of polys){const p={type:"Polygon",coordinates:c};const a=d3.geoArea(p);if(a>ba){ba=a;best=p}}if(!best)return;
+ if(S.mode!=="2d"){const c=d3.geoCentroid(best);flyTo(c[0],c[1]);return}
+ const [[x0,y0],[x1,y1]]=d3.geoPath(p2).bounds(best);const phone=window.innerWidth<900,vh=phone?H*.5:H*.85,cy=phone?H*.3:H*.5;
+ const k=clamp(Math.min(W*.8/Math.max(x1-x0,1),vh*.8/Math.max(y1-y0,1)),1.2,24);const cx=(x0+x1)/2,cyb=(y0+y1)/2;
+ svg.transition().duration(750).call(zoom.transform,d3.zoomIdentity.translate(W/2-cx*k,cy-cyb*k).scale(k))}
 function openState(d,ll){const pr=d.properties,n=pr.NAME;if(!n)return;const nRo=pName(pr);S.selState=n;S.sel=null;gSt.selectAll("path").classed("on",x=>x.properties.NAME===n);
  const roT=PRO[pr.qid]&&PRO[pr.qid][1]||null,fake={ten:pr.wp,tro:roT,en:n,ro:nRo};
  showSheet(`<i style="background:${css("--acc")}"></i><span>${L.entity}</span><span style="color:var(--mut)">· ${esc(fmtY(pr.from))} – ${pr.to>=2024?L.today:esc(fmtY(pr.to))}</span>`,nRo,
   `${pr.MemberOf&&pName({NAME:pr.MemberOf})!==nRo&&pr.MemberOf!==n?`<p class="desc">${L.partOf}: <b>${esc(S.lang==="ro"&&window.roState?window.roState(pr.MemberOf):pr.MemberOf)}</b></p>`:""}<div id="wk"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
   <div class="acts"><a class="act" data-ext href="${esc(`https://en.wikipedia.org/wiki/${encodeURIComponent(pr.wp.replace(/ /g,"_"))}`)}">${ICO(IC.ext)}Wikipedia</a><a class="act" data-ext href="${esc(roT?`https://ro.wikipedia.org/wiki/${encodeURIComponent(roT.replace(/ /g,"_"))}`:`https://ro.wikipedia.org/w/index.php?search=${encodeURIComponent(nRo)}`)}">${ICO(IC.ext)}Wiki RO</a><button class="act" data-a="close">${ICO(IC.x)}OK</button></div>
   ${ll?`<div class="secT">${L.whoT}</div><div id="who"><button class="btn2" data-a="who" style="width:100%">${ICO('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>')} ${L.whoBtn}</button></div>`:""}
-  <p class="note">${L.stateNote}</p>`);WHO_LL=ll;
+  <p class="note">${L.stateNote}</p>`);WHO_LL=ll;fitFeature(d);
  S.sel=fake;wikiSummary(fake).then(w=>{const b=document.getElementById("wk");if(!b||S.sel!==fake)return;const en=w&&w.lang==="en"&&S.lang==="ro";b.innerHTML=w&&w.text?`${w.img?`<img class="hero" alt="" src="${esc(imgURL(w.img))}" onerror="this.remove()">`:""}<p class="desc" id="wkT">${esc(w.text)}</p><p class="src" id="wkS">${en?(canTr()?L.translating:L.fromWikiEn+" · EN"):"Wikipedia "+w.lang.toUpperCase()}</p>`:"";if(en&&w.text&&canTr())trText(w.text).then(t=>{if(S.sel!==fake||!document.getElementById("wkT"))return;if(t){$("#wkT").textContent=t;$("#wkS").textContent=L.translated+" · Wikipedia EN"}else $("#wkS").textContent=L.trWait.replace(/:$/,"")+"."})});schedule()}
 $("#shBody").onclick=e=>{const ry=e.target.closest(".ri[data-y]");if(ry){tweenT(+ry.dataset.y+.5);return}const r=e.target.closest(".ri");if(r){const o=BYID.get(r.dataset.id);if(o)openItem(o,true);return}
  const a=e.target.closest("[data-a]");if(!a)return;const A=a.dataset.a,o=S.sel;
@@ -449,7 +461,7 @@ function renderRes(){const box=$("#res");
  const st=[...new Set(feats.map(f=>f.properties.NAME).filter(n=>n&&norm(n).includes(q)))].slice(0,4);
  box.innerHTML=res.slice(0,40).map(r=>relItem(r[1])).join("")+st.map(n=>`<button class="ri" data-st="${esc(n)}"><i style="background:var(--acc)"></i><span>${esc(n)}</span><em>${L.onMapNow} ${esc(fmtY(snapY))}</em></button>`).join("")||`<p class="note">${L.noRes}</p>`}
 $("#res").addEventListener("click",e=>{const r=e.target.closest(".ri");if(!r)return;closeOv();
- if(r.dataset.st){const f=feats.find(x=>x.properties.NAME===r.dataset.st);if(f){openState(f);const c=d3.geoCentroid(f);flyTo(c[0],c[1])}return}
+ if(r.dataset.st){const f=feats.find(x=>x.properties.NAME===r.dataset.st);if(f)openState(f);return}
  const o=BYID.get(r.dataset.id);if(o)openItem(o,true)});
 
 /* =====================================================================

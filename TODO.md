@@ -40,3 +40,8 @@ Se adună aici; build-ul se face doar când spune Răzvan.
       ~14.000 de poligoane, 3400 î.Hr.–2024, cu intervale de ani **pentru fiecare stat** (hartă pentru orice an,
       nu doar 43 de momente) și ID Wikidata pe fiecare entitate (deci nume în română direct din Wikidata).
       Arhiva are 54 MB; în CI se simplifică și se decupează pe coastă, apoi se împarte pe perioade.
+
+## Gata pentru următorul build (cod făcut, netestat pe telefon)
+- [x] Anul din antet (ex. „2560 î.Hr.”) rămâne pe un rând; se micșorează singur la font de sistem mărit. La fel în roata de dată.
+- [x] Hașura pentru teritoriu fără stat: mult mai discretă și nu se mai mărește la zoom.
+- [x] Atingerea unei țări în Atlas încadrează harta pe țara respectivă, deasupra foii cu detalii.

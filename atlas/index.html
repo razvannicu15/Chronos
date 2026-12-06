@@ -34,7 +34,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 <style>
 .top{display:flex;align-items:center;gap:4px;padding:calc(8px + var(--sat,env(safe-area-inset-top,0px))) 8px 8px 16px;background:var(--panel);border-bottom:1px solid var(--line);z-index:6}
 .when{display:flex;flex-direction:column;align-items:flex-start;margin-right:auto;padding:2px 8px 2px 0;border-radius:12px;text-align:left}
-.yr{font-family:Fraunces,serif;font-weight:650;font-size:38px;line-height:1;color:var(--acc);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.01em;display:flex;align-items:baseline;gap:6px}
+.yr{white-space:nowrap;font-family:Fraunces,serif;font-weight:650;font-size:clamp(26px,8.6vw,38px);line-height:1;color:var(--acc);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.01em;display:flex;align-items:baseline;gap:6px}
 .yr small{font:600 13px Inter,sans-serif;color:var(--acc);letter-spacing:0}
 .sub{font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:4px;margin-top:3px}
 .sub svg{width:14px;height:14px}
@@ -261,8 +261,8 @@ body.v-atlas .tlw{height:clamp(96px,14dvh,140px)}
 .wh{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;position:relative;height:250px;margin:6px 0 10px;touch-action:none}
 .wh::before{content:"";position:absolute;left:0;right:0;top:50%;height:46px;margin-top:-23px;background:var(--accSoft);border-radius:12px}
 .col{position:relative;overflow:hidden;cursor:ns-resize;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
-.col div{position:absolute;left:0;right:0;height:46px;display:flex;align-items:center;justify-content:center;font:600 20px Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--mut)}
-.col div.c{color:var(--ink);font:650 26px Fraunces,serif}
+.col div{white-space:nowrap;position:absolute;left:0;right:0;height:46px;display:flex;align-items:center;justify-content:center;font:600 20px Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--mut)}
+.col div.c{color:var(--ink);font:650 clamp(17px,5.4vw,24px) Fraunces,serif}
 .qk{display:flex;gap:6px;flex-wrap:wrap}
 .qk button{height:36px;padding:0 12px;border-radius:18px;background:var(--panel2);font-size:13px;font-weight:550}
 </style>
