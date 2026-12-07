@@ -38,12 +38,35 @@ jobs:
         run: python tool/build_data.py
       - name: Nume RO pentru entitățile istorice
         run: python tool/polity_ro.py || true
+      - name: Verifică datele (nu publicăm o rulare incompletă)
+        id: check
+        run: |
+          gh release download data -R "$REPO" -p core.json -D prev 2>/dev/null || true
+          python3 - <<'PY'
+          import json, os
+          new = json.load(open("atlas/data/core.json"))
+          ok = True
+          if os.path.exists("prev/core.json"):
+              old = json.load(open("prev/core.json"))
+              for k in ("events", "spans", "people", "cities"):
+                  a, b = len(old.get(k, [])), len(new.get(k, []))
+                  print(k, a, "→", b)
+                  if b < .85 * a: ok = False
+          for k, mn in (("events", 1000), ("people", 1000), ("cities", 1000)):
+              if len(new.get(k, [])) < mn: ok = False
+          print("publicăm" if ok else "rulare incompletă – NU publicăm")
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"ok={'1' if ok else '0'}\n")
+          PY
       - name: Publică release-ul „data”
+        if: steps.check.outputs.ok == '1'
         run: |
           gh release view data -R "$REPO" >/dev/null 2>&1 || \
             gh release create data -R "$REPO" --prerelease --title "Date Chronos" --notes "Pachete de date generate automat din Wikidata."
           gzip -9 -k -f atlas/data/core.json
           gh release upload data dist/packs/*.json.gz dist/packs/manifest.json atlas/data/core.json atlas/data/core.json.gz atlas/data/polity_ro.json -R "$REPO" --clobber
           gh release edit data -R "$REPO" --notes "Date generate pe $(date -u +'%d.%m.%Y') din Wikidata. $(ls dist/packs/*.json.gz | wc -l) pachete."
+      - name: Actualizează varianta web
+        if: steps.check.outputs.ok == '1'
+        run: gh workflow run web.yml -R "$REPO" --ref main || true
       # Aplicația își ia singură datele noi din release-ul „data” (fără APK nou),
       # așa că build-ul APK nu mai pornește automat la fiecare actualizare de date.

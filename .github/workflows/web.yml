@@ -1,0 +1,71 @@
+name: Web (noraz.ro/historyoftheworld)
+
+# Publică varianta web pe serverul propriu prin FTP: interfața din atlas/ + datele cele mai noi
+# din release-ul „data” (pachetele dezarhivate, ca browserul să le poată citi direct).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["atlas/**", ".github/workflows/web.yml"]
+
+concurrency:
+  group: web
+  cancel-in-progress: true
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  REPO: ${{ github.repository }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Date din release-ul „data”
+        run: |
+          mkdir -p dl atlas/packs
+          gh release download data -R "$REPO" -D dl -p '*.json.gz' -p 'manifest.json' -p 'core.json' -p 'polity_ro.json' || true
+          for f in dl/*.json.gz; do b=$(basename "$f" .gz); [ "$b" = core.json ] && continue; gunzip -c "$f" > "atlas/packs/$b"; done
+          [ -f dl/manifest.json ] && cp dl/manifest.json atlas/data/manifest.json
+          [ -s dl/polity_ro.json ] && cp dl/polity_ro.json atlas/data/polity_ro.json
+          # core.json: îl luăm pe cel din release doar dacă nu e mai sărac decât cel din repo
+          python3 - <<'PY'
+          import json, os, shutil
+          if os.path.exists("dl/core.json"):
+              a = json.load(open("atlas/data/core.json")); b = json.load(open("dl/core.json"))
+              ok = all(len(b.get(k, [])) >= .85 * len(a.get(k, [])) for k in ("events", "people", "cities", "spans"))
+              print("core din release" if ok else "core din repo (release incomplet)")
+              if ok: shutil.copy("dl/core.json", "atlas/data/core.json")
+          PY
+          ls -la atlas/packs | head; du -sh atlas
+      - name: Setări server (compresie, cache)
+        run: |
+          cat > atlas/.htaccess <<'HT'
+          AddType application/manifest+json .webmanifest
+          AddType font/woff2 .woff2
+          <IfModule mod_deflate.c>
+            AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json application/manifest+json image/svg+xml
+          </IfModule>
+          <IfModule mod_headers.c>
+            <FilesMatch "\.(html|js|webmanifest)$">
+              Header set Cache-Control "no-cache"
+            </FilesMatch>
+            <FilesMatch "\.(json)$">
+              Header set Cache-Control "public, max-age=3600"
+            </FilesMatch>
+            <FilesMatch "\.(woff2|png)$">
+              Header set Cache-Control "public, max-age=2592000"
+            </FilesMatch>
+          </IfModule>
+          HT
+      - name: Urcă pe server (FTP)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./atlas/
+          server-dir: ./
+          timeout: 120000

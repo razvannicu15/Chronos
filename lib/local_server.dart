@@ -418,7 +418,16 @@ class LocalServer {
         final raw = gz != null ? gzip.decode(gz) : await _get('core.json');
         if (raw == null) throw const HttpException('core');
         final core = jsonDecode(utf8.decode(raw)) as Map; // validează înainte de a înlocui
-        if (core['ev'] == null && core['events'] == null && core.length < 3) throw const FormatException('core');
+        // nu înlocuim date bune cu o rulare incompletă (mai puține evenimente, oameni sau orașe)
+        Map cur = {};
+        try {
+          final f = File('${_data.path}/core.json');
+          cur = jsonDecode(f.existsSync() ? f.readAsStringSync() : await rootBundle.loadString('atlas/data/core.json')) as Map;
+        } catch (_) {}
+        for (final k in ['events', 'people', 'cities', 'spans']) {
+          final a = (cur[k] as List?)?.length ?? 0, b = (core[k] as List?)?.length ?? 0;
+          if (b < a * .85) throw FormatException('core $k');
+        }
         await File('${_data.path}/core.json.part').writeAsBytes(raw, flush: true);
         await File('${_data.path}/core.json.part').rename('${_data.path}/core.json');
         final pr = await _get('polity_ro.json');

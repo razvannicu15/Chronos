@@ -526,9 +526,9 @@ const eraKey=y=>y<500?"ant":y<1500?"med":y<1800?"emod":y<1914?"mod":"cont";
 const loc=()=>S.lang==="ro"?"ro-RO":"en-GB";const fmtN=n=>n.toLocaleString(loc());
 const mb=b=>(b/1e6).toLocaleString(S.lang==="ro"?"ro-RO":"en-GB",{maximumFractionDigits:1})+" MB";
 async function refreshPacks(){if(!S.native)return;try{const j=await api("/api/packs");PK.inst=j.installed||{};PK.prog=j.progress||{};PK.wifi=!!j.wifi;PK.cache=j.cache||0}catch(e){}}
-async function loadPack(id){if(PK.loaded.has(id))return 0;PK.loaded.add(id);try{const r=await fetch("/packs/"+id+".json");const j=await r.json();
+async function loadPack(id){if(PK.loaded.has(id))return 0;PK.loaded.add(id);try{const r=await fetch((S.native?"/packs/":"packs/")+id+".json");const j=await r.json();
  const evs=[],pps=[];for(const it of j.items){if(it[0]==="P"){const p=mkPp(it.slice(1));if(!BYID.has(p.id)){PP.push(p);BYID.set(p.id,p)}}else evs.push(mkEv(it,id))}
- const n=addEvents(evs);schedule();return n}catch(e){PK.loaded.delete(id);return 0}}
+ const n=addEvents(evs);schedule();return n}catch(e){if(S.native)PK.loaded.delete(id);return 0}}
 async function downloadPack(id,quiet){if(!S.native||PK.inst[id]||PK.prog[id]!=null)return;PK.prog[id]=0;try{await api("/api/packs/download?id="+id,{method:"POST"})}catch(e){delete PK.prog[id];return}
  if(!quiet)renderSet();pollPacks()}
 async function pollPacks(){if(PK.polling)return;PK.polling=true;
@@ -536,8 +536,8 @@ async function pollPacks(){if(PK.polling)return;PK.polling=true;
   for(const id of Object.keys(PK.inst))if(!before.has(id)){const n=await loadPack(id);if(n)toast(L.added(fmtN(n)))}
   if(!$("#ovSet").hidden)renderSet()}
  PK.polling=false}
-function packsTick(){if(!S.native||!PK.man)return;clearTimeout(packsTick.t);packsTick.t=setTimeout(()=>{const c=centerLL();if(!c)return;const id=regionOf(c[1],c[0])+"-"+eraKey(yOf(S.t));
- if(!PK.man.packs.some(p=>p.id===id))return;if(PK.inst[id]){loadPack(id);return}
+function packsTick(){if(!PK.man)return;clearTimeout(packsTick.t);packsTick.t=setTimeout(()=>{const c=centerLL();if(!c)return;const id=regionOf(c[1],c[0])+"-"+eraKey(yOf(S.t));
+ if(!PK.man.packs.some(p=>p.id===id))return;if(!S.native||PK.inst[id]){loadPack(id);return}
  if(!S.auto||!PK.wifi)return;if(PK.dwell.id!==id){PK.dwell={id,since:Date.now()};return}
  if(Date.now()-PK.dwell.since>2500&&PK.prog[id]==null){const p=PK.man.packs.find(x=>x.id===id);toast(L.dlStart(`${PK.man.regions[p.r]} · ${PK.man.eras[p.e]}`));downloadPack(id,true)}},600)}
 setInterval(()=>packsTick(),3000);
