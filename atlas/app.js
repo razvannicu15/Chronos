@@ -356,12 +356,23 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input"))return;cons
    ===================================================================== */
 const TR={ready:false,busy:false,q:new Map(),t:0,done:new Set()};
 const cap=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
-function canTr(){return S.lang==="ro"&&S.native&&S.tr}
+function canTr(){return S.lang==="ro"&&(S.native?S.tr:true)}
+/* în browser (fără ML Kit): traducere online Wikimedia MinT, cu memorare locală */
+const MT=new Map();const mtKey=t=>"mt1:"+hash(t)+":"+t.length;
+function mtGet(t){if(MT.has(t))return MT.get(t);try{const v=localStorage.getItem(mtKey(t));if(v){MT.set(t,v);return v}}catch(e){}return null}
+function mtPut(t,v){MT.set(t,v);try{localStorage.setItem(mtKey(t),v)}catch(e){}}
+async function mtOne(t){try{const r=await fetch("https://translate.wmcloud.org/api/translate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source_language:"en",target_language:"ro",format:"text",content:t})});const j=await r.json();return j.translation||null}catch(e){return null}}
+async function mtWeb(texts){const out=texts.map(mtGet),need=[...new Set(texts.filter((t,i)=>out[i]==null&&t))];
+ if(need.length){try{const html="<div>"+need.map((t,i)=>`<p id="t${i}">${esc(t)}</p>`).join("")+"</div>";
+   const r=await fetch("https://cxserver.wikimedia.org/v2/translate/en/ro/MinT",{method:"POST",body:new URLSearchParams({html})});const j=await r.json();
+   const doc=new DOMParser().parseFromString(j.contents||"","text/html");need.forEach((t,i)=>{const el=doc.getElementById("t"+i);const v=el&&el.textContent.trim();if(v)mtPut(t,v)})}catch(e){}
+  for(const t of need)if(!MT.has(t)){const v=await mtOne(t);if(v)mtPut(t,v)}}
+ return texts.map(t=>t?mtGet(t):null)}
 function queueTr(o){if(!canTr()||!o||!o.id||o.trd||TR.q.has(o.id)||TR.done.has(o.id))return;if(!(o.roIsEn||(o.k==="ev"&&!o.dro&&o.den)||(o.k==="sp"&&o.desc&&/^[\x00-\x7F]*$/.test(o.desc))))return;TR.q.set(o.id,o);clearTimeout(TR.t);TR.t=setTimeout(flushTr,250)}
 async function flushTr(){const items=[...TR.q.values()].slice(0,25);items.forEach(o=>TR.q.delete(o.id));if(!items.length)return;
  const texts=[],map=[];for(const o of items){if(o.roIsEn&&o.en){map.push([o,"ro",texts.length]);texts.push(o.en)}if(o.k==="ev"&&!o.dro&&o.den){map.push([o,"dro",texts.length]);texts.push(o.den)}if(o.k==="sp"&&o.desc&&/^[\x00-\x7F]*$/.test(o.desc)){map.push([o,"desc",texts.length]);texts.push(o.desc)}}
  items.forEach(o=>TR.done.add(o.id));
- try{const r=await (await fetch("/api/translate",{method:"POST",body:JSON.stringify({t:texts})})).json();TR.ready=!!r.ready;TR.busy=!!r.busy;
+ try{const r=S.native?await (await fetch("/api/translate",{method:"POST",body:JSON.stringify({t:texts})})).json():{ready:true,t:await mtWeb(texts)};TR.ready=!!r.ready;TR.busy=!!r.busy;
   if(r.ready){for(const [o,f,i] of map){const v=r.t[i];if(v){if(f==="ro"){o.ro=v;o.roIsEn=false}else o[f]=v}o.trd=true}refreshTexts(items)}
   else{items.forEach(o=>TR.done.delete(o.id));setTimeout(()=>items.forEach(queueTr),15000)}}catch(e){}
  if(TR.q.size)TR.t=setTimeout(flushTr,120)}
@@ -369,7 +380,7 @@ function refreshTexts(items){for(const o of items){const el=cardEls.get(o.id);if
  document.querySelectorAll(`.fi[data-id="${o.id}"]`).forEach(b=>{b.querySelector("strong").textContent=nm(o);const p=b.querySelector("p");if(o.dro){if(p)p.textContent=cap(o.dro);else b.querySelector(".ft").insertAdjacentHTML("beforeend",`<p>${esc(cap(o.dro))}</p>`)}});
  document.querySelectorAll(`.ri[data-id="${o.id}"] span`).forEach(sp=>sp.textContent=nm(o));
  if(S.sel===o&&!sheet.hidden)$("#shTitle").textContent=nm(o)}schedule()}
-async function trText(text){if(!canTr()||!text)return null;try{const r=await (await fetch("/api/translate",{method:"POST",body:JSON.stringify({t:[text]})})).json();TR.ready=!!r.ready;TR.busy=!!r.busy;return r.ready?r.t[0]:null}catch(e){return null}}
+async function trText(text){if(!canTr()||!text)return null;try{const r=S.native?await (await fetch("/api/translate",{method:"POST",body:JSON.stringify({t:[text]})})).json():{ready:true,t:await mtWeb([text])};TR.ready=!!r.ready;TR.busy=!!r.busy;return r.ready?r.t[0]:null}catch(e){return null}}
 async function trStatus(){if(!S.native)return;try{const j=await api("/api/translate/status");TR.ready=!!j.ready;TR.busy=!!j.busy;TR.err=j.error||""}catch(e){}}
 /* =====================================================================
    DETALII
