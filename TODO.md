@@ -79,4 +79,4 @@ Nu: quiz, widget, partajare.
 - [ ] Aliniere în Setări: rândul „Folosește fără internet” se suprapune peste cardul „Inclus în aplicație” și peste titlul „Europa”; titlul „HARTĂ” prea lipit de „Orașe”; switch-urile și rândurile cu spații verticale inegale; segmentul de teme („Pergament” strâns) – uniformizat padding/margini, toate rândurile ca același tip de card.
 - [ ] Tema implicită: Pergament (sepia) în loc de Auto/Lumină.
 - [ ] Despre: lângă „World History” să apară versiunea + data actualizării aplicației (și pe web: versiunea build-ului).
-- [ ] Date offline pe regiuni, nu pe fișiere: în loc de lista Europa/Asia… cu fiecare perioadă, un rând per regiune (nume, nr. evenimente, MB total, un singur buton descarcă/șterge toată regiunea); detaliile pe perioade dispar din vedere.
+- [x] Date offline pe regiuni, nu pe fișiere: în loc de lista Europa/Asia… cu fiecare perioadă, un rând per regiune (nume, nr. evenimente, MB total, un singur buton descarcă/șterge toată regiunea); detaliile pe perioade dispar din vedere.
