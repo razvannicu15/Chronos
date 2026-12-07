@@ -61,7 +61,7 @@ const PAL={light:["#E8D6B3","#C9DEBE","#D4CAE6","#F0C6B4","#E9D3E2","#E3DDAB","#
  sepia:["#DCC59A","#C9A27A","#D9B4A0","#B8A07A","#E6D3A0","#C4AE8C","#D3A78A","#BFAE90","#E0BE86","#CDB79E","#B49A84","#D9C1A8"]};
 
 /* ---------- stare ---------- */
-const S={t:ls.get("t",1656.5),ppy:ls.get("ppy",3),mode:ls.get("mode","2d"),themeSel:ls.get("theme","auto"),theme:"light",lang:ls.get("lang","ro"),
+const S={t:ls.get("t",1656.5),ppy:ls.get("ppy",3),mode:ls.get("mode","2d"),themeSel:ls.get("theme","sepia"),theme:"light",lang:ls.get("lang","ro"),
  filt:new Set(ls.get("v",0)<2?Object.keys(CATC):ls.get("filt",Object.keys(CATC))),sel:null,selState:null,saved:new Set(ls.get("saved",[])),recent:ls.get("recent",[]),
  playing:false,speed:.5,cities:ls.get("cities",true),rivers:ls.get("rivers",true),cards:ls.get("cards",true),view:ls.get("view","events"),auto:ls.get("auto",true),tr:ls.get("tr",true),modern:ls.get("modern",false),native:false,ver:""};
 L=T[S.lang]||T.ro;document.documentElement.lang=S.lang;ls.set("v",2);
@@ -572,7 +572,7 @@ function renderSet(){$("#setT").textContent=L.settings;const ths=["light","dark"
    h+=`<div class="pk"><div class="t"><b>${esc(PK.man.regions[r])}</b><small>${fmtN(ps.reduce((a,p)=>a+p.n,0))} ${L.ev} · ${mb(tot)}</small>${pr!=null?`<div class="bar0"><i style="width:${pr}%"></i></div>`:""}</div>${pr!=null?`<span class="pkb"><span class="spin"></span>${pr}%</span>`:all?`<button class="pkb ok" data-delr="${r}" aria-label="${L.del}">${ICO(IC.ok)}${L.inst}</button>`:`<button class="pkb" data-dlr="${r}">${ICO(IC.dl)}${L.get}${ins.length?" · "+mb(rest):""}</button>`}</div>`}}
  else h+=`<p class="note">${L.noPacks}</p>`;
  if(S.native){const used=Object.values(PK.inst).reduce((a,p)=>a+(p.bytes||0),0);h+=`<div class="row"><div class="t"><b>${L.used}</b><small>${mb(used)} + ${L.cache.toLowerCase()} ${mb(PK.cache)}</small></div><button class="pkb" data-clear="1">${ICO(IC.tr)}${L.clear}</button></div>`}
- h+=`<div class="grp">${L.about}</div><div class="about"><b>World History</b><span>${L.ver} ${esc(S.ver||"web")}${S.date?" · "+esc(S.date):""}</span><span>${L.made} Răzvan Nicu</span></div><p class="note">${L.src}<br>${L.data}: ${esc(GEN)}</p><button class="btn2" data-guide="1">${L.guide}</button>`;
+ h+=`<div class="grp">${L.about}</div><div class="about"><div class="ab"><b>World History</b><em>${L.ver} ${esc(S.ver||"web")}${S.date?" · "+esc(S.date):""}</em></div><span>${L.made} Răzvan Nicu</span></div><p class="note">${L.src}<br>${L.data}: ${esc(GEN)}</p><button class="btn2" data-guide="1">${L.guide}</button>`;
  $("#setB").innerHTML=h}
 $("#bMenu").onclick=async()=>{await refreshPacks();await trStatus();renderSet();openOv("ovSet")};
 $("#setB").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
@@ -643,6 +643,7 @@ async function offlineAll(){if(OFF.busy)return;const idx=await clioIdx();const u
  OFF.busy=false;if(!fail){OFF.ok=Date.now();ls.set("offline",OFF.ok)}else toast(L.offFail);renderSet()}
 (async()=>{
  try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),700);const j=await (await fetch("/api/ping",{signal:ctl.signal,cache:"no-store"})).json();S.native=!!j.native;S.ver=j.version||"";if(S.native)setTimeout(dataCheck,25000);S.date=j.date||"";if(j.auto!=null)S.auto=!!j.auto}catch(e){}
+ if(!S.native&&!S.date){const d=new Date(document.lastModified);if(!isNaN(d))S.date=d.toISOString().slice(0,10)}
  const [core,man,ph,lnd]=await Promise.all([fetch("data/core.json").then(r=>r.json()),fetch("data/manifest.json").then(r=>r.json()).catch(()=>null),fetch("data/physical.json").then(r=>r.json()).catch(()=>null),fetch("maps/land.json").then(r=>r.json()).catch(()=>null)]);
  GEN=core.gen||"";PK.man=man;
  SP=core.spans.map(mkSp);PP=core.people.map(mkPp);CT=core.cities.map(mkCt).sort((a,b)=>b.links-a.links);

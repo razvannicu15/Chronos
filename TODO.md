@@ -76,7 +76,7 @@ Nu: quiz, widget, partajare.
 - [x] PWA offline: service worker (sw.js) cu cache pentru interfață, hărți, date, pachete, Wikipedia/imagini + buton „Folosește fără internet” în Setări (web). Versiunea cache se pune automat la deploy.
 
 ## Setări – retușuri (7 dec 2026)
-- [ ] Aliniere în Setări: rândul „Folosește fără internet” se suprapune peste cardul „Inclus în aplicație” și peste titlul „Europa”; titlul „HARTĂ” prea lipit de „Orașe”; switch-urile și rândurile cu spații verticale inegale; segmentul de teme („Pergament” strâns) – uniformizat padding/margini, toate rândurile ca același tip de card.
-- [ ] Tema implicită: Pergament (sepia) în loc de Auto/Lumină.
-- [ ] Despre: lângă „World History” să apară versiunea + data actualizării aplicației (și pe web: versiunea build-ului).
+- [x] Aliniere în Setări: rândul „Folosește fără internet” se suprapune peste cardul „Inclus în aplicație” și peste titlul „Europa”; titlul „HARTĂ” prea lipit de „Orașe”; switch-urile și rândurile cu spații verticale inegale; segmentul de teme („Pergament” strâns) – uniformizat padding/margini, toate rândurile ca același tip de card.
+- [x] Tema implicită: Pergament (sepia) în loc de Auto/Lumină.
+- [x] Despre: lângă „World History” să apară versiunea + data actualizării aplicației (și pe web: versiunea build-ului).
 - [x] Date offline pe regiuni, nu pe fișiere: în loc de lista Europa/Asia… cu fiecare perioadă, un rând per regiune (nume, nr. evenimente, MB total, un singur buton descarcă/șterge toată regiunea); detaliile pe perioade dispar din vedere.
