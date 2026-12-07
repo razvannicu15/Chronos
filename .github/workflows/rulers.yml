@@ -1,0 +1,33 @@
+name: Conducători (Wikidata)
+
+# Generează atlas/data/rulers.json, îl salvează în repo și repornește publicarea web.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 4 1 * *"   # prima zi a lunii
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  rulers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tool/rulers.py
+        env:
+          PYTHONUNBUFFERED: "1"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add atlas/data/rulers.json
+          git commit -m "Conducători din Wikidata [skip ci]" || echo "fără schimbări"
+          git push
+          gh workflow run web.yml -R "${{ github.repository }}" --ref main || true
