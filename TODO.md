@@ -72,3 +72,5 @@ Se adună aici; build-ul se face doar când spune Răzvan.
 10. [ ] Play Store (când decide): TWA care deschide noraz.ro/historyoftheworld; nume în magazin „World History Atlas”; pachet nou ro.noraz.worldhistory; assetlinks.json în noraz.ro/.well-known/ (urcat automat); politică de confidențialitate; cont dezvoltator 25 USD; testare închisă (verificat cerința exactă atunci).
 6b. Panteon — detalii: arbore genealogic cu portrete (Wikimedia Commons, artă veche), margine colorată pe domeniu, linii căsătorie/copii, punte legendă→istorie (ex. Amaterasu→Ninigi→Jimmu→Japonia pe hartă); culturi: greacă, romană, egipteană, nordică, hindusă, japoneză, chineză, budistă, aztecă, maya, incașă, slavă, celtică, baltică, finlandeză, dacică/tracică, yoruba, polineziană, aborigenă, mesopotamiană, hitită, canaanită, persană.
 Nu: quiz, widget, partajare.
+
+- [x] PWA offline: service worker (sw.js) cu cache pentru interfață, hărți, date, pachete, Wikipedia/imagini + buton „Folosește fără internet” în Setări (web). Versiunea cache se pune automat la deploy.
