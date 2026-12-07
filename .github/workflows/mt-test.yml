@@ -1,0 +1,13 @@
+name: Test traducere MinT
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "== cxserver v2 =="
+          curl -s -i -X POST -H "Origin: https://noraz.ro" --data-urlencode "html=<p>The Battle of Korsun was fought in 1648 during the Khmelnytsky Uprising. The Polish army was defeated.</p>" https://cxserver.wikimedia.org/v2/translate/en/ro/MinT | head -30
+          echo; echo "== preflight =="
+          curl -s -i -X OPTIONS -H "Origin: https://noraz.ro" -H "Access-Control-Request-Method: POST" https://cxserver.wikimedia.org/v2/translate/en/ro/MinT | head -15
+          echo; echo "== translate.wmcloud.org =="
+          curl -s -i -X POST -H "Origin: https://noraz.ro" -H "Content-Type: application/json" -d '{"source_language":"en","target_language":"ro","format":"text","content":"The Battle of Korsun was fought in 1648 during the Khmelnytsky Uprising."}' https://translate.wmcloud.org/api/translate | head -25
