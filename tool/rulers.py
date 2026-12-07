@@ -39,10 +39,11 @@ def v(r, k):
 
 STM = "OPTIONAL{?st pq:P580 ?s} OPTIONAL{?st pq:P582 ?e}"
 data, bad = {}, 0
+rows_all = []
 N = 30
 for i in range(0, len(ids), N):
     part = ids[i:i + N]
-    q = ("SELECT ?pol ?p ?s ?e ?en ?ro ?a WHERE { VALUES ?pol { " + " ".join("wd:" + x for x in part) + " } "
+    q = ("SELECT ?pol ?pos ?p ?s ?e ?en ?ro ?a WHERE { VALUES ?pol { " + " ".join("wd:" + x for x in part) + " } "
          "{ ?pol p:P35 ?st. ?st ps:P35 ?p. " + STM + " } UNION "
          "{ ?pol wdt:P1906 ?pos. ?p p:P39 ?st. ?st ps:P39 ?pos. " + STM + " } UNION "
          "{ ?pos wdt:P1001 ?pol. ?pos wdt:P279* ?c. VALUES ?c { wd:Q116 wd:Q48352 } ?p p:P39 ?st. ?st ps:P39 ?pos. " + STM + " } "
@@ -51,19 +52,30 @@ for i in range(0, len(ids), N):
     rows = run(q)
     if rows is None:
         bad += 1; print("lot", i // N, "eșuat"); continue
-    seen = set()
-    for r in rows:
-        pol = v(r, "pol").rsplit("/", 1)[1]; p = v(r, "p").rsplit("/", 1)[1]
-        s = year(v(r, "s"))
-        if s is None or not v(r, "en"):
-            continue
-        k = (pol, p, s)
-        if k in seen:
-            continue
-        seen.add(k)
-        a = urllib.parse.unquote(v(r, "a").rsplit("/wiki/", 1)[1]).replace("_", " ") if v(r, "a") else ""
-        data.setdefault(pol, []).append([s, year(v(r, "e")), p, v(r, "en"), v(r, "ro"), a])
-    print(i + len(part), "/", len(ids), "entități cu conducători:", len(data), flush=True)
+    rows_all += rows
+    print(i + len(part), "/", len(ids), "rânduri:", len(rows_all), flush=True)
+
+# funcții generice („rege”, „împărat”) sunt legate greșit de multe state: le scoatem
+pos_pol = {}
+for r in rows_all:
+    if v(r, "pos"):
+        pos_pol.setdefault(v(r, "pos"), set()).add(v(r, "pol"))
+generic = {p for p, s_ in pos_pol.items() if len(s_) > 2}
+print("funcții generice scoase:", len(generic))
+seen = set()
+for r in rows_all:
+    if v(r, "pos") in generic:
+        continue
+    pol = v(r, "pol").rsplit("/", 1)[1]; p = v(r, "p").rsplit("/", 1)[1]
+    s = year(v(r, "s"))
+    if s is None or not v(r, "en"):
+        continue
+    k = (pol, p, s)
+    if k in seen:
+        continue
+    seen.add(k)
+    a = urllib.parse.unquote(v(r, "a").rsplit("/wiki/", 1)[1]).replace("_", " ") if v(r, "a") else ""
+    data.setdefault(pol, []).append([s, year(v(r, "e")), p, v(r, "en"), v(r, "ro"), a])
 
 if bad > len(ids) // N // 2 and os.path.exists(OUT):
     print("prea multe loturi eșuate – păstrez fișierul existent"); sys.exit(0)
