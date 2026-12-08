@@ -682,16 +682,13 @@ function drawTree(c){const box=$("#xtree");if(!box)return;const N=new Map(c.n.ma
  const rows=[];for(const [k,g] of gen){(rows[g]=rows[g]||[]).push(k)}
  const sl=k=>N.get(k)?N.get(k)[6]:0,X=new Map(),DX=86,DY=118,PADX=24,PADY=26;
  for(const r of rows.filter(Boolean))r.sort((a,b)=>sl(b)-sl(a));
- const place=(r)=>{let x=PADX;for(const k of r){X.set(k,x);x+=DX}};
- const R=rows.filter(Boolean);R.forEach(place);
- for(let sweep=0;sweep<4;sweep++){for(let i=1;i<R.length;i++){const want=k=>{const ps=par.get(k)||[];const xs=ps.filter(p=>X.has(p)).map(p=>X.get(p));return xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:X.get(k)};
-   const r=R[i].slice().sort((a,b)=>want(a)-want(b));
-   // soții/soțiile lângă partener
-   const out=[];for(const k of r){if(out.includes(k))continue;out.push(k);for(const s of sp.get(k)||[])if(R[i].includes(s)&&!out.includes(s))out.push(s)}
-   R[i]=out;let x=PADX;for(const k of out){const w=want(k);const px=Math.max(x,w);X.set(k,px);x=px+DX}}
-  for(let i=R.length-2;i>=0;i--){const kids=k=>[...par].filter(([d,ps])=>ps.includes(k)).map(([d])=>X.get(d));let x=PADX;const r=R[i].slice().sort((a,b)=>{const ka=kids(a),kb=kids(b);const ma=ka.length?ka.reduce((p,q)=>p+q,0)/ka.length:X.get(a),mb=kb.length?kb.reduce((p,q)=>p+q,0)/kb.length:X.get(b);return ma-mb});
-   const out=[];for(const k of r){if(out.includes(k))continue;out.push(k);for(const s of sp.get(k)||[])if(R[i].includes(s)&&!out.includes(s))out.push(s)}
-   R[i]=out;for(const k of out){const ks=kids(k);const w=ks.length?ks.reduce((p,q)=>p+q,0)/ks.length:X.get(k);const px=Math.max(x,w);X.set(k,px);x=px+DX}}}
+ const R=rows.filter(Boolean);
+ for(let pass=0;pass<2;pass++)for(let i=0;i<R.length;i++){const want=k=>{const ps=(par.get(k)||[]).filter(p=>X.has(p));return ps.length?ps.reduce((a,p)=>a+X.get(p),0)/ps.length:null};
+  const base=R[i].slice().sort((a,b)=>{const wa=want(a),wb=want(b);return wa==null&&wb==null?sl(b)-sl(a):wa==null?1:wb==null?-1:wa-wb});
+  const out=[];for(const k of base){if(out.includes(k))continue;out.push(k);for(const s of sp.get(k)||[])if(R[i].includes(s)&&!out.includes(s))out.push(s)}
+  R[i]=out;const ds=out.map((k,j)=>{const w=want(k);return w==null?null:w-j*DX}).filter(x=>x!=null);
+  const sh=ds.length?ds.reduce((a,b)=>a+b,0)/ds.length:PADX;out.forEach((k,j)=>X.set(k,sh+j*DX))}
+ let mn=1e9;for(const v of X.values())mn=Math.min(mn,v);for(const k of X.keys())X.set(k,X.get(k)-mn+PADX);
  let maxX=0;for(const v of X.values())maxX=Math.max(maxX,v);const Wd=Math.max(maxX+DX+PADX,box.clientWidth);
  const Y=new Map();R.forEach((r,i)=>r.forEach(k=>Y.set(k,PADY+i*DY)));
  const others=c.n.filter(n=>!has.has(n[0]));let ox=PADX,oy=PADY+R.length*DY+22,perRow=Math.max(1,Math.floor((Wd-PADX)/DX)),pos=[];

@@ -62,7 +62,7 @@ CULT = [
     ("mesop", "Mesopotamian", "Mitologia mesopotamiană", "#8A6A3B", cls("Q61961377")),
     ("slavic", "Slavic", "Mitologia slavă", "#7B5EA7", cls("Q4436935")),
 ]
-MAXN = 70
+MAXN = 48
 
 
 def node(r):
@@ -88,7 +88,7 @@ for cid, en, ro, col, cond in CULT:
         xr = run("SELECT ?d ?en ?ro ?img ?aen ?aro ?sl WHERE { VALUES ?d { " + " ".join("wd:" + k for k in extra) + " } ?d wikibase:sitelinks ?sl. " + INFO + "}") or []
         for r in xr:
             k = qid(v(r, "d"))
-            if k not in top and v(r, "en"):
+            if k not in top and v(r, "en") and int(v(r, "sl") or 0) >= 10:
                 top[k] = node(r)
     edges = [list(e) for e in sorted(edges) if e[0] in top and e[1] in top]
     myth.append({"id": cid, "en": en, "ro": ro, "c": col, "n": list(top.values()), "e": edges})
