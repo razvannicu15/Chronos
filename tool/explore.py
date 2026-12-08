@@ -213,13 +213,22 @@ if offices:
 RL = [("Q1841", "cat"), ("Q35032", "ort"), ("Q23540", "pro"), ("Q483654", "sun"), ("Q9585", "shi"), ("Q432", "isl"), ("Q5043", "chr"),
       ("Q748", "bud"), ("Q9089", "hin"), ("Q9268", "jud"), ("Q9601", "zor"), ("Q9581", "con"), ("Q812767", "shi2"), ("Q9598", "tao"), ("Q9232", "jai")]
 ids = json.load(open("atlas/maps/clio/index.json"))["ids"]
-pol = {}
-for i in range(0, len(ids), 60):
-    part = ids[i:i + 60]
-    rr = run("SELECT ?pol ?root WHERE { VALUES ?pol { " + " ".join("wd:" + x for x in part) + " } VALUES ?root { " + " ".join("wd:" + q for q, _ in RL) +
-             " } ?pol wdt:P140|wdt:P3075 ?r. ?r (wdt:P279|wdt:P361|wdt:P31)* ?root }") or []
+pol, vals = {}, set()
+for i in range(0, len(ids), 150):
+    part = ids[i:i + 150]
+    rr = run("SELECT ?pol ?r WHERE { VALUES ?pol { " + " ".join("wd:" + x for x in part) + " } ?pol wdt:P140|wdt:P3075 ?r }") or []
     for r in rr:
-        pol.setdefault(qid(v(r, "pol")), set()).add(qid(v(r, "root")))
+        pol.setdefault(qid(v(r, "pol")), set()).add(qid(v(r, "r"))); vals.add(qid(v(r, "r")))
+print("valori religie:", len(vals), flush=True)
+anc = {}
+vl = sorted(vals)
+for i in range(0, len(vl), 40):
+    rr = run("SELECT ?r ?root WHERE { VALUES ?r { " + " ".join("wd:" + x for x in vl[i:i + 40]) + " } VALUES ?root { " + " ".join("wd:" + q for q, _ in RL) +
+             " } ?r (wdt:P279|wdt:P361)* ?root }") or []
+    for r in rr:
+        anc.setdefault(qid(v(r, "r")), set()).add(qid(v(r, "root")))
+pol = {k: set().union(*[anc.get(x, set()) for x in s_]) for k, s_ in pol.items()}
+pol = {k: s_ for k, s_ in pol.items() if s_}
 order = [q for q, _ in RL]
 out = {}
 for k, s_ in pol.items():

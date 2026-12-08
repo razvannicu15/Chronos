@@ -109,6 +109,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
     <button class="ib" id="bGlobe" aria-label="Glob 3D / hartă plană"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></button>
   </div>
   <div class="snap" id="snap"></div>
+  <div class="relLeg" id="relLeg" hidden></div>
   <div class="toast" id="toast" role="status"></div>
 </main>
 
@@ -176,6 +177,7 @@ body.v-atlas .tlw{height:clamp(96px,14dvh,140px)}
 .tabs button[aria-selected=true] i{background:var(--accSoft);color:var(--acc)}
 .tl{padding-bottom:0!important}
 
+.relLeg{position:absolute;left:10px;top:10px;right:64px;z-index:4;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:6px 8px 8px 12px}.rlh{display:flex;align-items:center;gap:6px}.rlh b{flex:1;font:650 15px Fraunces,serif}.rlh .ib{width:34px;height:34px}.rlc{display:flex;flex-wrap:wrap;gap:4px 10px}.rlc button{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 0}.rlc button.off{opacity:.4}.rlc i{width:11px;height:11px;border-radius:3px}
 .pill[aria-pressed=true]{background:var(--acc);color:#fff}
 .xp{display:none;background:var(--panel);border-top:1px solid var(--line);min-height:0;overflow:hidden;user-select:text}
 body.v-explore{grid-template-rows:auto minmax(0,1fr) auto}
@@ -205,6 +207,11 @@ body.v-explore .xp{display:flex;flex-direction:column}
 .xn .ph{width:58px;height:58px;border-radius:50%;margin:0 auto;border:3px solid var(--cc);background:var(--panel2);overflow:hidden;display:flex;align-items:center;justify-content:center;font:650 20px Fraunces,serif;color:var(--cc)}
 .xn .ph{position:relative}.xn .ph span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.xn img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover}
 .xn em{display:block;font-style:normal;font-size:11.5px;line-height:1.2;margin-top:3px;font-weight:600;word-break:break-word}
+.xm{gap:12px}.ms{flex:none!important;display:flex;width:84px}.ms img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--panel);margin-right:-18px;background:var(--panel2)}
+.fs{display:flex;flex-direction:column;gap:6px}.fr{display:flex;flex-wrap:wrap;gap:8px}.fc{align-items:center;padding:4px 0 6px}
+.fn{display:flex;flex-direction:column;align-items:center;width:86px;gap:3px;text-align:center}.fn .ph{position:relative;width:62px;height:62px;border-radius:50%;border:3px solid var(--cc);overflow:hidden;background:var(--panel2);display:block}.fn .ph span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:650 22px Fraunces,serif;color:var(--cc)}.fn .ph img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover}.fn b{font-size:13px;font-weight:600;line-height:1.2}.fn small{font-size:11.5px;color:var(--mut)}
+.fn.big{width:180px}.fn.big .ph{width:132px;height:132px;border-width:4px}.fn.big .ph span{font-size:44px}.fn.big b{font:650 22px Fraunces,serif}
+.fa{display:flex;flex-wrap:wrap;gap:6px}.fa button{padding:6px 11px;border-radius:14px;background:var(--panel2);font-size:13px;font-weight:550}.fa button.on{background:var(--acc);color:#fff}
 .xnote{color:var(--mut);font-size:12.5px;padding:2px 2px 0}
 </style>
 <nav class="tabs" role="tablist" aria-label="Moduri">
