@@ -94,3 +94,5 @@ Nu: quiz, widget, partajare.
 
 - [x] Mitologie pe familie (părinți/soți/copii), harta religiilor (culoare după religia oficială, ▶), titluri: faraoni, regi, împărați, papi.
 - [ ] Domnii Țării Românești și Moldovei: Wikidata nu are funcțiile cu titulari; de găsit altă sursă.
+
+- [x] Conducători pe dinastii, atingere → hartă în anul domniei cu statul deschis; religii → hartă la apariție; mitologie ca arbore pe familii (părinți, frați, uniuni, copii) + „Pe hartă”.
