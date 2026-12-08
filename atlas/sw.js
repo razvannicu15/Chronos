@@ -58,7 +58,7 @@ self.addEventListener("fetch", e => {
   if (r.method !== "GET") return;
   const u = new URL(r.url);
   if (u.origin === location.origin) {
-    if (u.pathname.startsWith("/api/")) return;
+    if (u.pathname.startsWith("/api/") || u.pathname.endsWith("version.txt")) return;
     const p = u.pathname;
     if (r.mode === "navigate" || /\.(js|html|webmanifest)$/.test(p) || p.endsWith("/")) return e.respondWith(netFirst(r));
     if (p.includes("/maps/")) return e.respondWith(cacheFirst(MAPS, r));

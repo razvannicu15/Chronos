@@ -339,6 +339,7 @@ function setT(t,o){S.t=clamp(t,MINT,MAXT);const p=partsOf(S.t);
  {const yt=fmtY(p.y);if($("#yr").textContent!==yt){$("#yr").textContent=yt;fitYear()}}$("#yrm").textContent=S.ppy>=12*40?(S.ppy>=365*22?`${p.d} ${L.mon[p.mi]}`:L.mon[p.mi]):"";$("#era").textContent=eraOf(p.y);
  schedule();ensureSnap();packsTick();clearTimeout(setT.s);setT.s=setTimeout(()=>ls.set("t",S.t),400)}
 function tweenT(to,ms){const from=S.t;if(Math.abs(to-from)<1e-4)return;d3.transition("time").duration(ms||clamp(320+Math.log10(1+Math.abs(to-from))*260,320,1100)).tween("t",()=>x=>setT(from+(to-from)*d3.easeCubicInOut(x)))}
+document.addEventListener("pointerdown",e=>{if(S.playing&&e.target.closest("#feed,#xp"))play()},true);
 function play(){S.playing=!S.playing;$("#playIco").innerHTML=S.playing?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5l11 7-11 7z"/>';$("#bPlay").setAttribute("aria-label",S.playing?"Pauză":"Pornește animația");
  if(S.playing){if(S.t>=MAXT-.1)setT(MINT);let last=performance.now();const step=now=>{if(!S.playing)return;const dt=Math.min(.05,(now-last)/1000);last=now;setT(S.t+dt*S.speed*17.5/S.ppy);if(S.t>=MAXT){play();return}requestAnimationFrame(step)};requestAnimationFrame(step)}}
 $("#bPlay").onclick=play;
@@ -699,7 +700,7 @@ flist.addEventListener("scroll",()=>{if(feedPause||S.view!=="feed")return;reques
  if(flist.scrollTop+flist.clientHeight>flist.scrollHeight-500&&feedHi<EV.length){const nh=Math.min(EV.length,feedHi+100);flist.insertAdjacentHTML("beforeend",feedHTML(feedHi,nh));feedHi=nh}
  if(flist.scrollTop<300&&feedLo>0){const nl=Math.max(0,feedLo-80),h0=flist.scrollHeight;flist.insertAdjacentHTML("afterbegin",feedHTML(nl,feedLo));feedLo=nl;feedPause=true;flist.scrollTop+=flist.scrollHeight-h0;setTimeout(()=>feedPause=false,60)}})},{passive:true});
 flist.addEventListener("click",e=>{const b=e.target.closest(".fi");if(!b)return;const o=BYID.get(b.dataset.id);if(o)openEvent(o,true)});
-function setView(v,init){S.view=v;ls.set("view",v);document.body.className="v-"+v;if(!init&&!ls.get("hint_"+v,0)){ls.set("hint_"+v,1);setTimeout(()=>toast(L.hint[v]),400)}
+function setView(v,init){if(v==="feed"&&S.playing)play();S.view=v;ls.set("view",v);document.body.className="v-"+v;if(!init&&!ls.get("hint_"+v,0)){ls.set("hint_"+v,1);setTimeout(()=>toast(L.hint[v]),400)}
  const ti=v==="feed"?1:v==="explore"?2:0;$("#bEv").setAttribute("aria-pressed",v==="events");$("#bEv").textContent=L.ev;document.querySelectorAll("#lseg button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.ly===S.layer);b.textContent=L.lay[b.dataset.ly]});$("#bEv").hidden=S.layer!=="state";document.querySelectorAll(".tabs button").forEach((b,i)=>{b.setAttribute("aria-selected",ti===i);b.querySelector("span").textContent=L.tabs[i]});document.body.classList.toggle("l-myth",S.layer==="myth");if(v==="explore")renderXp();
  $("#bPrev").setAttribute("aria-label",v==="atlas"?L.prevSnap:L.prevEv);$("#bNext").setAttribute("aria-label",v==="atlas"?L.nextSnap:L.nextEv);
  if(v!=="feed"&&!init&&S.sel&&sheet.hidden)S.sel=null;
@@ -762,10 +763,10 @@ function drawFam(c,focus){const box=$("#xfam");if(!box)return;const N=new Map(c.
  let f=focus||XS.foc&&XS.foc[c.id];if(!f||!N.has(f))f=[...deg.keys()].filter(k=>N.has(k)).sort((a,b)=>(N.get(b)[6]+deg.get(b)*3)-(N.get(a)[6]+deg.get(a)*3))[0]||c.n[0][0];
  XS.foc=XS.foc||{};XS.foc[c.id]=f;
  const nmx=n=>S.lang==="ro"&&n[2]?n[2]:n[1];
- const par=k=>{const o={};for(const [d,p,t] of c.e)if(d===k&&t!=="s"&&N.has(p))o[t]=p;return o};
- const kidsOf=k=>c.e.filter(e=>e[1]===k&&e[2]!=="s"&&N.has(e[0])).map(e=>e[0]);
+ const par=k=>{const o={};for(const [d,p,t] of c.e)if(d===k&&(t==="f"||t==="m")&&N.has(p))o[t]=p;return o};
+ const kidsOf=k=>c.e.filter(e=>e[1]===k&&(e[2]==="f"||e[2]==="m")&&N.has(e[0])).map(e=>e[0]);
  const P=par(f),pa=[P.f,P.m].filter(Boolean);
- const sib=[...new Set(pa.flatMap(kidsOf))].filter(k=>k!==f).slice(0,8);
+ const sib=[...new Set([...pa.flatMap(kidsOf),...c.e.filter(e=>e[2]==="b"&&(e[0]===f||e[1]===f)).map(e=>e[0]===f?e[1]:e[0]).filter(k=>N.has(k))])].filter(k=>k!==f).slice(0,8);
  const U=new Map();for(const e of c.e)if(e[2]==="s"&&(e[0]===f||e[1]===f)){const o=e[0]===f?e[1]:e[0];if(N.has(o)&&o!==f)U.set(o,[])}
  const lone=[];for(const k of new Set(kidsOf(f))){const pp=par(k),o=pp.f===f?pp.m:pp.f;if(o&&o!==f){if(!U.has(o))U.set(o,[]);U.get(o).push(k)}else lone.push(k)}
  const unions=[...U.entries()].sort((a,b)=>b[1].length-a[1].length);if(lone.length)unions.push([null,lone]);
@@ -787,7 +788,7 @@ function drawFam(c,focus){const box=$("#xfam");if(!box)return;const N=new Map(c.
  const card=({k,x,y,big})=>{const n=N.get(k);const w=xwiki(n[4],n[5]);const t=y===R0&&pa.length?(k===P.f?X.father:X.mother):y===R2?L.spouseT:"";
   return `<button class="fn${big?" on":""}" data-fq="${k}" style="left:${x}px;top:${y}px"><span class="ph">${n[3]?`<img src="${esc(ximg(n[3],big?200:120))}" alt="" loading="lazy" onerror="this.remove()">`:""}<span>${esc(nmx(n).charAt(0))}</span></span><b>${esc(nmx(n))}</b>${t?`<small>${esc(t)}</small>`:""}${big&&w?`<a class="fw" data-ext href="${esc(w)}">${ICO(IC.ext)}Wikipedia</a>`:""}</button>`};
  box.innerHTML=`<div class="ftree"><div class="fcan" style="width:${Wd}px;height:${H}px"><svg width="${Wd}" height="${H}" aria-hidden="true">${ln}</svg>${pos.map(card).join("")}</div></div>`+
-  `<input class="xs" id="fsr" list="fdl" placeholder="${esc(X.findGod)}" autocomplete="off"><datalist id="fdl">${c.n.map(n=>`<option value="${esc(nmx(n))}">`).join("")}</datalist>`;
+  `<div class="secT" style="margin-top:6px">${esc(X.others)}</div><div class="fo">${c.n.filter(n=>n[0]!==f&&!pos.some(p=>p.k===n[0])).sort((a,b)=>b[6]-a[6]).map(n=>`<button data-fq="${n[0]}"><span class="ph">${n[3]?`<img src="${esc(ximg(n[3],96))}" alt="" loading="lazy" onerror="this.remove()">`:""}<span>${esc(nmx(n).charAt(0))}</span></span><b>${esc(nmx(n))}</b></button>`).join("")}</div><input class="xs" id="fsr" list="fdl" placeholder="${esc(X.findGod)}" autocomplete="off"><datalist id="fdl">${c.n.map(n=>`<option value="${esc(nmx(n))}">`).join("")}</datalist>`;
  const fn=N.get(f),de=S.lang==="ro"?(fn[8]||fn[7]||""):(fn[7]||fn[8]||"");
  box.insertAdjacentHTML("afterbegin",`<div class="fdesc"><b>${esc(nmx(fn))}</b><p id="fdp">${esc(de?de.charAt(0).toUpperCase()+de.slice(1):"")}</p></div>`);
  if(de&&S.lang==="ro"&&!fn[8]&&canTr()&&!S.native)mtWeb([de]).then(r=>{const p=$("#fdp");if(p&&r&&r[0])p.textContent=r[0].charAt(0).toUpperCase()+r[0].slice(1)}).catch(()=>{});
@@ -837,6 +838,9 @@ size();
 {const z=ls.get("zt",null);if(S.mode==="2d"&&W){if(z)svg.call(zoom.transform,d3.zoomIdentity.translate(z[0]*W,z[1]*H).scale(z[2]));else{const k=W<600?4.4:2.6,p=p2([24,46]);svg.call(zoom.transform,d3.zoomIdentity.translate(W/2-p[0]*k,H/2-p[1]*k).scale(k))}}}
 setT(S.t);
 if("serviceWorker" in navigator&&location.protocol==="https:"||location.hostname==="localhost")navigator.serviceWorker&&navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* actualizare automată pe web: când apare o versiune nouă, pagina se reîncarcă singură (la revenire în aplicație sau la 10 min) */
+if(!S.native&&location.protocol.startsWith("http")){let V0=null;const chk=()=>fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v)return;if(V0==null)V0=v;else if(v!==V0&&!S.playing){toast(S.lang==="ro"?"Versiune nouă – se reîncarcă":"New version – reloading");setTimeout(()=>location.reload(),900)}}).catch(()=>{});
+ chk();setInterval(chk,10*60e3);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")chk()})}
 const OFF={busy:false,done:0,total:0,ok:ls.get("offline",0)};
 async function offlineAll(){if(OFF.busy)return;const idx=await clioIdx();const urls=idx.chunks.map(c=>"maps/clio/c"+c+".json").concat(["maps/2010.json"],(PK.man?PK.man.packs:[]).map(p=>"packs/"+p.id+".json"));
  OFF.busy=true;OFF.done=0;OFF.total=urls.length;renderSet();let fail=0;

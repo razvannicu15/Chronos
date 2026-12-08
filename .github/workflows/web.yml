@@ -43,6 +43,7 @@ jobs:
         run: |
           M=$(find atlas/maps -type f -exec md5sum {} + | sort -k2 | md5sum | cut -c1-8)
           sed -i "s/__V__/${GITHUB_SHA::8}/; s/__M__/$M/" atlas/sw.js
+          echo "${GITHUB_SHA::8}" > atlas/version.txt
           grep -n '^const V' atlas/sw.js
       - name: Setări server (compresie, cache)
         run: |
