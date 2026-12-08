@@ -5,12 +5,12 @@ UA = "Chronos/1.0 (https://noraz.ro/apps; history atlas)"
 
 
 def run(q):
-    for t in range(3):
+    for t in range(2):
         try:
             req = urllib.request.Request("https://query.wikidata.org/sparql",
                 data=urllib.parse.urlencode({"query": q, "format": "json"}).encode(),
                 headers={"User-Agent": UA, "Accept": "application/sparql-results+json"})
-            return json.load(urllib.request.urlopen(req, timeout=100))["results"]["bindings"]
+            return json.load(urllib.request.urlopen(req, timeout=60))["results"]["bindings"]
         except Exception as e:
             print("  încercare", t + 1, str(e)[:100], flush=True); time.sleep(8)
     return None
@@ -185,7 +185,7 @@ for oid, en, ro, labels in OFF:
     poss = [qid(v(r, "pos")) for r in pr if int(v(r, "n") or 0) >= 3]
     if not poss:
         print(oid, "fără funcție"); continue
-    hr = run("SELECT ?p ?s ?e ?en ?ro ?a WHERE { VALUES ?top { " + " ".join("wd:" + x for x in poss) + " } ?pos wdt:P279* ?top. ?p p:P39 ?st. ?st ps:P39 ?pos. "
+    hr = run("SELECT ?p ?s ?e ?en ?ro ?a WHERE { VALUES ?pos { " + " ".join("wd:" + x for x in poss) + " } ?p p:P39 ?st. ?st ps:P39 ?pos. "
              "OPTIONAL{?st pq:P580 ?s} OPTIONAL{?st pq:P582 ?e} OPTIONAL{?p wdt:P569 ?b} "
              "OPTIONAL{?p rdfs:label ?en FILTER(LANG(?en)='en')} OPTIONAL{?p rdfs:label ?ro FILTER(LANG(?ro)='ro')} "
              "OPTIONAL{?a schema:about ?p; schema:isPartOf <https://en.wikipedia.org/>} }") or []
