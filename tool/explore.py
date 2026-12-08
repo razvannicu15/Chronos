@@ -54,7 +54,7 @@ CULT = [
     ("greek", "Greek", "Mitologia greacă", "#3F6FB5", cls("Q22989102")),
     ("roman", "Roman", "Mitologia romană", "#B5483F", cls("Q11688446")),
     ("norse", "Norse", "Mitologia nordică", "#4F7F9A", cls("Q16513881", "Q128601973")),
-    ("egypt", "Egyptian", "Mitologia egipteană", "#C79A2B", EGYPT),
+    ("egypt", "Egyptian", "Mitologia egipteană", "#C79A2B", cls("Q146083")),
     ("hindu", "Hindu", "Mitologia hindusă", "#D9772B", cls("Q979507")),
     ("japan", "Japanese (kami)", "Mitologia japoneză (kami)", "#C23B5E", cls("Q524158")),
     ("aztec", "Aztec", "Mitologia aztecă", "#2E8B6E", cls("Q32066628")),
@@ -97,7 +97,14 @@ if myth:
     json.dump(myth, open("atlas/data/myth.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
 # ---------- religii ----------
-ROOTS = ["Q5043", "Q432", "Q748", "Q9089", "Q9268", "Q9316", "Q9603", "Q9598", "Q9601", "Q9232", "Q856648"]
+RNAMES = ["Christianity", "Islam", "Buddhism", "Hinduism", "Judaism", "Sikhism", "Shinto", "Taoism", "Zoroastrianism", "Jainism", "Baháʼí Faith"]
+rr0 = run("SELECT ?d ?l ?sl WHERE { VALUES ?l { " + " ".join('"%s"@en' % n for n in RNAMES) + " } ?d rdfs:label ?l. ?d wdt:P31/wdt:P279* wd:Q9174. ?d wikibase:sitelinks ?sl }") or []
+best = {}
+for r in rr0:
+    if int(v(r, "sl") or 0) > best.get(v(r, "l"), ("", 0))[1]:
+        best[v(r, "l")] = (qid(v(r, "d")), int(v(r, "sl")))
+ROOTS = [best[n][0] for n in RNAMES if n in best]
+print("religii găsite:", len(ROOTS), "din", len(RNAMES), flush=True)
 rel = []
 for root in ROOTS:
     rr = run("SELECT ?d ?en ?ro ?img ?aen ?aro ?sl ?inc ?de WHERE { VALUES ?d { wd:" + root + " } ?d wikibase:sitelinks ?sl. " + INFO +

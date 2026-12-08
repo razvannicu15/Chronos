@@ -134,6 +134,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
     <button class="pbtn" id="bPlay" aria-label="Pornește animația"><svg viewBox="0 0 24 24" id="playIco" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button>
     <button class="pill" id="spd" aria-label="Viteza">½×</button>
     <button class="pill" id="bToday" aria-label="Mergi la anul curent">Azi</button>
+    <button class="pill" id="bEv" aria-pressed="false">Evenimente</button>
     <div class="nav">
       <button class="ib" id="bPrev" aria-label="Evenimentul anterior"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 6l-8 6 8 6z"/></svg></button>
       <button class="ib" id="bNext" aria-label="Evenimentul următor"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 6l8 6-8 6z"/></svg></button>
@@ -165,6 +166,7 @@ body.v-atlas .tlw{height:clamp(96px,14dvh,140px)}
 .fi img{flex:none;width:64px;height:64px;border-radius:12px;object-fit:cover;background:var(--panel2)}
 </style>
 <section class="feed" id="feed" aria-label="Cronologie"><div id="flist"></div></section>
+<section class="xp" id="xp" aria-label="Explorează"></section>
 
 <style>
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--line);padding:6px 8px calc(6px + var(--sab,env(safe-area-inset-bottom,0px)));z-index:6}
@@ -173,11 +175,42 @@ body.v-atlas .tlw{height:clamp(96px,14dvh,140px)}
 .tabs button[aria-selected=true]{color:var(--ink)}
 .tabs button[aria-selected=true] i{background:var(--accSoft);color:var(--acc)}
 .tl{padding-bottom:0!important}
+
+.pill[aria-pressed=true]{background:var(--acc);color:#fff}
+.xp{display:none;background:var(--panel);border-top:1px solid var(--line);min-height:0;overflow:hidden;user-select:text}
+body.v-explore{grid-template-rows:auto minmax(0,1fr) auto}
+body.v-explore .stage,body.v-explore .tl,body.v-explore .chips{display:none}
+body.v-explore .xp{display:flex;flex-direction:column}
+.xh{display:flex;align-items:center;gap:6px;padding:8px 10px 8px 8px;border-bottom:1px solid var(--line);min-height:54px}
+.xh b{font:650 20px Fraunces,serif;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xb{flex:1;overflow-y:auto;padding:14px 14px 28px;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px}
+.xb>*{flex:none}
+.xc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;border-radius:18px;background:var(--panel2);border:1px solid var(--line)}
+.xc i{flex:none;width:46px;height:46px;border-radius:14px;background:var(--accSoft);color:var(--acc);display:flex;align-items:center;justify-content:center}
+.xc i svg{width:24px;height:24px}
+.xc b{display:block;font:650 18px Fraunces,serif}
+.xc small{display:block;color:var(--mut);font-size:13px;line-height:1.35;margin-top:2px}
+.xg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.xg .xc{flex-direction:column;align-items:flex-start;gap:6px;border-top:5px solid var(--cc,var(--acc));padding:14px}
+.xg .xc b{font-size:16px}
+.xs{width:100%;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);padding:0 14px;font-size:15px;color:var(--ink);user-select:text}
+.xr{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.xr span{flex:1;min-width:0}.xr b{display:block;font-weight:600;font-size:15.5px}.xr small{color:var(--mut);font-size:12.5px}
+.xr a{flex:none;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;color:var(--mut)}
+.xr a svg{width:16px;height:16px}
+.xd{border-left:2px solid var(--line);margin-left:6px}
+.xtree{flex:1;overflow:auto;position:relative;overscroll-behavior:contain;background:var(--panel)}
+.xtree svg{position:absolute;left:0;top:0;pointer-events:none}
+.xn{position:absolute;width:78px;text-align:center;color:var(--ink);display:block}
+.xn .ph{width:58px;height:58px;border-radius:50%;margin:0 auto;border:3px solid var(--cc);background:var(--panel2);overflow:hidden;display:flex;align-items:center;justify-content:center;font:650 20px Fraunces,serif;color:var(--cc)}
+.xn .ph{position:relative}.xn .ph span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.xn img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover}
+.xn em{display:block;font-style:normal;font-size:11.5px;line-height:1.2;margin-top:3px;font-weight:600;word-break:break-word}
+.xnote{color:var(--mut);font-size:12.5px;padding:2px 2px 0}
 </style>
 <nav class="tabs" role="tablist" aria-label="Moduri">
-  <button role="tab" aria-selected="false"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></i><span>Atlas</span></button>
-  <button role="tab" aria-selected="true"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-12a7 7 0 10-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></i><span>Evenimente</span></button>
+  <button role="tab" aria-selected="true"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></i><span>Hartă</span></button>
   <button role="tab" aria-selected="false"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></i><span>Cronologie</span></button>
+  <button role="tab" aria-selected="false"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></i><span>Explorează</span></button>
 </nav>
 
 <style>
