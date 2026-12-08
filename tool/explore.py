@@ -211,7 +211,7 @@ if offices:
     json.dump(offices, open("atlas/data/offices.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
 # ---------- religia statelor (pentru harta religiilor) ----------
-RL = [("Q1841", "cat"), ("Q35032", "ort"), ("Q23540", "pro"), ("Q483654", "sun"), ("Q9585", "shi"), ("Q432", "isl"), ("Q5043", "chr"),
+RL = [("Q9592", "cat"), ("Q1841", "cat"), ("Q49377", "ort"), ("Q35032", "ort"), ("Q23540", "pro"), ("Q483654", "sun"), ("Q9585", "shi"), ("Q432", "isl"), ("Q5043", "chr"),
       ("Q748", "bud"), ("Q9089", "hin"), ("Q9268", "jud"), ("Q9601", "zor"), ("Q9581", "con"), ("Q812767", "shi2"), ("Q9598", "tao"), ("Q9232", "jai")]
 ids = json.load(open("atlas/maps/clio/index.json"))["ids"]
 pol, vals = {}, set()
@@ -234,7 +234,7 @@ order = [q for q, _ in RL]
 out = {}
 for k, s_ in pol.items():
     best = next(q for q in order if q in s_)
-    out[k] = dict(RL)[best]
+    out[k] = next(c for q, c in RL if q == best)
 if out:
     json.dump(out, open("atlas/data/polity_rel.json", "w", encoding="utf-8"), separators=(",", ":"))
 print("state cu religie:", len(out))
