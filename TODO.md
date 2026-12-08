@@ -88,3 +88,6 @@ Nu: quiz, widget, partajare.
 - [ ] Tab-urile Atlas și Evenimente arată aproape același timeline (Evenimente doar are mai multe pe ecran) – de unificat sau diferențiat clar.
 - [ ] Mitologie și Religie: același aspect și aceeași structură (arbore genealogic cu portrete, pe culturi); de decis un singur loc „Explorează” în care intră Mitologie, Religie și Conducători.
 - [ ] Conducători: de decis integrarea logică (acum: listă în pagina statului + bandă pe timeline când un stat e selectat).
+
+- [x] Hartă + Evenimente unite (comutator „Evenimente” în rândul de redare); taburi: Hartă, Cronologie, Explorează.
+- [x] Explorează: Mitologie (10 panteoane, arbore genealogic cu portrete), Religie (ramuri), Conducători (state + liste). Date din Wikidata prin explore.yml (lunar).
