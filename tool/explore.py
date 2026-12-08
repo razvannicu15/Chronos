@@ -157,15 +157,15 @@ OFF = [
     ("byz", "Byzantine emperors", "Împărații bizantini", ["Byzantine emperor"]),
     ("hre", "Holy Roman Emperors", "Împărații Sfântului Imperiu Roman", ["Holy Roman Emperor"]),
     ("fra", "Kings of France", "Regii Franței", ["King of France", "monarch of France", "King of the French"]),
-    ("eng", "Kings of England", "Regii Angliei", ["English monarch", "monarch of England", "King of England"]),
+    ("eng", "Kings of England", "Regii Angliei", ["Q18810062"]),
     ("uk", "Monarchs of the United Kingdom", "Monarhii Regatului Unit", ["monarch of the United Kingdom", "British monarch", "Monarch of the United Kingdom"]),
     ("sco", "Kings of Scotland", "Regii Scoției", ["monarch of Scotland", "King of Scots", "King of Scotland"]),
-    ("esp", "Kings of Spain", "Regii Spaniei", ["monarch of Spain", "King of Spain"]),
+    ("esp", "Kings of Spain", "Regii Spaniei", ["Q3847454"]),
     ("por", "Kings of Portugal", "Regii Portugaliei", ["monarch of Portugal", "King of Portugal"]),
-    ("hun", "Kings of Hungary", "Regii Ungariei", ["King of Hungary", "monarch of Hungary"]),
+    ("hun", "Kings of Hungary", "Regii Ungariei", ["Q6412254", "King of Hungary"]),
     ("pol", "Kings of Poland", "Regii Poloniei", ["King of Poland", "monarch of Poland"]),
     ("boh", "Kings of Bohemia", "Regii Boemiei", ["King of Bohemia"]),
-    ("rus", "Tsars and emperors of Russia", "Țarii Rusiei", ["Emperor of All Russia", "Tsar of all Russia", "Tsar of Russia", "Emperor of Russia", "monarch of Russia"]),
+    ("rus", "Tsars and emperors of Russia", "Țarii Rusiei", ["Q2618625", "Tsar of all Russia", "Tsar of Russia"]),
     ("ott", "Ottoman sultans", "Sultanii otomani", ["Sultan of the Ottoman Empire", "Ottoman sultan", "Padishah of the Ottoman Empire", "sultan of the Ottoman Empire"]),
     ("wal", "Princes of Wallachia", "Domnii Țării Românești", ["Prince of Wallachia", "Voivode of Wallachia", "ruler of Wallachia", "List of rulers of Wallachia"]),
     ("mol", "Princes of Moldavia", "Domnii Moldovei", ["Prince of Moldavia", "Voivode of Moldavia", "ruler of Moldavia"]),
@@ -181,17 +181,21 @@ OFF = [
 ]
 offices = []
 for oid, en, ro, labels in OFF:
-    pr = run("SELECT ?pos (COUNT(DISTINCT ?p) AS ?n) WHERE { VALUES ?l { " + " ".join('"%s"@en' % l for l in labels) + " } ?pos rdfs:label ?l. ?p wdt:P39 ?pos } GROUP BY ?pos") or []
-    poss = [qid(v(r, "pos")) for r in pr if int(v(r, "n") or 0) >= 3]
+    direct = [l for l in labels if l[:1] == "Q" and l[1:].isdigit()]
+    labels = [l for l in labels if l not in direct]
+    pr = run("SELECT ?pos (COUNT(DISTINCT ?p) AS ?n) WHERE { VALUES ?l { " + " ".join('"%s"@en' % l for l in labels) + " } ?pos rdfs:label ?l. ?p wdt:P39 ?pos } GROUP BY ?pos") if labels else []
+    poss = direct + [qid(v(r, "pos")) for r in (pr or []) if int(v(r, "n") or 0) >= 3]
     if not poss:
         print(oid, "fără funcție"); continue
     hr = run("SELECT ?p ?s ?e ?en ?ro ?a WHERE { VALUES ?pos { " + " ".join("wd:" + x for x in poss) + " } ?p p:P39 ?st. ?st ps:P39 ?pos. "
-             "OPTIONAL{?st pq:P580 ?s} OPTIONAL{?st pq:P582 ?e} OPTIONAL{?p wdt:P569 ?b} "
+             "OPTIONAL{?st pq:P580 ?s} OPTIONAL{?st pq:P582 ?e} OPTIONAL{?p wdt:P570 ?dd} "
              "OPTIONAL{?p rdfs:label ?en FILTER(LANG(?en)='en')} OPTIONAL{?p rdfs:label ?ro FILTER(LANG(?ro)='ro')} "
              "OPTIONAL{?a schema:about ?p; schema:isPartOf <https://en.wikipedia.org/>} }") or []
     seen, L = {}, []
     for r in hr:
         p = qid(v(r, "p")); s = year(v(r, "s"))
+        if s is None:  # fără dată de început: folosim sfârșitul domniei sau anul morții
+            s = year(v(r, "e")) or year(v(r, "dd"))
         if not v(r, "en") or s is None:
             continue
         k = (p, s)
@@ -200,9 +204,6 @@ for oid, en, ro, labels in OFF:
         seen[k] = 1
         L.append([s, year(v(r, "e")), p, v(r, "en"), v(r, "ro"), wiki(v(r, "a"))])
     L.sort(key=lambda x: (x[0], x[2]))
-    for j, x in enumerate(L):
-        if x[1] is None:
-            x[1] = next((y[0] for y in L[j + 1:] if y[0] > x[0]), None)
     if len(L) >= 5:
         offices.append({"id": oid, "en": en, "ro": ro, "l": L})
     print(oid, len(L), "titulari", flush=True)
