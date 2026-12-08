@@ -80,3 +80,11 @@ Nu: quiz, widget, partajare.
 - [x] Tema implicită: Pergament (sepia) în loc de Auto/Lumină.
 - [x] Despre: lângă „World History” să apară versiunea + data actualizării aplicației (și pe web: versiunea build-ului).
 - [x] Date offline pe regiuni, nu pe fișiere: în loc de lista Europa/Asia… cu fiecare perioadă, un rând per regiune (nume, nr. evenimente, MB total, un singur buton descarcă/șterge toată regiunea); detaliile pe perioade dispar din vedere.
+
+## Observații 8 dec 2026
+- [ ] **Granițe 2026 ≠ culori**: liniile punctate (granițele actuale, Natural Earth 2010.json) nu se potrivesc cu umplerea statelor (poligoane Cliopatria simplificate); în anul curent ar trebui să coincidă perfect. Soluție: pentru anii ≥ 2024 desenăm statele din Natural Earth (nume/culoare/Wikidata potrivite cu Cliopatria) sau ascundem linia punctată când anul e actual.
+- [ ] Unele granițe de state nu sunt „finisate” (margini zimțate, goluri/suprapuneri la coastă) – de revăzut curățarea poligoanelor.
+- [ ] Mânerul de extindere al foii (expand) nu mai încadrează statul la granițe după extindere – recalculat `fitFeature` la schimbarea înălțimii foii.
+- [ ] Tab-urile Atlas și Evenimente arată aproape același timeline (Evenimente doar are mai multe pe ecran) – de unificat sau diferențiat clar.
+- [ ] Mitologie și Religie: același aspect și aceeași structură (arbore genealogic cu portrete, pe culturi); de decis un singur loc „Explorează” în care intră Mitologie, Religie și Conducători.
+- [ ] Conducători: de decis integrarea logică (acum: listă în pagina statului + bandă pe timeline când un stat e selectat).

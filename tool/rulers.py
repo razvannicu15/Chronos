@@ -55,12 +55,12 @@ for i in range(0, len(ids), N):
     rows_all += rows
     print(i + len(part), "/", len(ids), "rânduri:", len(rows_all), flush=True)
 
-# funcții generice („rege”, „împărat”) sunt legate greșit de multe state: le scoatem
+# funcții generice („rege”, „împărat”) sunt legate greșit de mai multe state: le scoatem
 pos_pol = {}
 for r in rows_all:
     if v(r, "pos"):
         pos_pol.setdefault(v(r, "pos"), set()).add(v(r, "pol"))
-generic = {p for p, s_ in pos_pol.items() if len(s_) > 2}
+generic = {p for p, s_ in pos_pol.items() if len(s_) > 1}
 print("funcții generice scoase:", len(generic))
 seen = set()
 for r in rows_all:
