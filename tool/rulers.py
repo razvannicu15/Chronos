@@ -87,6 +87,6 @@ for pol, L in data.items():
         if x[1] is None:
             nxt = next((y[0] for y in L[j + 1:] if y[0] > x[0]), None)
             x[1] = nxt
-    data[pol] = L[:300]
+    data[pol] = L[:1500]
 json.dump(data, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print(len(data), "entități,", sum(len(x) for x in data.values()), "domnii,", os.path.getsize(OUT) // 1024, "KB")

@@ -137,7 +137,7 @@ function render(){path.projection(proj());
  gSea.attr("d",path({type:"Sphere"})).attr("fill",css("--sea"));
  gGrat.attr("d",path(grat)).attr("fill","none").attr("stroke",css("--line")).attr("stroke-width",.6).attr("vector-effect","non-scaling-stroke").attr("opacity",S.mode==="2d"?.5:.8);
  if(land){gLand.attr("d",path(land)).attr("fill","url(#hatch)");gCoast.attr("d",path(land))}
- if(modernMesh&&S.modern)gModern.attr("d",path(modernMesh));gModern.style("display",S.modern?null:"none");
+ if(modernMesh&&S.modern)gModern.attr("d",path(modernMesh));gModern.style("display",S.modern&&!(S.view==="atlas"&&yKey()>=2024)?null:"none");
  gSt.selectAll("path").attr("d",path);gLk.selectAll("path").attr("d",path);gRv.selectAll("path").attr("d",path);schedule()}
 function setMode(m){S.mode=m;ls.set("mode",m);if(S.sel&&S.sel.lon!=null)rot=[-S.sel.lon,-S.sel.lat];
  zoom.scaleExtent(m==="2d"?[1,60]:[.75,14]);prevT=d3.zoomIdentity;zt=d3.zoomIdentity;g.attr("transform",null);hp.attr("patternTransform","rotate(45)");svg.call(zoom.transform,d3.zoomIdentity);
@@ -174,7 +174,7 @@ async function doSnap(){const ix=await clioIdx();const y=yKey(),c=chunkOf(y);
  const fs=await loadMap(c);if(!fs)return;if(chunkOf(yKey())!==c){ensureSnap();return}
  const y2=yKey();apply(fs.filter(f=>f.properties.from<=y2&&y2<=f.properties.to),y2);
  [c+1,c-1,c+2].forEach(k=>ix.set.has(k)&&loadMap(k))}
-function apply(act,y){snapY=y;const sig=act.map(f=>f.properties.qid+":"+f.properties.from).join(",");if(sig===curSig){snapLabel();return}
+function apply(act,y){snapY=y;gModern.style("display",S.modern&&!(S.view==="atlas"&&y>=2024)?null:"none");const sig=act.map(f=>f.properties.qid+":"+f.properties.from).join(",");if(sig===curSig){snapLabel();return}
  const now=performance.now(),gap=S.playing?240:0;
  if(now-lastDraw<gap){clearTimeout(drawTimer);drawTimer=setTimeout(doSnap,gap-(now-lastDraw)+5);return}
  curSig=sig;feats=act;lastDraw=now;drawStates();snapLabel()}
@@ -388,7 +388,9 @@ async function trStatus(){if(!S.native)return;try{const j=await api("/api/transl
    ===================================================================== */
 const sheet=$("#sheet");
 function showSheet(meta,title,body){$("#shMeta").innerHTML=meta;$("#shTitle").textContent=title;$("#shBody").innerHTML=body;sheet.hidden=false;$("#shBody").scrollTop=0}
-function closeSheet(){sheet.hidden=true;S.sel=null;S.selState=null;gSt.selectAll("path").classed("on",false);schedule()}
+let shH=0,shT=0;
+new ResizeObserver(()=>{const h=sheet.offsetHeight;if(!S.fitF||sheet.hidden||Math.abs(h-shH)<40){shH=h;return}shH=h;clearTimeout(shT);shT=setTimeout(()=>{if(S.fitF&&!sheet.hidden)fitFeature(S.fitF)},250)}).observe(sheet);
+function closeSheet(){S.fitF=null;sheet.hidden=true;S.sel=null;S.selState=null;gSt.selectAll("path").classed("on",false);schedule()}
 $("#shClose").onclick=closeSheet;
 /* glisare în jos pe telefon */
 {let sy=null;$("#grab").parentElement.addEventListener("touchstart",e=>{if(e.target.closest(".shb")&&$("#shBody").scrollTop>0)return;sy=e.touches[0].clientY},{passive:true});
@@ -431,7 +433,7 @@ async function focusSpan(s,y){const ix=await clioIdx(),qid="Q"+s.q,en=(s.en||"")
  for(const yy of years){const c=chunkOf(yy);if(!ix.set.has(c))continue;const fs=await loadMap(c);if(!fs)continue;
   const cand=fs.filter(match);if(!cand.length)continue;
   const at=cand.filter(f=>f.properties.from<=y&&y<=f.properties.to);const f=(at.length?at:cand).sort((a,b)=>Math.abs(a.properties.from-y)-Math.abs(b.properties.from-y))[0];
-  if(S.sel!==s)return;S.selState=f.properties.NAME;gSt.selectAll("path").classed("on",x=>x.properties.NAME===S.selState);fitFeature(f);return}}
+  if(S.sel!==s)return;S.selState=f.properties.NAME;S.fitF=f;gSt.selectAll("path").classed("on",x=>x.properties.NAME===S.selState);fitFeature(f);return}}
 function openSpan(s){S.sel=s;pushRecent(s);queueTr(s);const isP=s.k==="pp";
  const inside=[];const i0=lowerT(s.s),i1=lowerT(s.e+1);for(let i=i0;i<i1;i++){const e=EV[i];if(e.links>=15)inside.push(e)}inside.sort((a,b)=>b.links-a.links);
  const mid=isP?s.s+Math.min(35,(s.e-s.s)/2):s.s+.5;if(S.t<s.s||S.t>s.e+1)tweenT(mid);if(!isP)focusSpan(s,S.t<s.s||S.t>s.e+1?Math.floor(mid):yKey());
@@ -454,7 +456,7 @@ function openState(d,ll){const pr=d.properties,n=pr.NAME;if(!n)return;const nRo=
   `${pr.MemberOf&&pName({NAME:pr.MemberOf})!==nRo&&pr.MemberOf!==n?`<p class="desc">${L.partOf}: <b>${esc(S.lang==="ro"&&window.roState?window.roState(pr.MemberOf):pr.MemberOf)}</b></p>`:""}<div id="wk"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
   <div class="acts"><a class="act" data-ext href="${esc(`https://en.wikipedia.org/wiki/${encodeURIComponent(pr.wp.replace(/ /g,"_"))}`)}">${ICO(IC.ext)}Wikipedia</a><a class="act" data-ext href="${esc(roT?`https://ro.wikipedia.org/wiki/${encodeURIComponent(roT.replace(/ /g,"_"))}`:`https://ro.wikipedia.org/w/index.php?search=${encodeURIComponent(nRo)}`)}">${ICO(IC.ext)}Wiki RO</a><button class="act" data-a="close">${ICO(IC.x)}OK</button></div>
   ${ll?`<div class="secT">${L.whoT}</div><div id="who"><button class="btn2" data-a="who" style="width:100%">${ICO('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>')} ${L.whoBtn}</button></div>`:""}
-  <div id="rl"></div><p class="note">${L.stateNote}</p>`);WHO_LL=ll;fitFeature(d);loadRulers(pr);
+  <div id="rl"></div><p class="note">${L.stateNote}</p>`);WHO_LL=ll;S.fitF=d;fitFeature(d);loadRulers(pr);
  S.sel=fake;wikiSummary(fake).then(w=>{const b=document.getElementById("wk");if(!b||S.sel!==fake)return;const en=w&&w.lang==="en"&&S.lang==="ro";b.innerHTML=w&&w.text?`${w.img?`<img class="hero" alt="" src="${esc(imgURL(w.img))}" onerror="this.remove()">`:""}<p class="desc" id="wkT">${esc(w.text)}</p><p class="src" id="wkS">${en?(canTr()?L.translating:L.fromWikiEn+" · EN"):"Wikipedia "+w.lang.toUpperCase()}</p>`:"";if(en&&w.text&&canTr())trText(w.text).then(t=>{if(S.sel!==fake||!document.getElementById("wkT"))return;if(t){$("#wkT").textContent=t;$("#wkS").textContent=L.translated+" · Wikipedia EN"}else $("#wkS").textContent=L.trWait.replace(/:$/,"")+"."})});schedule()}
 $("#shBody").onclick=e=>{const ry=e.target.closest(".ri[data-y]");if(ry&&!e.target.closest("a")){tweenT(+ry.dataset.y+.5);return}const r=e.target.closest(".ri");if(r){const o=BYID.get(r.dataset.id);if(o)openItem(o,true);return}
  const a=e.target.closest("[data-a]");if(!a)return;const A=a.dataset.a,o=S.sel;
