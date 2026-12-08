@@ -91,3 +91,6 @@ Nu: quiz, widget, partajare.
 
 - [x] Hartă + Evenimente unite (comutator „Evenimente” în rândul de redare); taburi: Hartă, Cronologie, Explorează.
 - [x] Explorează: Mitologie (10 panteoane, arbore genealogic cu portrete), Religie (ramuri), Conducători (state + liste). Date din Wikidata prin explore.yml (lunar).
+
+- [x] Mitologie pe familie (părinți/soți/copii), harta religiilor (culoare după religia oficială, ▶), titluri: faraoni, regi, împărați, papi.
+- [ ] Domnii Țării Românești și Moldovei: Wikidata nu are funcțiile cu titulari; de găsit altă sursă.
