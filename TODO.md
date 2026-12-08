@@ -102,3 +102,5 @@ Nu: quiz, widget, partajare.
 - [x] Hartă cu straturi (State / Religii / Mitologii) + comutatoare Evenimente, Conducători, Granițele de azi; Explorează scos din taburi; mitologii ca carduri pe hartă → arbore.
 
 - [x] Simplificat: taburi Hartă / Cronologie / Mitologie; pe hartă comutator State | Religii; Evenimente ca pastilă; granițele de azi direct din buton; conducătorii (inclusiv faraoni etc. din titluri) automat pe hartă la capitală.
+
+- [x] Viteză redare: 1× = jumătate din vechiul ½×; opțiuni ½×, 1×, 2×, 4×. Religii azi: completate cu religia majoritară a statelor moderne (rel_modern.json, editat manual). Legendă religii compactă.

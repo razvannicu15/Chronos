@@ -63,7 +63,7 @@ const PAL={light:["#E8D6B3","#C9DEBE","#D4CAE6","#F0C6B4","#E9D3E2","#E3DDAB","#
 /* ---------- stare ---------- */
 const S={t:ls.get("t",1656.5),ppy:ls.get("ppy",3),mode:ls.get("mode","2d"),themeSel:ls.get("theme","sepia"),theme:"light",lang:ls.get("lang","ro"),
  filt:new Set(ls.get("v",0)<2?Object.keys(CATC):ls.get("filt",Object.keys(CATC))),sel:null,selState:null,saved:new Set(ls.get("saved",[])),recent:ls.get("recent",[]),
- playing:false,speed:.5,cities:ls.get("cities",true),rivers:ls.get("rivers",true),cards:ls.get("cards",true),view:ls.get("view","atlas"),layer:ls.get("layer","state")==="rel"?"rel":"state",rulOn:ls.get("rulOn",true),evOn:ls.get("evOn",ls.get("view","atlas")==="events"?1:0)==1,auto:ls.get("auto",true),tr:ls.get("tr",true),modern:ls.get("modern",false),native:false,ver:""};
+ playing:false,speed:1,cities:ls.get("cities",true),rivers:ls.get("rivers",true),cards:ls.get("cards",true),view:ls.get("view","atlas"),layer:ls.get("layer","state")==="rel"?"rel":"state",rulOn:ls.get("rulOn",true),evOn:ls.get("evOn",ls.get("view","atlas")==="events"?1:0)==1,auto:ls.get("auto",true),tr:ls.get("tr",true),modern:ls.get("modern",false),native:false,ver:""};
 L=T[S.lang]||T.ro;document.documentElement.lang=S.lang;ls.set("v",2);
 
 /* ---------- date ---------- */
@@ -327,9 +327,9 @@ function setT(t,o){S.t=clamp(t,MINT,MAXT);const p=partsOf(S.t);
  schedule();ensureSnap();packsTick();clearTimeout(setT.s);setT.s=setTimeout(()=>ls.set("t",S.t),400)}
 function tweenT(to,ms){const from=S.t;if(Math.abs(to-from)<1e-4)return;d3.transition("time").duration(ms||clamp(320+Math.log10(1+Math.abs(to-from))*260,320,1100)).tween("t",()=>x=>setT(from+(to-from)*d3.easeCubicInOut(x)))}
 function play(){S.playing=!S.playing;$("#playIco").innerHTML=S.playing?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5l11 7-11 7z"/>';$("#bPlay").setAttribute("aria-label",S.playing?"Pauză":"Pornește animația");
- if(S.playing){if(S.t>=MAXT-.1)setT(MINT);let last=performance.now();const step=now=>{if(!S.playing)return;const dt=Math.min(.05,(now-last)/1000);last=now;setT(S.t+dt*S.speed*70/S.ppy);if(S.t>=MAXT){play();return}requestAnimationFrame(step)};requestAnimationFrame(step)}}
+ if(S.playing){if(S.t>=MAXT-.1)setT(MINT);let last=performance.now();const step=now=>{if(!S.playing)return;const dt=Math.min(.05,(now-last)/1000);last=now;setT(S.t+dt*S.speed*17.5/S.ppy);if(S.t>=MAXT){play();return}requestAnimationFrame(step)};requestAnimationFrame(step)}}
 $("#bPlay").onclick=play;
-$("#spd").onclick=()=>{S.speed=S.speed===.5?1:S.speed===1?2:S.speed===2?4:S.speed===4?.25:.5;$("#spd").textContent=(S.speed===.5?"½":S.speed===.25?"¼":S.speed)+"×"};
+$("#spd").onclick=()=>{S.speed=S.speed===1?2:S.speed===2?4:S.speed===4?.5:1;$("#spd").textContent=(S.speed===.5?"½":S.speed)+"×"};
 $("#bToday").onclick=()=>{const d=new Date();tweenT(d.getFullYear()+(d.getMonth()+(d.getDate()-1)/31)/12)};
 function minLinks(){return S.ppy<1.5?45:S.ppy<6?28:S.ppy<30?14:0}
 function stepEvent(dir){if(S.view==="atlas"){const y=yKey(),cur=curChange();const m=dir>0?CHG.find(v=>v>y):[...CHG].reverse().find(v=>cur==null?v<y:v<cur);if(m!=null)tweenT(m+.5);return}const ml=minLinks();let i=dir>0?lowerT(S.t+1e-6):lowerT(S.t-1e-6)-1;
@@ -425,7 +425,7 @@ const sheet=$("#sheet");
 function showSheet(meta,title,body){$("#shMeta").innerHTML=meta;$("#shTitle").textContent=title;$("#shBody").innerHTML=body;sheet.hidden=false;$("#shBody").scrollTop=0}
 let shH=0,shT=0;
 new ResizeObserver(()=>{const h=sheet.offsetHeight;if(!S.fitF||sheet.hidden||Math.abs(h-shH)<40){shH=h;return}shH=h;clearTimeout(shT);shT=setTimeout(()=>{if(S.fitF&&!sheet.hidden)fitFeature(S.fitF)},250)}).observe(sheet);
-async function setRelMap(on){if(on&&!RELP)RELP=await jget("data/polity_rel.json")||{};S.relMap=on;relHi=null;paint()}
+async function setRelMap(on){if(on&&!RELP){const [a,b]=await Promise.all([jget("data/rel_modern.json"),jget("data/polity_rel.json")]);RELP={...(a||{}),...(b||{})}}S.relMap=on;relHi=null;paint()}
 const mapView=()=>S.evOn&&S.layer==="state"?"events":"atlas";
 const LAYI={state:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',rel:'<path d="M12 3v18M7 8h10"/>',myth:'<circle cx="12" cy="7" r="3"/><circle cx="5.5" cy="18" r="2.5"/><circle cx="18.5" cy="18" r="2.5"/><path d="M12 10v3M12 13l-6 2.5M12 13l6 2.5"/>'};
 function renderLay(){$("#layT").textContent=L.layT;const st=S.layer==="state";
@@ -627,7 +627,7 @@ const sw=(id,on,t,s)=>`<div class="row"><div class="t"><b>${t}</b>${s?`<small>${
 function renderSet(){$("#setT").textContent=L.settings;const ths=["light","dark","sepia","auto"];
  let h=`<div class="grp">${L.look}</div><div class="seg" id="segTh">${ths.map((t,i)=>`<button data-th="${t}" aria-pressed="${S.themeSel===t}">${L.themes[i]}</button>`).join("")}</div>
  <div class="seg" id="segLg" style="margin-top:8px"><button data-lg="ro" aria-pressed="${S.lang==="ro"}">Română</button><button data-lg="en" aria-pressed="${S.lang==="en"}">English</button></div>
- <div class="grp">${L.mapS}</div>${sw("cities",S.cities,L.cities,L.citiesS)}${sw("rivers",S.rivers,L.rivers)}${sw("cards",S.cards,L.cards,L.cardsS)}${sw("rulOn",S.rulOn,L.xp.rulMap,L.xp.rulMapS)}
+ <div class="grp">${L.mapS}</div>${sw("cities",S.cities,L.cities,L.citiesS)}${sw("rivers",S.rivers,L.rivers)}${sw("cards",S.cards,L.cards,L.cardsS)}${sw("rulOn",S.rulOn,L.layRul,L.layRulS)}
  ${S.native?`<div class="grp">${L.trS}</div>${sw("tr",S.tr,L.trOn,L.trOnS)}<div class="row"><div class="t"><small>${TR.ready?L.trReady:TR.busy?L.trBusy:TR.err&&TR.err!=="wifi"?esc(L.trErr+" "+TR.err.slice(0,160)):L.trMissing}</small></div>${!TR.ready&&!TR.busy?`<button class="pkb" data-trdl="1">${ICO(IC.dl)}${L.trGet}</button>`:TR.busy?`<span class="spin"></span>`:`<span class="pkb ok">${ICO(IC.ok)}</span>`}</div>`:""}
  <div class="grp">${L.off}</div>
  <div class="pk"><div class="t"><b>${L.incl}</b><small>${fmtN(EV.filter(e=>!e.src).length)} ${L.ev}, ${L.inclS}</small></div><span class="pkb ok">${ICO(IC.ok)}</span></div>`;
