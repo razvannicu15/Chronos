@@ -4,8 +4,8 @@ import glob, json, os, sys, time, urllib.parse, urllib.request
 UA = "Chronos/1.0 (https://noraz.ro/apps; history atlas)"
 
 
-def run(q):
-    for t in range(2):
+def run(q, tries=2):
+    for t in range(tries):
         try:
             req = urllib.request.Request("https://query.wikidata.org/sparql",
                 data=urllib.parse.urlencode({"query": q, "format": "json"}).encode(),
@@ -229,9 +229,10 @@ for i in range(0, len(ids), 150):
 print("valori religie:", len(vals), flush=True)
 anc = {}
 vl = sorted(vals)
-for i in range(0, len(vl), 40):
-    rr = run("SELECT ?r ?root WHERE { VALUES ?r { " + " ".join("wd:" + x for x in vl[i:i + 40]) + " } VALUES ?root { " + " ".join("wd:" + q for q, _ in RL) +
-             " } ?r (wdt:P279|wdt:P361)* ?root }") or []
+for i in range(0, len(vl), 6):
+    rr = run("SELECT ?r ?root WHERE { VALUES ?r { " + " ".join("wd:" + x for x in vl[i:i + 6]) + " } VALUES ?root { " + " ".join("wd:" + q for q, _ in RL) +
+             " } ?r (wdt:P279|wdt:P361)* ?root }", 3) or []
+    if not rr: print("  lot religie gol", vl[i:i + 6], flush=True)
     for r in rr:
         anc.setdefault(qid(v(r, "r")), set()).add(qid(v(r, "root")))
 code = dict((q, c) for q, c in reversed(RL))
