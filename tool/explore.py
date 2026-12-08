@@ -149,3 +149,82 @@ try:
     print("state cu conducători:", len(out))
 except Exception as e:
     print("rulers_names:", e)
+
+# ---------- titluri (faraoni, regi, împărați...) ----------
+OFF = [
+    ("pharaoh", "Pharaohs of Egypt", "Faraonii Egiptului", ["pharaoh"]),
+    ("rome", "Roman emperors", "Împărații romani", ["Roman emperor"]),
+    ("byz", "Byzantine emperors", "Împărații bizantini", ["Byzantine emperor"]),
+    ("hre", "Holy Roman Emperors", "Împărații Sfântului Imperiu Roman", ["Holy Roman Emperor"]),
+    ("fra", "Kings of France", "Regii Franței", ["King of France", "monarch of France", "King of the French"]),
+    ("eng", "Kings of England", "Regii Angliei", ["English monarch", "monarch of England", "King of England"]),
+    ("uk", "Monarchs of the United Kingdom", "Monarhii Regatului Unit", ["monarch of the United Kingdom", "British monarch", "Monarch of the United Kingdom"]),
+    ("sco", "Kings of Scotland", "Regii Scoției", ["monarch of Scotland", "King of Scots", "King of Scotland"]),
+    ("esp", "Kings of Spain", "Regii Spaniei", ["monarch of Spain", "King of Spain"]),
+    ("por", "Kings of Portugal", "Regii Portugaliei", ["monarch of Portugal", "King of Portugal"]),
+    ("hun", "Kings of Hungary", "Regii Ungariei", ["King of Hungary", "monarch of Hungary"]),
+    ("pol", "Kings of Poland", "Regii Poloniei", ["King of Poland", "monarch of Poland"]),
+    ("boh", "Kings of Bohemia", "Regii Boemiei", ["King of Bohemia"]),
+    ("rus", "Tsars and emperors of Russia", "Țarii Rusiei", ["Emperor of All Russia", "Tsar of all Russia", "Tsar of Russia", "Emperor of Russia", "monarch of Russia"]),
+    ("ott", "Ottoman sultans", "Sultanii otomani", ["Sultan of the Ottoman Empire", "Ottoman sultan", "Padishah of the Ottoman Empire", "sultan of the Ottoman Empire"]),
+    ("wal", "Princes of Wallachia", "Domnii Țării Românești", ["Prince of Wallachia", "Voivode of Wallachia", "ruler of Wallachia", "List of rulers of Wallachia"]),
+    ("mol", "Princes of Moldavia", "Domnii Moldovei", ["Prince of Moldavia", "Voivode of Moldavia", "ruler of Moldavia"]),
+    ("trs", "Princes of Transylvania", "Principii Transilvaniei", ["Prince of Transylvania", "Voivode of Transylvania"]),
+    ("rou", "Rulers of Romania", "Conducătorii României", ["King of Romania", "Domnitor of Romania", "President of Romania", "Prince of Romania"]),
+    ("pope", "Popes", "Papii", ["pope", "Pope"]),
+    ("cal", "Caliphs", "Califii", ["caliph", "Caliph"]),
+    ("chn", "Emperors of China", "Împărații Chinei", ["Emperor of China"]),
+    ("jpn", "Emperors of Japan", "Împărații Japoniei", ["Emperor of Japan"]),
+    ("mug", "Mughal emperors", "Împărații moguli", ["Mughal emperor"]),
+    ("per", "Shahs of Persia", "Șahii Persiei", ["Shah of Iran", "Shah of Persia", "Shahanshah"]),
+    ("ven", "Doges of Venice", "Dogii Veneției", ["Doge of Venice"]),
+]
+offices = []
+for oid, en, ro, labels in OFF:
+    pr = run("SELECT ?pos (COUNT(DISTINCT ?p) AS ?n) WHERE { VALUES ?l { " + " ".join('"%s"@en' % l for l in labels) + " } ?pos rdfs:label ?l. ?p wdt:P39 ?pos } GROUP BY ?pos") or []
+    poss = [qid(v(r, "pos")) for r in pr if int(v(r, "n") or 0) >= 3]
+    if not poss:
+        print(oid, "fără funcție"); continue
+    hr = run("SELECT ?p ?s ?e ?en ?ro ?a WHERE { VALUES ?top { " + " ".join("wd:" + x for x in poss) + " } ?pos wdt:P279* ?top. ?p p:P39 ?st. ?st ps:P39 ?pos. "
+             "OPTIONAL{?st pq:P580 ?s} OPTIONAL{?st pq:P582 ?e} OPTIONAL{?p wdt:P569 ?b} "
+             "OPTIONAL{?p rdfs:label ?en FILTER(LANG(?en)='en')} OPTIONAL{?p rdfs:label ?ro FILTER(LANG(?ro)='ro')} "
+             "OPTIONAL{?a schema:about ?p; schema:isPartOf <https://en.wikipedia.org/>} }") or []
+    seen, L = {}, []
+    for r in hr:
+        p = qid(v(r, "p")); s = year(v(r, "s"))
+        if not v(r, "en") or s is None:
+            continue
+        k = (p, s)
+        if k in seen:
+            continue
+        seen[k] = 1
+        L.append([s, year(v(r, "e")), p, v(r, "en"), v(r, "ro"), wiki(v(r, "a"))])
+    L.sort(key=lambda x: (x[0], x[2]))
+    for j, x in enumerate(L):
+        if x[1] is None:
+            x[1] = next((y[0] for y in L[j + 1:] if y[0] > x[0]), None)
+    if len(L) >= 5:
+        offices.append({"id": oid, "en": en, "ro": ro, "l": L})
+    print(oid, len(L), "titulari", flush=True)
+if offices:
+    json.dump(offices, open("atlas/data/offices.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+
+# ---------- religia statelor (pentru harta religiilor) ----------
+RL = [("Q1841", "cat"), ("Q35032", "ort"), ("Q23540", "pro"), ("Q483654", "sun"), ("Q9585", "shi"), ("Q432", "isl"), ("Q5043", "chr"),
+      ("Q748", "bud"), ("Q9089", "hin"), ("Q9268", "jud"), ("Q9601", "zor"), ("Q9581", "con"), ("Q812767", "shi2"), ("Q9598", "tao"), ("Q9232", "jai")]
+ids = json.load(open("atlas/maps/clio/index.json"))["ids"]
+pol = {}
+for i in range(0, len(ids), 60):
+    part = ids[i:i + 60]
+    rr = run("SELECT ?pol ?root WHERE { VALUES ?pol { " + " ".join("wd:" + x for x in part) + " } VALUES ?root { " + " ".join("wd:" + q for q, _ in RL) +
+             " } ?pol wdt:P140|wdt:P3075 ?r. ?r (wdt:P279|wdt:P361|wdt:P31)* ?root }") or []
+    for r in rr:
+        pol.setdefault(qid(v(r, "pol")), set()).add(qid(v(r, "root")))
+order = [q for q, _ in RL]
+out = {}
+for k, s_ in pol.items():
+    best = next(q for q in order if q in s_)
+    out[k] = dict(RL)[best]
+if out:
+    json.dump(out, open("atlas/data/polity_rel.json", "w", encoding="utf-8"), separators=(",", ":"))
+print("state cu religie:", len(out))
