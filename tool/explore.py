@@ -253,3 +253,27 @@ for k, (_, vs) in pol.items():
 if out:
     json.dump(out, open("atlas/data/polity_rel.json", "w", encoding="utf-8"), separators=(",", ":"))
 print("state cu religie:", len(out))
+
+# ---------- capitale (pentru cardurile conducătorilor) și portretele conducătorilor ----------
+meta = {"cap": {}, "img": {}}
+for i in range(0, len(ids), 150):
+    rr = run("SELECT ?pol ?c WHERE { VALUES ?pol { " + " ".join("wd:" + x for x in ids[i:i + 150]) + " } ?pol wdt:P36 ?cap. ?cap wdt:P625 ?c }") or []
+    for r in rr:
+        k = qid(v(r, "pol"))
+        if k in meta["cap"]:
+            continue
+        c = v(r, "c")
+        if c.startswith("Point("):
+            lo, la = c[6:-1].split()
+            meta["cap"][k] = [round(float(lo), 3), round(float(la), 3)]
+try:
+    RR = json.load(open("atlas/data/rulers.json"))
+    pq = sorted({r[2] for L in RR.values() for r in L})
+    for i in range(0, len(pq), 250):
+        rr = run("SELECT ?p ?img WHERE { VALUES ?p { " + " ".join("wd:" + x for x in pq[i:i + 250]) + " } ?p wdt:P18 ?img }") or []
+        for r in rr:
+            meta["img"].setdefault(qid(v(r, "p")), img(v(r, "img")))
+except Exception as e:
+    print("portrete:", e)
+json.dump(meta, open("atlas/data/rulers_meta.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+print("capitale:", len(meta["cap"]), "portrete:", len(meta["img"]))

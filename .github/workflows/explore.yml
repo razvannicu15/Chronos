@@ -27,7 +27,7 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add atlas/data/myth.json atlas/data/religions.json atlas/data/rulers_names.json atlas/data/offices.json atlas/data/polity_rel.json
+          git add atlas/data/myth.json atlas/data/religions.json atlas/data/rulers_names.json atlas/data/offices.json atlas/data/polity_rel.json atlas/data/rulers_meta.json
           git commit -m "Date Explorează din Wikidata [skip ci]" || echo "fără schimbări"
           git push
           gh workflow run web.yml -R "${{ github.repository }}" --ref main || true
