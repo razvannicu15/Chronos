@@ -661,7 +661,7 @@ const ximg=(f,w)=>f?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encod
 const xext=h=>h?`<a data-ext href="${esc(h)}" aria-label="Wikipedia">${ICO(IC.ext)}</a>`:"";
 const xhead=t=>`<div class="xh">${XS.page!=="home"?`<button class="ib" data-xb aria-label="${esc(L.xp.back)}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>`:""}<b>${esc(t)}</b></div>`;
 const XI={myth:'<circle cx="12" cy="7" r="3"/><circle cx="5.5" cy="18" r="2.5"/><circle cx="18.5" cy="18" r="2.5"/><path d="M12 10v3M12 13l-6 2.5M12 13l6 2.5"/>',rel:'<path d="M12 3v18M7 8h10"/>',rul:'<path d="M4 17l2-9 4 4 2-6 2 6 4-4 2 9zM4 20h16"/>'};
-function xgo(p,a){if(p==="relMap"){setRelMap(true).then(()=>{S.evOn=false;ls.set("evOn",0);setView("atlas");toast(L.xp.relHint)});return}XS.page=p;XS.arg=a||null;renderXp()}
+function xgo(p,a){if(p==="relMap"){setRelMap(true).then(()=>{S.evOn=false;ls.set("evOn",0);ls.set("hint_atlas",1);setView("atlas");toast(L.xp.relHint)});return}XS.page=p;XS.arg=a||null;renderXp()}
 function xBack(){const p=XS.page;if(p==="mythT")xgo("myth");else if(p==="relT")xgo("rel");else if(p==="rulT"||p==="offT")xgo("rul");else xgo("home")}
 xp.addEventListener("click",e=>{const b=e.target.closest("button,[data-xg]");if(!b)return;
  if(b.dataset.xb!==undefined)xBack();else if(b.dataset.xg){const[p,a]=b.dataset.xg.split("|");xgo(p,a)}});
