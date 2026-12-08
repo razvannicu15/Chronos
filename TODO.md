@@ -96,3 +96,5 @@ Nu: quiz, widget, partajare.
 - [ ] Domnii Țării Românești și Moldovei: Wikidata nu are funcțiile cu titulari; de găsit altă sursă.
 
 - [x] Conducători pe dinastii, atingere → hartă în anul domniei cu statul deschis; religii → hartă la apariție; mitologie ca arbore pe familii (părinți, frați, uniuni, copii) + „Pe hartă”.
+
+- [x] Zei: descriere scurtă + căutare (fără pastile). Conducători pe hartă: carduri cu portret la capitala statului (comutator în Setări).

@@ -17,7 +17,7 @@ const T={
 ro:{bc:"î.Hr.",mon:["ian","feb","mar","apr","mai","iun","iul","aug","sep","oct","noi","dec"],monF:["ianuarie","februarie","martie","aprilie","mai","iunie","iulie","august","septembrie","octombrie","noiembrie","decembrie"],
  cat:{war:"Războaie",pol:"Politică",sci:"Știință",cult:"Cultură",expl:"Explorări",rel:"Religie",nat:"Dezastre"},grp:{rul:"CONDUCĂTORI",war:"RĂZBOAIE",pol:"STATE & IMPERII",idea:"EPOCI",ppl:"OAMENI",ev:"EVENIMENTE"},
  eras:["Antichitatea timpurie","Antichitate","Evul Mediu","Epoca modernă timpurie","Epoca modernă","Epoca contemporană"],
- borders:"Granițe ≈",ents:"entități",loading:"Se încarcă granițele",onMap:"Pe hartă",save:"Salvează",saved:"Salvat",wiki:"Wikipedia",ctx:"În contextul",alive:"Contemporani",near:"În aceeași perioadă",
+ borders:"Granițe ≈",ents:"entități",loading:"Se încarcă granițele",onMap:"Pe hartă",findGod:"Caută un zeu…",rulMap:"Conducători pe hartă",rulMapS:"Card cu conducătorul, la capitala statului",save:"Salvează",saved:"Salvat",wiki:"Wikipedia",ctx:"În contextul",alive:"Contemporani",near:"În aceeași perioadă",
  person:"Personalitate",years:"ani",goStart:"Mergi la început",during:"Ce s-a întâmplat atunci",none:"Nimic în datele încărcate pentru acest interval.",fromWiki:"Din Wikipedia",fromWikiEn:"Din Wikipedia (în engleză)",offline:"Fără internet: se afișează rezumatul din Wikidata.",
  entity:"Entitate politică",partOf:"Parte din",stateNote:"Teritoriu aproximativ (Cliopatria · Seshat). Mută timeline-ul ca să vezi cum se schimbă granițele.",noState:"Teritoriu fără stat documentat în acest an (triburi, populații nomade sau date lipsă).",search:"Caută evenimente, oameni, state…",savedT:"Salvate",recent:"Văzute recent",noSaved:"Nimic salvat încă. Deschide un eveniment și apasă „Salvează”.",noRes:"Niciun rezultat.",onMapNow:"pe harta",
  settings:"Setări",look:"ASPECT",theme:"Temă",themes:["Lumină","Întuneric","Pergament","Auto"],lang:"Limbă",mapS:"HARTĂ",cities:"Orașe",citiesS:"Cu numele din epoca respectivă, unde se știu",rivers:"Râuri și lacuri",cards:"Bule cu evenimente",cardsS:"Card cu imagine și dată, legat de loc",
@@ -39,7 +39,7 @@ en:{bc:"BC",mon:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","No
  goTo:"Go to date",go:"Go",today:"Today",quick:[["Pyramids",-2560],["Classical Greece",-450],["Augustus",14],["Charlemagne",800],["Crusades",1150],["Renaissance",1500],["1600",1600],["Revolutions",1789],["1918",1918],["World War II",1942],["1989",1989]],
  added:n=>`Added ${n} events for this area`,dlStart:r=>`Downloading ${r} on Wi-Fi…`,
  intro:[["Welcome to World History","An atlas of world history: borders, cities and events change as you scroll through time."],["Three modes","Atlas – the political maps of every era. Events – what happened and where. Chronology – history read like a book, with the map beside it."],["Drag the timeline","The bottom bar is the dial of time. Drag left–right, pinch to zoom (down to days). ⏮ ⏭ jump to the previous or next event."],["Tap anything","Tap an event, a state or a timeline bar for details from Wikipedia. Tap the big year at the top to jump to a date."]],next:"Next",start:"Start",
- clusterTip:n=>`${n} events – zoom in`,offT:"Use offline",offS:"Download maps and data (about 60 MB) so the app works without internet",offOk:"Downloaded – works offline",offGet:"Download",offAgain:"Update",offFail:"Download did not finish – try again",demo:"Demo data",trS:"TRANSLATION",trOn:"Automatic translation",trOnS:"On the phone (Google ML Kit)",trReady:"Model installed",trBusy:"Downloading model…",trMissing:"Model downloads on Wi-Fi",trGet:"Download now",trErr:"Download failed:",translating:"Translating…",translated:"Machine-translated",trWait:"Translation is being prepared. Original text:",whoT:"WHO RULED THIS PLACE",rulT:"RULERS",whoBtn:"Show this place's history",whoLoad:"Searching all maps…",whoNone:"Nobody (unorganised territory)",modern:"Today's borders",todayT:d=>`TODAY, ${d}, IN HISTORY`,winner:"Winner",hint:{explore:"Explore: mythology, religions and rulers.",atlas:"Atlas: tap a country to see what it was and who else ruled the place. ⏮ ⏭ jump between maps.",events:"Events: tap a dot or a callout. ⏮ ⏭ jump to the previous/next event.",feed:"Chronology: scroll the list – the year and the map follow you."},tabs:["Map","Chronology","Explore"],ev:"Events",xp:{t:"Explore",myth:"Mythology",mythS:"Pantheons and family trees of the gods, with portraits",rel:"Religion",relS:"The great religions and their branches",rul:"Rulers",rulS:"Who ruled each state, with years",back:"Back",srch:"Search a state…",gods:n=>n+" gods",others:"Other gods in this mythology",rulN:n=>n+" rulers",note:"Tap a portrait to open Wikipedia.",none:"Data is not available yet. Check back after the next update.",par:"Parents",father:"father",mother:"mother",spouse:"Spouse",kids:"Children",all:"All gods",nobody:"—",relMap:"Map of religions",relMapS:"See on the map how religions spread; press ▶",unk:"Unknown",titles:"Titles",states:"States",relHint:"Press ▶ to watch religions spread",onMap:"On the map",founded:"appears in",dyn:"Unknown dynasty",tapMap:"Tap a ruler to see the state on the map during the reign"},prevSnap:"Previous map",nextSnap:"Next map",prevEv:"Previous event",nextEv:"Next event",cent:c=>{const n=Math.abs(c),sf=n%10===1&&n!==11?"st":n%10===2&&n!==12?"nd":n%10===3&&n!==13?"rd":"th";return `${n}${sf} century${c<0?" BC":""}`}}};
+ clusterTip:n=>`${n} events – zoom in`,offT:"Use offline",offS:"Download maps and data (about 60 MB) so the app works without internet",offOk:"Downloaded – works offline",offGet:"Download",offAgain:"Update",offFail:"Download did not finish – try again",demo:"Demo data",trS:"TRANSLATION",trOn:"Automatic translation",trOnS:"On the phone (Google ML Kit)",trReady:"Model installed",trBusy:"Downloading model…",trMissing:"Model downloads on Wi-Fi",trGet:"Download now",trErr:"Download failed:",translating:"Translating…",translated:"Machine-translated",trWait:"Translation is being prepared. Original text:",whoT:"WHO RULED THIS PLACE",rulT:"RULERS",whoBtn:"Show this place's history",whoLoad:"Searching all maps…",whoNone:"Nobody (unorganised territory)",modern:"Today's borders",todayT:d=>`TODAY, ${d}, IN HISTORY`,winner:"Winner",hint:{explore:"Explore: mythology, religions and rulers.",atlas:"Atlas: tap a country to see what it was and who else ruled the place. ⏮ ⏭ jump between maps.",events:"Events: tap a dot or a callout. ⏮ ⏭ jump to the previous/next event.",feed:"Chronology: scroll the list – the year and the map follow you."},tabs:["Map","Chronology","Explore"],ev:"Events",xp:{t:"Explore",myth:"Mythology",mythS:"Pantheons and family trees of the gods, with portraits",rel:"Religion",relS:"The great religions and their branches",rul:"Rulers",rulS:"Who ruled each state, with years",back:"Back",srch:"Search a state…",gods:n=>n+" gods",others:"Other gods in this mythology",rulN:n=>n+" rulers",note:"Tap a portrait to open Wikipedia.",none:"Data is not available yet. Check back after the next update.",par:"Parents",father:"father",mother:"mother",spouse:"Spouse",kids:"Children",all:"All gods",nobody:"—",relMap:"Map of religions",relMapS:"See on the map how religions spread; press ▶",unk:"Unknown",titles:"Titles",states:"States",relHint:"Press ▶ to watch religions spread",onMap:"On the map",findGod:"Find a god…",rulMap:"Rulers on the map",rulMapS:"A card with the ruler, at the capital",founded:"appears in",dyn:"Unknown dynasty",tapMap:"Tap a ruler to see the state on the map during the reign"},prevSnap:"Previous map",nextSnap:"Next map",prevEv:"Previous event",nextEv:"Next event",cent:c=>{const n=Math.abs(c),sf=n%10===1&&n!==11?"st":n%10===2&&n!==12?"nd":n%10===3&&n!==13?"rd":"th";return `${n}${sf} century${c<0?" BC":""}`}}};
 /* anul din antet rămâne pe un rând: micșorăm fontul dacă nu încape (și la font de sistem mărit) */
 function fitYear(){const y=$(".yr"),b=$("#bWhen"),top=b.parentElement;if(!y||!top)return;y.style.fontSize="";
  const room=top.clientWidth-[...top.children].filter(e=>e!==b).reduce((s,e)=>s+e.offsetWidth,0)-16;let fs=parseFloat(getComputedStyle(y).fontSize);
@@ -63,7 +63,7 @@ const PAL={light:["#E8D6B3","#C9DEBE","#D4CAE6","#F0C6B4","#E9D3E2","#E3DDAB","#
 /* ---------- stare ---------- */
 const S={t:ls.get("t",1656.5),ppy:ls.get("ppy",3),mode:ls.get("mode","2d"),themeSel:ls.get("theme","sepia"),theme:"light",lang:ls.get("lang","ro"),
  filt:new Set(ls.get("v",0)<2?Object.keys(CATC):ls.get("filt",Object.keys(CATC))),sel:null,selState:null,saved:new Set(ls.get("saved",[])),recent:ls.get("recent",[]),
- playing:false,speed:.5,cities:ls.get("cities",true),rivers:ls.get("rivers",true),cards:ls.get("cards",true),view:ls.get("view","atlas"),evOn:ls.get("evOn",ls.get("view","atlas")==="events"?1:0)==1,auto:ls.get("auto",true),tr:ls.get("tr",true),modern:ls.get("modern",false),native:false,ver:""};
+ playing:false,speed:.5,cities:ls.get("cities",true),rivers:ls.get("rivers",true),cards:ls.get("cards",true),view:ls.get("view","atlas"),rulOn:ls.get("rulOn",true),evOn:ls.get("evOn",ls.get("view","atlas")==="events"?1:0)==1,auto:ls.get("auto",true),tr:ls.get("tr",true),modern:ls.get("modern",false),native:false,ver:""};
 L=T[S.lang]||T.ro;document.documentElement.lang=S.lang;ls.set("v",2);
 
 /* ---------- date ---------- */
@@ -214,7 +214,7 @@ function buildLabels(){const pa=d3.geoPath(p2);labC=[];
   const pts=best.coordinates[0].map(c=>p2(c)).filter(Boolean);let mx=0,my=0;pts.forEach(p=>{mx+=p[0];my+=p[1]});mx/=pts.length;my/=pts.length;
   let sxx=0,syy=0,sxy=0;pts.forEach(p=>{const dx=p[0]-mx,dy=p[1]-my;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy});
   let ang=.5*Math.atan2(2*sxy,sxx-syy)*180/Math.PI;ang=clamp(ang,-32,32);const elong=Math.sqrt((sxx+syy+Math.sqrt((sxx-syy)**2+4*sxy*sxy))/(sxx+syy-Math.sqrt((sxx-syy)**2+4*sxy*sxy)+1e-9));
-  labC.push({n:pName(f.properties),c:d3.geoCentroid(best),a,ang:elong>1.6?ang:0,len:Math.sqrt(sxx/pts.length+syy/pts.length)*2.2})}
+  labC.push({f,q:f.properties.qid,n:pName(f.properties),c:d3.geoCentroid(best),a,ang:elong>1.6?ang:0,len:Math.sqrt(sxx/pts.length+syy/pts.length)*2.2})}
  labC.sort((a,b)=>b.a-a.a)}
 
 /* ---------- fizic (râuri, lacuri, mări) ---------- */
@@ -250,12 +250,29 @@ function placeUI(){if(!W)return;
  for(const v of rest){const key=Math.round(v.x/30)+":"+Math.round(v.y/30);const c=cells.get(key);if(c){c.n++;continue}const o={...v,n:1};cells.set(key,o);dots.push(o)}
  for(const c of cards)boxes.push([c.x-7,c.y-7,c.x+7,c.y+7]);
  /* 5. state */
+ /* carduri conducători, la capitală */
+ const rcards=[];if(S.rulOn&&RULD&&RMETA&&S.view!=="feed"){const yy=yKey(),maxR=phone?(evOn?1:3):(evOn?3:8);
+  for(const Lb of labC){if(rcards.length>=maxR)break;const L0=RULD[Lb.q],cps=RMETA.cap[Lb.q];if(!L0||!cps||!cps.length)continue;const cp=capAt(cps,yy);let r=null;for(const x of L0)if(x[0]<=yy&&(x[1]==null?x[0]>=yy-1:yy<x[1]+(x[1]===x[0]?1:0)))r=x;if(!r)continue;
+   const p=scr(cp);if(!p||p[0]<0||p[0]>W||p[1]<54||p[1]>H)continue;let placed=null;
+   for(const dist of [26,56]){for(const [dx,dy] of dirs){const cx=p[0]+dx*dist,cy=p[1]+dy*dist*.8;const l=dx>0?cx:dx<0?cx-CW:cx-CW/2,t=dy>0?cy:dy<0?cy-CH:cy-CH/2;const b=[l-4,t-4,l+CW+4,t+CH+4];
+     if(l<4||t<54||l+CW>W-4||t+CH>H-4||hit(b,boxes))continue;placed={l,t,b};break}if(placed)break}
+   if(placed){boxes.push(placed.b);boxes.push([p[0]-6,p[1]-6,p[0]+6,p[1]+6]);rcards.push({r,Lb,p,p0:cp,...placed})}}}
+ const rkeep=new Set(),rbox=$("#cards");
+ for(const c of rcards){const id="rc:"+c.Lb.q+":"+c.r[2];rkeep.add(id);let el=cardEls.get(id);
+  if(!el){el=document.createElement("button");el.className="card rcard";const im=RMETA.img[c.r[2]];const nmR=S.lang==="ro"&&c.r[4]?c.r[4]:c.r[3];
+   el.innerHTML=`${im?`<img alt="" loading="lazy" src="${esc("https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(im)+"?width=120")}">`:`<div class="ph"><i></i></div>`}<div><b>♔ ${esc(fmtY(c.r[0])+(c.r[1]!=null&&c.r[1]!==c.r[0]?" – "+fmtY(c.r[1]):""))}</b><span>${esc(nmR)}</span></div><em class="rpin"></em>`;
+   const img=el.querySelector("img");if(img)img.onerror=()=>{img.outerHTML=`<div class="ph"><i></i></div>`};
+   const f=c.Lb.f,cp=[c.p0[0],c.p0[1]];el.onclick=()=>openState(f,cp);rbox.appendChild(el);cardEls.set(id,el)}
+  el.style.width=CW+"px";el.style.transform=`translate(${c.l}px,${c.t}px)`;const pin=el.querySelector(".rpin");pin.style.left=(c.p[0]-c.l-5)+"px";pin.style.top=(c.p[1]-c.t-5)+"px"}
+ for(const [id,el] of cardEls)if(id.startsWith("rc:")&&!rkeep.has(id)){el.remove();cardEls.delete(id)}
  const stOut=[];for(const Lb of labC){if(stOut.length>(phone?(evOn?28:45):(evOn?60:90)))break;const ap=Lb.a*k*k;if(ap<700)continue;const p=scr(Lb.c);if(!p)continue;
   const fs=clamp(Math.sqrt(ap)*.06,11,phone?19:23),sp=fs*(ap>40000?.36:.16),fitW=Math.max(Lb.len*k*2.5,84);let lines=[Lb.n],wd=Lb.n.length*(fs*.7+sp),hh=fs*1.25;
   if(wd>fitW&&ap<30000){const w=Lb.n.split(" ");if(w.length<2)continue;let best=null;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(" "),b=w.slice(i).join(" "),m=Math.max(a.length,b.length);if(!best||m<best[2])best=[a,b,m]}
    const w2=best[2]*(fs*.7+sp);if(w2>fitW)continue;lines=[best[0],best[1]];wd=w2;hh=fs*2.4}const ang=S.mode==="2d"?Lb.ang:0,ra=Math.abs(ang)*Math.PI/180;
   const bw=wd*Math.cos(ra)+hh*Math.sin(ra),bh=wd*Math.sin(ra)+hh*Math.cos(ra);{const nx=clamp(p[0],bw/2+4,W-bw/2-4);if(Math.abs(nx-p[0])<bw*.55)p[0]=nx}const b=[p[0]-bw/2,p[1]-bh/2,p[0]+bw/2,p[1]+bh/2];
-  if(b[0]<2||b[2]>W-2||b[1]<52||b[3]>H-2||hit(b,boxes))continue;boxes.push(b);stOut.push({x:p[0],y:p[1],n:Lb.n,lines,fs,sp,ang:lines.length>1?0:ang})}
+  if(b[0]<2||b[2]>W-2||b[1]<52||b[3]>H-2||hit(b,boxes))continue;let rn=null;if(false){const L0=RULD[Lb.q],yy=yKey();if(L0){let best=null;for(const r of L0){if(r[0]<=yy&&(r[1]==null?r[0]>=yy-1:yy<r[1]+(r[1]===r[0]?1:0)))best=r}if(best)rn=S.lang==="ro"&&best[4]?best[4]:best[3]}}
+  if(rn){const rb=[p[0]-rn.length*3.3-4,b[3],p[0]+rn.length*3.3+4,b[3]+15];if(!hit(rb,boxes)){boxes.push(rb)}else rn=null}
+  boxes.push(b);stOut.push({rn,x:p[0],y:p[1],n:Lb.n,lines,fs,sp,ang:lines.length>1?0:ang})}
  /* 4. mări */
  const seaOut=[];if(phys){const lim=k<1.4?0:k<2.4?1:k<4?2:3;for(const s of phys.seas){if(s[4]>lim)continue;const p=scr([s[2],s[3]]);if(!p)continue;const txt=S.lang==="ro"?s[1]:s[0];const fs=s[4]===0?13:11.5,wd=txt.length*fs*.66;const b=[p[0]-wd/2,p[1]-10,p[0]+wd/2,p[1]+8];if(b[0]<0||b[2]>W||b[1]<50||hit(b,boxes))continue;boxes.push(b);seaOut.push({x:p[0],y:p[1],t:txt,fs})}}
  /* 6. orașe */
@@ -265,7 +282,8 @@ function placeUI(){if(!W)return;
    const wd=label.length*7.6+12,b=[p[0]-5,p[1]-10,p[0]+wd,p[1]+10];if(hit(b,boxes))continue;boxes.push(b);ctOut.push({x:p[0],y:p[1],n:label,cap:c.links>140})}}
  /* desen */
  gSeaL.selectAll("text").data(seaOut).join("text").attr("class","sea").attr("x",d=>d.x).attr("y",d=>d.y).style("font-size",d=>d.fs+"px").text(d=>d.t);
- gStL.selectAll("text").data(stOut).join("text").attr("class","sl").attr("transform",d=>`translate(${d.x},${d.y}) rotate(${d.ang})`).attr("dy","0.35em").style("font-size",d=>d.fs+"px").style("letter-spacing",d=>d.sp+"px").each(function(d){const t=d3.select(this).text(null);if(d.lines.length<2){t.text(d.n);return}d.lines.forEach((l,i)=>t.append("tspan").attr("x",0).attr("dy",i?"1.15em":"-0.22em").text(l))});
+ gStL.selectAll("text").data(stOut).join("text").attr("class","sl").attr("transform",d=>`translate(${d.x},${d.y}) rotate(${d.ang})`).attr("dy","0.35em").style("font-size",d=>d.fs+"px").style("letter-spacing",d=>d.sp+"px").each(function(d){const t=d3.select(this).text(null);if(d.lines.length<2)t.append("tspan").attr("x",0).text(d.n);else d.lines.forEach((l,i)=>t.append("tspan").attr("x",0).attr("dy",i?"1.15em":"-0.22em").text(l));
+  if(d.rn)t.append("tspan").attr("class","rn").attr("x",0).attr("dy",d.lines.length>1?"1.25em":"1.35em").style("font-size",Math.max(11,d.fs*.72)+"px").style("letter-spacing","0").text("♔ "+d.rn)});
  const cg=gCt.selectAll("g").data(ctOut).join(en=>{const x=en.append("g");x.append("circle").attr("r",3.2);x.append("text").attr("x",7).attr("dy","0.35em");return x});
  cg.attr("class",d=>"ct"+(d.cap?" cap":"")).attr("transform",d=>`translate(${d.x},${d.y})`).select("text").text(d=>d.n);
  gLdr.selectAll("path").data(cards).join("path").attr("class",d=>"ldr"+(d.e===S.sel?" on":"")).attr("d",d=>{const bx=clamp(d.x,d.l+10,d.l+CW-10),by=clamp(d.y,d.t,d.t+CH);return `M${d.x},${d.y}L${bx},${by}`});
@@ -286,7 +304,7 @@ function placeUI(){if(!W)return;
    const img=el.querySelector("img");if(img)img.onerror=()=>{img.outerHTML=`<div class="ph"><i style="background:${CATC[c.e.cat]}"></i></div>`};
    el.onclick=()=>openItem(c.e,false);box.appendChild(el);cardEls.set(c.e.id,el)}
   el.style.width=CW+"px";el.style.transform=`translate(${c.l}px,${c.t}px)`;el.classList.toggle("on",c.e===S.sel)}
- for(const [id,el] of cardEls)if(!keep.has(id)){el.remove();cardEls.delete(id)}}
+ for(const [id,el] of cardEls)if(!id.startsWith("rc:")&&!keep.has(id)){el.remove();cardEls.delete(id)}}
 svg.on("click",()=>{if(S.selState){S.selState=null;gSt.selectAll("path").classed("on",false)}});
 
 /* =====================================================================
@@ -472,7 +490,9 @@ $("#shBody").onclick=e=>{const ry=e.target.closest(".ri[data-y]");if(ry&&!e.targ
 
 
 /* ---------- conducători (Wikidata) ---------- */
-let RUL=null;const rulers=()=>RUL||(RUL=fetch("data/rulers.json").then(r=>r.ok?r.json():{}).catch(()=>({})));
+const capAt=(L,y)=>{if(typeof L[0]==="number")return L;let b=L.find(c=>(c[2]==null||c[2]<=y)&&(c[3]==null||y<=c[3])&&(c[2]!=null||c[3]!=null));return b||L.find(c=>c[2]==null&&c[3]==null)||L[0]};
+let RUL=null,RULD=null,RMETA=null;fetch("data/rulers_meta.json").then(r=>r.ok?r.json():null).then(d=>{RMETA=d;schedule()}).catch(()=>{});
+const rulers=()=>RUL||(RUL=fetch("data/rulers.json").then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>(RULD=d,schedule(),d)));
 let PPQ=null;
 function rulLine(r){return fmtY(r.s)+(r.e0!=null&&r.e0!==r.s?" – "+fmtY(r.e0):"")}
 async function loadRulers(pr){S.selRul=null;const R=(await rulers())[pr.qid];const key=pr.NAME;
@@ -582,7 +602,7 @@ const sw=(id,on,t,s)=>`<div class="row"><div class="t"><b>${t}</b>${s?`<small>${
 function renderSet(){$("#setT").textContent=L.settings;const ths=["light","dark","sepia","auto"];
  let h=`<div class="grp">${L.look}</div><div class="seg" id="segTh">${ths.map((t,i)=>`<button data-th="${t}" aria-pressed="${S.themeSel===t}">${L.themes[i]}</button>`).join("")}</div>
  <div class="seg" id="segLg" style="margin-top:8px"><button data-lg="ro" aria-pressed="${S.lang==="ro"}">Română</button><button data-lg="en" aria-pressed="${S.lang==="en"}">English</button></div>
- <div class="grp">${L.mapS}</div>${sw("cities",S.cities,L.cities,L.citiesS)}${sw("rivers",S.rivers,L.rivers)}${sw("cards",S.cards,L.cards,L.cardsS)}
+ <div class="grp">${L.mapS}</div>${sw("cities",S.cities,L.cities,L.citiesS)}${sw("rivers",S.rivers,L.rivers)}${sw("cards",S.cards,L.cards,L.cardsS)}${sw("rulOn",S.rulOn,L.xp.rulMap,L.xp.rulMapS)}
  ${S.native?`<div class="grp">${L.trS}</div>${sw("tr",S.tr,L.trOn,L.trOnS)}<div class="row"><div class="t"><small>${TR.ready?L.trReady:TR.busy?L.trBusy:TR.err&&TR.err!=="wifi"?esc(L.trErr+" "+TR.err.slice(0,160)):L.trMissing}</small></div>${!TR.ready&&!TR.busy?`<button class="pkb" data-trdl="1">${ICO(IC.dl)}${L.trGet}</button>`:TR.busy?`<span class="spin"></span>`:`<span class="pkb ok">${ICO(IC.ok)}</span>`}</div>`:""}
  <div class="grp">${L.off}</div>
  <div class="pk"><div class="t"><b>${L.incl}</b><small>${fmtN(EV.filter(e=>!e.src).length)} ${L.ev}, ${L.inclS}</small></div><span class="pkb ok">${ICO(IC.ok)}</span></div>`;
@@ -601,7 +621,7 @@ $("#setB").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.th){S.themeSel=b.dataset.th;ls.set("theme",S.themeSel);applyTheme();renderSet()}
  else if(b.dataset.off){offlineAll()}
  else if(b.dataset.lg){S.lang=b.dataset.lg;ls.set("lang",S.lang);L=T[S.lang];document.documentElement.lang=S.lang;relabel();renderSet()}
- else if(b.dataset.sw){const k=b.dataset.sw;S[k]=!S[k];ls.set(k,S[k]);b.setAttribute("aria-checked",S[k]);if(k==="rivers")drawPhys();if(k==="tr"){TR.done.clear();if(S.tr)schedule()}if(k==="auto"&&S.native)fetch("/api/settings?auto="+(S.auto?1:0),{method:"POST"}).catch(()=>{});schedule()}
+ else if(b.dataset.sw){const k=b.dataset.sw;S[k]=!S[k];ls.set(k,S[k]);b.setAttribute("aria-checked",S[k]);if(k==="rivers")drawPhys();if(k==="rulOn"&&S.rulOn)rulers();if(k==="tr"){TR.done.clear();if(S.tr)schedule()}if(k==="auto"&&S.native)fetch("/api/settings?auto="+(S.auto?1:0),{method:"POST"}).catch(()=>{});schedule()}
  else if(b.dataset.dl)downloadPack(b.dataset.dl);
  else if(b.dataset.dlr){for(const p of PK.man.packs)if(p.r===b.dataset.dlr&&!PK.inst[p.id])await downloadPack(p.id,true);renderSet()}
  else if(b.dataset.delr){if(b.dataset.confirm){for(const p of PK.man.packs)if(p.r===b.dataset.delr&&PK.inst[p.id]){await api("/api/packs/delete?id="+p.id,{method:"POST"}).catch(()=>{});PK.loaded.delete(p.id)}await refreshPacks();renderSet()}else{b.dataset.confirm=1;b.classList.remove("ok");b.innerHTML=ICO(IC.tr)+L.del}}
@@ -726,7 +746,11 @@ function drawFam(c,focus){const box=$("#xfam");if(!box)return;const N=new Map(c.
  const card=({k,x,y,big})=>{const n=N.get(k);const w=xwiki(n[4],n[5]);const t=y===R0&&pa.length?(k===P.f?X.father:X.mother):"";
   return `<button class="fn${big?" on":""}" data-fq="${k}" style="left:${x}px;top:${y}px"><span class="ph">${n[3]?`<img src="${esc(ximg(n[3],big?200:120))}" alt="" loading="lazy" onerror="this.remove()">`:""}<span>${esc(nmx(n).charAt(0))}</span></span><b>${esc(nmx(n))}</b>${t?`<small>${esc(t)}</small>`:""}${big&&w?`<a class="fw" data-ext href="${esc(w)}">${ICO(IC.ext)}Wikipedia</a>`:""}</button>`};
  box.innerHTML=`<div class="ftree"><div class="fcan" style="width:${Wd}px;height:${H}px"><svg width="${Wd}" height="${H}" aria-hidden="true">${ln}</svg>${pos.map(card).join("")}</div></div>`+
-  `<div class="fs"><div class="secT">${esc(X.all)}</div><div class="fa">${c.n.slice().sort((a,b)=>nmx(a).localeCompare(nmx(b))).map(n=>`<button data-fq="${n[0]}" class="${n[0]===f?"on":""}">${esc(nmx(n))}</button>`).join("")}</div></div>`;
+  `<input class="xs" id="fsr" list="fdl" placeholder="${esc(X.findGod)}" autocomplete="off"><datalist id="fdl">${c.n.map(n=>`<option value="${esc(nmx(n))}">`).join("")}</datalist>`;
+ const fn=N.get(f),de=S.lang==="ro"?(fn[8]||fn[7]||""):(fn[7]||fn[8]||"");
+ box.insertAdjacentHTML("afterbegin",`<div class="fdesc"><b>${esc(nmx(fn))}</b><p id="fdp">${esc(de?de.charAt(0).toUpperCase()+de.slice(1):"")}</p></div>`);
+ if(de&&S.lang==="ro"&&!fn[8]&&canTr()&&!S.native)mtWeb([de]).then(r=>{const p=$("#fdp");if(p&&r&&r[0])p.textContent=r[0].charAt(0).toUpperCase()+r[0].slice(1)}).catch(()=>{});
+ const inp=$("#fsr");inp.onchange=()=>{const v=inp.value.trim().toLowerCase();const n=c.n.find(n=>nmx(n).toLowerCase()===v)||c.n.find(n=>nmx(n).toLowerCase().startsWith(v));if(n)drawFam(c,n[0])};
  const tr=box.querySelector(".ftree");tr.scrollLeft=Math.max(0,cx-tr.clientWidth/2);
  box.querySelectorAll(".ph img").forEach(i=>i.onload=()=>i.nextElementSibling&&i.nextElementSibling.remove());
  box.onclick=e=>{if(e.target.closest("a"))return;const b=e.target.closest("[data-fq]");if(b&&b.dataset.fq!==f){drawFam(c,b.dataset.fq);box.scrollTop=0}}}
@@ -790,5 +814,5 @@ async function offlineAll(){if(OFF.busy)return;const idx=await clioIdx();const u
  if(S.native){await refreshPacks();for(const id of Object.keys(PK.inst))loadPack(id);if(Object.keys(PK.prog).length)pollPacks()}
  if(S.view==="feed")renderFeed();
  if(!ls.get("intro",0))showIntro();
- schedule()})();
+ if(S.rulOn)rulers();schedule()})();
 }
