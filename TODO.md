@@ -98,3 +98,5 @@ Nu: quiz, widget, partajare.
 - [x] Conducători pe dinastii, atingere → hartă în anul domniei cu statul deschis; religii → hartă la apariție; mitologie ca arbore pe familii (părinți, frați, uniuni, copii) + „Pe hartă”.
 
 - [x] Zei: descriere scurtă + căutare (fără pastile). Conducători pe hartă: carduri cu portret la capitala statului (comutator în Setări).
+
+- [x] Hartă cu straturi (State / Religii / Mitologii) + comutatoare Evenimente, Conducători, Granițele de azi; Explorează scos din taburi; mitologii ca carduri pe hartă → arbore.
