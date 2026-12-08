@@ -187,8 +187,8 @@ for oid, en, ro, labels in OFF:
     poss = direct + [qid(v(r, "pos")) for r in (pr or []) if int(v(r, "n") or 0) >= 3]
     if not poss:
         print(oid, "fără funcție"); continue
-    hr = run("SELECT ?p ?s ?e ?en ?ro ?a WHERE { VALUES ?pos { " + " ".join("wd:" + x for x in poss) + " } ?p p:P39 ?st. ?st ps:P39 ?pos. "
-             "OPTIONAL{?st pq:P580 ?s} OPTIONAL{?st pq:P582 ?e} OPTIONAL{?p wdt:P570 ?dd} "
+    hr = run("SELECT ?p ?s ?e ?en ?ro ?a ?fen ?fro WHERE { VALUES ?pos { " + " ".join("wd:" + x for x in poss) + " } ?p p:P39 ?st. ?st ps:P39 ?pos. "
+             "OPTIONAL{?st pq:P580 ?s} OPTIONAL{?st pq:P582 ?e} OPTIONAL{?p wdt:P570 ?dd} OPTIONAL{?p wdt:P53 ?fam. ?fam rdfs:label ?fen FILTER(LANG(?fen)='en') OPTIONAL{?fam rdfs:label ?fro FILTER(LANG(?fro)='ro')}} "
              "OPTIONAL{?p rdfs:label ?en FILTER(LANG(?en)='en')} OPTIONAL{?p rdfs:label ?ro FILTER(LANG(?ro)='ro')} "
              "OPTIONAL{?a schema:about ?p; schema:isPartOf <https://en.wikipedia.org/>} }") or []
     seen, L = {}, []
@@ -202,7 +202,7 @@ for oid, en, ro, labels in OFF:
         if k in seen:
             continue
         seen[k] = 1
-        L.append([s, year(v(r, "e")), p, v(r, "en"), v(r, "ro"), wiki(v(r, "a"))])
+        L.append([s, year(v(r, "e")), p, v(r, "en"), v(r, "ro"), wiki(v(r, "a")), v(r, "fen"), v(r, "fro")])
     L.sort(key=lambda x: (x[0], x[2]))
     if len(L) >= 5:
         offices.append({"id": oid, "en": en, "ro": ro, "l": L})
