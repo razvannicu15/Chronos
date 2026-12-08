@@ -257,15 +257,14 @@ print("state cu religie:", len(out))
 # ---------- capitale (pentru cardurile conducătorilor) și portretele conducătorilor ----------
 meta = {"cap": {}, "img": {}}
 for i in range(0, len(ids), 150):
-    rr = run("SELECT ?pol ?c WHERE { VALUES ?pol { " + " ".join("wd:" + x for x in ids[i:i + 150]) + " } ?pol wdt:P36 ?cap. ?cap wdt:P625 ?c }") or []
+    rr = run("SELECT ?pol ?c ?s ?e WHERE { VALUES ?pol { " + " ".join("wd:" + x for x in ids[i:i + 150]) + " } ?pol p:P36 ?st. ?st ps:P36 ?cap. ?cap wdt:P625 ?c. OPTIONAL{?st pq:P580 ?s} OPTIONAL{?st pq:P582 ?e} }") or []
     for r in rr:
-        k = qid(v(r, "pol"))
-        if k in meta["cap"]:
-            continue
-        c = v(r, "c")
+        k = qid(v(r, "pol")); c = v(r, "c")
         if c.startswith("Point("):
             lo, la = c[6:-1].split()
-            meta["cap"][k] = [round(float(lo), 3), round(float(la), 3)]
+            e = [round(float(lo), 3), round(float(la), 3), year(v(r, "s")), year(v(r, "e"))]
+            L_ = meta["cap"].setdefault(k, [])
+            if e not in L_: L_.append(e)
 try:
     RR = json.load(open("atlas/data/rulers.json"))
     pq = sorted({r[2] for L in RR.values() for r in L})
