@@ -217,9 +217,15 @@ ids = json.load(open("atlas/maps/clio/index.json"))["ids"]
 pol, vals = {}, set()
 for i in range(0, len(ids), 150):
     part = ids[i:i + 150]
-    rr = run("SELECT ?pol ?r WHERE { VALUES ?pol { " + " ".join("wd:" + x for x in part) + " } ?pol wdt:P140|wdt:P3075 ?r }") or []
+    rr = run("SELECT ?pol ?r ?o WHERE { VALUES ?pol { " + " ".join("wd:" + x for x in part) + " } { ?pol wdt:P3075 ?r BIND(1 AS ?o) } UNION { ?pol wdt:P140 ?r BIND(0 AS ?o) } }") or []
     for r in rr:
-        pol.setdefault(qid(v(r, "pol")), set()).add(qid(v(r, "r"))); vals.add(qid(v(r, "r")))
+        k = qid(v(r, "pol")); o = v(r, "o") == "1"
+        cur = pol.setdefault(k, [False, set()])
+        if o and not cur[0]:
+            cur[0], cur[1] = True, set()
+        if o == cur[0]:
+            cur[1].add(qid(v(r, "r")))
+        vals.add(qid(v(r, "r")))
 print("valori religie:", len(vals), flush=True)
 anc = {}
 vl = sorted(vals)
@@ -228,13 +234,20 @@ for i in range(0, len(vl), 40):
              " } ?r (wdt:P279|wdt:P361)* ?root }") or []
     for r in rr:
         anc.setdefault(qid(v(r, "r")), set()).add(qid(v(r, "root")))
-pol = {k: set().union(*[anc.get(x, set()) for x in s_]) for k, s_ in pol.items()}
-pol = {k: s_ for k, s_ in pol.items() if s_}
-order = [q for q, _ in RL]
+code = dict((q, c) for q, c in reversed(RL))
+FAM = {"cat": "chr", "ort": "chr", "pro": "chr", "chr": "chr", "sun": "isl", "shi": "isl", "isl": "isl"}
 out = {}
-for k, s_ in pol.items():
-    best = next(q for q in order if q in s_)
-    out[k] = next(c for q, c in RL if q == best)
+for k, (_, vs) in pol.items():
+    picks = set()
+    for x in vs:
+        a = anc.get(x, set())
+        c = next((code[q] for q, _ in RL if q in a), None)
+        if c: picks.add(c)
+    if not picks: continue
+    fams = {FAM.get(c, c) for c in picks}
+    if len(fams) > 1: continue  # religie mixtă: nu ghicim
+    specific = [c for c in picks if c not in ("chr", "isl")]
+    out[k] = specific[0] if len(specific) == 1 else (next(iter(fams)) if len(specific) != 1 else specific[0])
 if out:
     json.dump(out, open("atlas/data/polity_rel.json", "w", encoding="utf-8"), separators=(",", ":"))
 print("state cu religie:", len(out))
