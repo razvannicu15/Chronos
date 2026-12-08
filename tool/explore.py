@@ -64,6 +64,17 @@ CULT = [
     ("slavic", "Slavic", "Mitologia slavă", "#7B5EA7", cls("Q4436935")),
 ]
 MAXN = 48
+EXTRA = {
+ "slavic": [("Dazhbog","Svarog","f"),("Svarozhich|Svarožič","Svarog","f"),("Perun","Mokosh|Mokoš","s"),("Jarilo|Yarilo","Perun","f"),("Morana|Marzanna","Perun","f"),("Jarilo|Yarilo","Morana|Marzanna","s"),("Dodola","Perun","s"),("Veles","Perun","b")],
+ "celtic": [("Brigid","Dagda","f"),("Aengus","Dagda","f"),("Aengus","Boann","m"),("Dagda","Boann","s"),("Dagda","Morrígan","s"),("Dagda","Elatha","f"),("Ogma","Elatha","f"),("Bres","Elatha","f"),("Bres","Ériu","m"),
+            ("Lugh","Cian","f"),("Lugh","Ethniu","m"),("Ethniu","Balor","f"),("Cian","Dian Cecht","f"),("Miach","Dian Cecht","f"),("Airmed","Dian Cecht","f"),("Manannán mac Lir","Lir","f"),("Dagda","Ogma","b")],
+ "aztec": [("Huitzilopochtli","Coatlicue","m"),("Coyolxauhqui","Coatlicue","m"),("Centzon Huītznāhua|Centzon Huitznahua","Coatlicue","m"),("Quetzalcoatl","Tonacatecuhtli","f"),("Quetzalcoatl","Tonacacihuatl","m"),
+           ("Tezcatlipoca","Tonacatecuhtli","f"),("Xipe Totec","Tonacatecuhtli","f"),("Huitzilopochtli","Tonacatecuhtli","f"),("Tonacatecuhtli","Tonacacihuatl","s"),("Ometecuhtli","Omecihuatl","s"),("Tlaloc","Chalchiuhtlicue","s"),
+           ("Mictlantecuhtli","Mictecacihuatl","s"),("Xochipilli","Xochiquetzal","b"),("Cinteotl|Centeotl","Tlazolteotl","m")],
+ "mesop": [("Anu","Antu","s"),("Enlil","Anu","f"),("Enki|Ea","Anu","f"),("Enki|Ea","Nammu","m"),("Nanna|Sin","Enlil","f"),("Nanna|Sin","Ninlil","m"),("Enlil","Ninlil","s"),("Inanna|Ishtar","Nanna|Sin","f"),("Inanna|Ishtar","Ningal","m"),
+           ("Utu|Shamash","Nanna|Sin","f"),("Utu|Shamash","Ningal","m"),("Nanna|Sin","Ningal","s"),("Ereshkigal","Nanna|Sin","f"),("Marduk","Enki|Ea","f"),("Marduk","Damkina","m"),("Enki|Ea","Damkina","s"),("Nabu","Marduk","f"),
+           ("Marduk","Zarpanit|Sarpanit","s"),("Ninurta","Enlil","f"),("Nergal","Enlil","f"),("Nergal","Ereshkigal","s"),("Inanna|Ishtar","Dumuzid","s")],
+}
 
 
 def node(r):
@@ -82,8 +93,22 @@ for cid, en, ro, col, cond in CULT:
             nodes[k] = node(r)
     top = dict(list(nodes.items())[:MAXN])
     ids = " ".join("wd:" + k for k in top)
-    er = run("SELECT ?d ?p ?t WHERE { VALUES ?d { " + ids + " } { ?d wdt:P22 ?p. BIND('f' AS ?t) } UNION { ?d wdt:P25 ?p. BIND('m' AS ?t) } UNION { ?d wdt:P26 ?p. BIND('s' AS ?t) } }") or []
+    er = run("SELECT ?d ?p ?t WHERE { VALUES ?d { " + ids + " } { ?d wdt:P22 ?p. BIND('f' AS ?t) } UNION { ?d wdt:P25 ?p. BIND('m' AS ?t) } UNION { ?d wdt:P26 ?p. BIND('s' AS ?t) } UNION { ?d wdt:P3373 ?p. BIND('b' AS ?t) } }") or []
     edges = {(qid(v(r, "d")), qid(v(r, "p")), v(r, "t")) for r in er}
+    # relații bine cunoscute care lipsesc din Wikidata (după etichetele în engleză)
+    lab = {}
+    for k, n in nodes.items():
+        for nm_ in (n[1], n[1].removeprefix("The ")):
+            lab.setdefault(nm_.lower(), k)
+    def fq(name):
+        for nm_ in name.split("|"):
+            if nm_.lower() in lab: return lab[nm_.lower()]
+    for a, b_, t_ in EXTRA.get(cid, []):
+        qa, qb = fq(a), fq(b_)
+        if qa and qb and qa != qb:
+            edges.add((qa, qb, t_))
+            for q_ in (qa, qb):
+                if q_ not in top: top[q_] = nodes[q_]
     extra = {p for _, p, _ in edges if p not in top}
     if extra:
         xr = run("SELECT ?d ?en ?ro ?den ?dro ?img ?aen ?aro ?sl WHERE { VALUES ?d { " + " ".join("wd:" + k for k in extra) + " } ?d wikibase:sitelinks ?sl. " + INFO + "}") or []
