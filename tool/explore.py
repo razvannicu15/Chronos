@@ -44,6 +44,7 @@ def year(s):
 
 
 INFO = ("OPTIONAL{?d rdfs:label ?en FILTER(LANG(?en)='en')} OPTIONAL{?d rdfs:label ?ro FILTER(LANG(?ro)='ro')} "
+        "OPTIONAL{?d schema:description ?den FILTER(LANG(?den)='en')} OPTIONAL{?d schema:description ?dro FILTER(LANG(?dro)='ro')} "
         "OPTIONAL{?d wdt:P18 ?img} OPTIONAL{?aen schema:about ?d; schema:isPartOf <https://en.wikipedia.org/>} "
         "OPTIONAL{?aro schema:about ?d; schema:isPartOf <https://ro.wikipedia.org/>} ")
 
@@ -66,12 +67,12 @@ MAXN = 48
 
 
 def node(r):
-    return [qid(v(r, "d")), v(r, "en"), v(r, "ro"), img(v(r, "img")), wiki(v(r, "aen")), wiki(v(r, "aro")), int(v(r, "sl") or 0)]
+    return [qid(v(r, "d")), v(r, "en"), v(r, "ro"), img(v(r, "img")), wiki(v(r, "aen")), wiki(v(r, "aro")), int(v(r, "sl") or 0), v(r, "den"), v(r, "dro")]
 
 
 myth = []
 for cid, en, ro, col, cond in CULT:
-    rows = run("SELECT ?d ?en ?ro ?img ?aen ?aro ?sl WHERE { " + cond + " ?d wikibase:sitelinks ?sl FILTER(?sl>=5) " + INFO + "} ORDER BY DESC(?sl) LIMIT 600")
+    rows = run("SELECT ?d ?en ?ro ?den ?dro ?img ?aen ?aro ?sl WHERE { " + cond + " ?d wikibase:sitelinks ?sl FILTER(?sl>=5) " + INFO + "} ORDER BY DESC(?sl) LIMIT 600")
     if not rows:
         print(cid, "fără rezultate"); continue
     nodes = {}
@@ -85,7 +86,7 @@ for cid, en, ro, col, cond in CULT:
     edges = {(qid(v(r, "d")), qid(v(r, "p")), v(r, "t")) for r in er}
     extra = {p for _, p, _ in edges if p not in top}
     if extra:
-        xr = run("SELECT ?d ?en ?ro ?img ?aen ?aro ?sl WHERE { VALUES ?d { " + " ".join("wd:" + k for k in extra) + " } ?d wikibase:sitelinks ?sl. " + INFO + "}") or []
+        xr = run("SELECT ?d ?en ?ro ?den ?dro ?img ?aen ?aro ?sl WHERE { VALUES ?d { " + " ".join("wd:" + k for k in extra) + " } ?d wikibase:sitelinks ?sl. " + INFO + "}") or []
         for r in xr:
             k = qid(v(r, "d"))
             if k not in top and v(r, "en") and int(v(r, "sl") or 0) >= 10:
@@ -118,7 +119,7 @@ for root in ROOTS:
     for r in kids:
         k = qid(v(r, "d"))
         if v(r, "en"):
-            nodes.setdefault(k, node(r) + [year(v(r, "inc"))])
+            nodes.setdefault(k, node(r)[:7] + [year(v(r, "inc"))])
             if v(r, "p"):
                 par.setdefault(k, []).append(qid(v(r, "p")))
     keep = dict(list(nodes.items())[:110])
