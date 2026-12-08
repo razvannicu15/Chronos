@@ -100,3 +100,5 @@ Nu: quiz, widget, partajare.
 - [x] Zei: descriere scurtă + căutare (fără pastile). Conducători pe hartă: carduri cu portret la capitala statului (comutator în Setări).
 
 - [x] Hartă cu straturi (State / Religii / Mitologii) + comutatoare Evenimente, Conducători, Granițele de azi; Explorează scos din taburi; mitologii ca carduri pe hartă → arbore.
+
+- [x] Simplificat: taburi Hartă / Cronologie / Mitologie; pe hartă comutator State | Religii; Evenimente ca pastilă; granițele de azi direct din buton; conducătorii (inclusiv faraoni etc. din titluri) automat pe hartă la capitală.
