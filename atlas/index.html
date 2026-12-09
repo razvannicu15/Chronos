@@ -137,6 +137,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
     <button class="pill" id="spd" aria-label="Viteza">1×</button>
     <button class="pill" id="bToday" aria-label="Mergi la anul curent">Azi</button>
     <button class="pill" id="bEv" aria-pressed="false">Evenimente</button>
+    <button class="pill" id="bRul" aria-pressed="false">Conducători</button>
     <div class="nav">
       <button class="ib" id="bPrev" aria-label="Evenimentul anterior"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 6l-8 6 8 6z"/></svg></button>
       <button class="ib" id="bNext" aria-label="Evenimentul următor"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 6l8 6-8 6z"/></svg></button>
@@ -233,7 +234,8 @@ body.v-explore .xp{display:flex;flex-direction:column}
 <style>
 .sheet{position:fixed;z-index:20;background:var(--panel);color:var(--ink);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 @media(min-width:900px){.sheet{top:calc(70px + var(--sat,0px));right:12px;width:400px;bottom:calc(min(25dvh,240px) + 140px);min-height:300px;border-radius:20px;border:1px solid var(--line)}.sheet[hidden]{display:flex;transform:translateX(440px)}}
-.rcard{border-color:var(--acc)}.rcard b{color:var(--acc)}.rcard .ph i{background:var(--acc)}.rpin{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--acc);border:2px solid var(--panel);box-shadow:0 0 0 1px var(--acc);pointer-events:none}
+.card.rcard{border-color:var(--acc);padding:4px 8px 4px 4px;gap:6px;border-radius:10px}.card.rcard img,.card.rcard .ph{width:30px;height:30px;border-radius:50%}.card.rcard b{font-size:10.5px}.card.rcard span{font-size:12px;line-height:1.15;-webkit-line-clamp:2}.rcard b{color:var(--acc)}.rcard .ph i{background:var(--acc)}.rpin{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--acc);border:2px solid var(--panel);box-shadow:0 0 0 1px var(--acc);pointer-events:none}
+@media(max-width:600px){.pill{padding:0 8px;font-size:12px;min-width:0}#tl .ctl,.ctl{gap:4px}}
 @media(max-width:600px){.card{gap:7px;padding:6px 9px 6px 6px}.card img,.card .ph{width:38px;height:38px}.card span{font-size:13.5px}.card b{font-size:12px}}
 @media(max-width:899px){.sheet{left:0;right:0;bottom:0;max-height:78dvh;border-radius:22px 22px 0 0;border-top:1px solid var(--line);padding-bottom:var(--sab,env(safe-area-inset-bottom,0px))}.sheet[hidden]{display:flex;transform:translateY(105%)}}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0;flex:none}

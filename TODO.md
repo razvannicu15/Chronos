@@ -107,3 +107,4 @@ Nu: quiz, widget, partajare.
 
 - [x] Legendă religii verticală, pliabilă; religiile antice (greacă, romană, egipteană, mesopotamiană, nordică, celtică, slavă, aztecă) pe hartă, cu legătură spre Mitologie; Imperiul Persan = zoroastrism. Zona polară (>64°N, <58°S) fără hașură.
 - Slavă/celtică/mesopotamiană: puține relații de familie în Wikidata (6/20/18) → completare manuală continuă
+- Conducători: buton pill (exclusiv cu Evenimente), carduri compacte, max 3-9 după zoom
