@@ -32,7 +32,7 @@ class AtlasScreen extends StatefulWidget {
   State<AtlasScreen> createState() => _AtlasScreenState();
 }
 
-class _AtlasScreenState extends State<AtlasScreen> {
+class _AtlasScreenState extends State<AtlasScreen> with WidgetsBindingObserver {
   WebViewController? _web;
   late final LocalServer _server = LocalServer(onUi: _setUi);
   Color _bg = Colors.white;
@@ -42,9 +42,21 @@ class _AtlasScreenState extends State<AtlasScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final dark = WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark;
     _setUi(dark, dark ? '#171A21' : '#FFFFFF');
     _boot();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _web != null) _server.syncUi();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   Future<void> _boot() async {

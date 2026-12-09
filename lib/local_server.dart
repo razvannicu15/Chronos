@@ -179,7 +179,7 @@ class LocalServer {
     await _trInit();
     if (!_trReady) unawaited(_trDownload(force: false));
     unawaited(_dataInit().then((_) => _dataUpdate()));
-    unawaited(_uiInit().then((_) => _uiUpdate()));
+    unawaited(_uiInit().then((_) => syncUi()));
     _server!.listen((r) => _handle(r).catchError((Object e) {
           try {
             r.response.statusCode = 500;
@@ -289,7 +289,7 @@ class LocalServer {
       }
     }
     final uf = File('${_ui.path}$p');
-    if (uf.existsSync()) {
+    if (p != '/state.json' && uf.existsSync()) {
       r.response.headers.set('Content-Type', mimeFor(p));
       r.response.headers.set('Cache-Control', 'no-store');
       await r.response.addStream(uf.openRead());
@@ -383,7 +383,7 @@ class LocalServer {
   }
 
   Map? _readUi() {
-    final f = File('${_ui.path}/files.json');
+    final f = File('${_ui.path}/state.json');
     if (!f.existsSync()) return null;
     try {
       return jsonDecode(f.readAsStringSync()) as Map;
@@ -406,33 +406,72 @@ class LocalServer {
     }
   }
 
-  Future<void> _uiUpdate() async {
+  bool _uiBusy = false;
+
+  /// Descarcă de pe site fișierele schimbate, câte unul, cu progres salvat: dacă aplicația
+  /// se închide la mijloc, data viitoare continuă de unde a rămas. Fișierele mici (interfața)
+  /// vin înaintea hărților și pagina se reîncarcă imediat ce ele sunt gata.
+  Future<void> syncUi() async {
+    if (_uiBusy) return;
+    _uiBusy = true;
     try {
-      final res = await _client.get(Uri.parse('$_web/files.json'), headers: {'User-Agent': userAgent}).timeout(const Duration(seconds: 10));
+      final res = await _client.get(Uri.parse('$_web/files.json'), headers: {'User-Agent': userAgent}).timeout(const Duration(seconds: 15));
       if (res.statusCode != 200) return;
       final remote = jsonDecode(res.body) as Map;
+      final rt = (remote['t'] ?? 0) as num;
       final rf = Map<String, dynamic>.from(remote['files'] as Map);
       final b = await _bundledFiles();
-      final u = _readUi();
-      final cur = <String, dynamic>{...Map<String, dynamic>.from(b['files'] as Map), if (u != null) ...Map<String, dynamic>.from(u['files'] as Map)};
-      final have = (u?['t'] ?? b['t'] ?? 0) as num;
-      if (((remote['t'] ?? 0) as num) <= have) return;
-      final todo = [for (final e in rf.entries) if (cur[e.key] != e.value) e.key];
-      if (todo.isEmpty) return;
-      var changed = false;
-      for (final p in todo) {
-        if (p.contains('..')) continue;
-        final r = await _client.get(Uri.parse('$_web/$p'), headers: {'User-Agent': userAgent}).timeout(const Duration(seconds: 60));
-        if (r.statusCode != 200 || md5.convert(r.bodyBytes).toString() != rf[p]) return; // set incomplet: păstrăm ce avem
-        final f = File('${_ui.path}/$p');
-        f.parent.createSync(recursive: true);
-        await File('${f.path}.part').writeAsBytes(r.bodyBytes, flush: true);
-        await File('${f.path}.part').rename(f.path);
-        changed = true;
+      if (rt <= ((b['t'] ?? 0) as num)) return;
+      final st = _readUi();
+      final mine = <String, dynamic>{};
+      if (st != null && st['files'] is Map) {
+        for (final e in Map<String, dynamic>.from(st['files'] as Map).entries) {
+          if (rf[e.key] == e.value) mine[e.key] = e.value; // încă valabil
+        }
       }
-      await File('${_ui.path}/files.json').writeAsString(res.body, flush: true); // ultimul: marchează actualizarea completă
-      if (changed) onUiUpdated?.call();
-    } catch (_) {}
+      final cur = <String, dynamic>{...Map<String, dynamic>.from(b['files'] as Map), ...mine};
+      final todo = [for (final e in rf.entries) if (cur[e.key] != e.value && !e.key.contains('..')) e.key];
+      void save(bool done) => File('${_ui.path}/state.json').writeAsStringSync(jsonEncode({'t': rt, 'files': mine, 'done': done}), flush: true);
+      if (todo.isEmpty) {
+        save(true);
+        return;
+      }
+      save(false);
+      todo.sort((a, b) => (a.startsWith('maps/') ? 1 : 0).compareTo(b.startsWith('maps/') ? 1 : 0));
+      final small = todo.where((p) => !p.startsWith('maps/')).length;
+      var done = 0, fail = 0, i = 0;
+      var reloaded = small == 0;
+      Future<void> worker() async {
+        while (true) {
+          if (i >= todo.length) return;
+          final p = todo[i++];
+          try {
+            final r = await _client.get(Uri.parse('$_web/$p'), headers: {'User-Agent': userAgent}).timeout(const Duration(seconds: 120));
+            if (r.statusCode != 200 || md5.convert(r.bodyBytes).toString() != rf[p]) throw 'bad';
+            final f = File('${_ui.path}/$p');
+            f.parent.createSync(recursive: true);
+            await File('${f.path}.part').writeAsBytes(r.bodyBytes, flush: true);
+            await File('${f.path}.part').rename(f.path);
+            mine[p] = rf[p];
+            save(false);
+          } catch (_) {
+            fail++;
+          }
+          done++;
+          if (!reloaded && done >= small) {
+            reloaded = true;
+            onUiUpdated?.call();
+          }
+        }
+      }
+
+      await Future.wait([for (var k = 0; k < 3; k++) worker()]);
+      save(fail == 0);
+      if (mine.isNotEmpty) onUiUpdated?.call();
+    } catch (_) {
+    } finally {
+      _uiBusy = false;
+    }
   }
 
   // ---------- actualizare automată a datelor (fără APK nou) ----------
