@@ -279,7 +279,20 @@ const OVR=[
 [/^(Aghlabid Dynasty|Rustamid Dynasty)$/,y=>"isl"],
 [/^(Gupta Empire|Kamarupa Kingdom)$/,y=>"hin"],
 [/^Western Jin$/,y=>"con"],
-[/^Kushan Empire$/,y=>y>=78?"bud":"hin"]];
+[/^Kushan Empire$/,y=>y>=78?"bud":"hin"],
+[/^(Vandal Kingdom|Ostrogothic Kingdom|West Franks|East Franks|Kingdom of Lower Burgundy|Kingdom of Upper Burgundy|Makuria|Nobatia|Alodia)$/,y=>"chr"],
+[/^Salian Franks$/,y=>y>=496?"chr":null],
+[/^Himyarite Kingdom$/,y=>y>=380&&y<=525?"jud":null],
+[/^(Fihrids|Samanid Empire|Germiyanids|Shaybanids|Eastern Moghulistan|Yarubid Dynasty|Sarbadars)$/,y=>"isl"],
+[/^Chagatai Khanate$/,y=>y>=1340?"isl":null],
+[/^Old Kingdom of Norway$/,y=>y>=1030?"cat":"m_norse"],
+[/^Kievan Rus'$/,y=>y>=988?"ort":null],
+[/^Grand Duchy of Lithuania$/,y=>y>=1387?"cat":null],
+[/^(Principality of (Chernigov|Halych|Halych-Volhynia|Vladimir-Suzdal|Rostov-Suzdal|Smolensk|Kiev|Polotsk)|Novgorod Republic)$/,y=>y>=988?"ort":null],
+[/^(Tümed|Four Oirats|Oirat Confederation)$/,y=>y>=1578?"bud":null],
+[/^(Yadava Dynasty|Kannauj-Varman Dynasty|British Raj)$/,y=>"hin"],
+[/^Nguyễn lords$/,y=>"bud"],[/^Korean Empire$/,y=>"con"],
+[/^Kamakura Shogunate$/,y=>"shi2"]];
 function relOvr(n,y){for(const [re,f] of OVR)if(re.test(n)){let r=f(y);if(y<313&&(r==="chr"||r==="cat"||r==="ort"||r==="pro"))r=null;return relV(r,y)}return undefined}
 function relOf(p){if(S.layer==="scr")return null;const y0=yKey();{const ov=relOvr(p.NAME||"",y0);if(ov!==undefined)return ov}const r=RELP&&RELP[p.qid];if(r){if(y0<313&&(r==="chr"||r==="cat"||r==="ort"||r==="pro")){for(const k in MYREL)if(y0<=MYEND[k]&&y0>=MYERA[k][0]&&MYREL[k].test(p.NAME||""))return relV("m_"+k,y0);return null}return relV(r,y0)}const y=yKey(),key=p.qid+"|"+(y<0?Math.floor(y/100):Math.floor(y/50));if(RELC_CACHE.has(key))return RELC_CACHE.get(key);
  let res=null;const n=p.NAME||"";res=relRule(n,y);if(res){}else if(y<651&&/Achaemenid|Parthia|Sasan|Persi/i.test(n))res="zor";else for(const k in MYREL){if(y<=MYEND[k]&&y>=MYERA[k][0]&&MYREL[k].test(n)){res="m_"+k;break}}res=relV(res,y);RELC_CACHE.set(key,res);return res}
