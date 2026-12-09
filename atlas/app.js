@@ -208,17 +208,51 @@ function assignColors(fs){const n=PAL.light.length,bb=fs.map(f=>{let b=bbC.get(f
   const pref=[COL.get(nm),hash(nm)%n];let c=pref.find(v=>v!=null&&!used.has(v));if(c==null){for(let k=0;k<n;k++){const v=(hash(nm)+k)%n;if(!used.has(v)){c=v;break}}}if(c==null)c=hash(nm)%n;
   got[i]=c;COL.set(nm,c);colFor.set(fs[i],c)}}
 const colorIdx=d=>{const c=colFor.get(d);return c!=null?c:hash(d.properties.NAME)};
-const RELC={cat:"#D8AE3E",ort:"#7A4FA0",pro:"#4C7FC0",chr:"#D99BC4",sun:"#3E9B5B",shi:"#3E9B5B",isl:"#3E9B5B",bud:"#E3873A",hin:"#D2553A",jud:"#3B5BA9",zor:"#B23A48",con:"#C77A9E",shi2:"#E57373",tao:"#7F8C99",jai:"#A3A04A"};
-const RELN={ro:{cat:"Catolicism",ort:"Ortodoxie",pro:"Protestantism",chr:"Creștinism",sun:"Islam",shi:"Islam",isl:"Islam",bud:"Budism",hin:"Hinduism",jud:"Iudaism",zor:"Zoroastrism",con:"Confucianism",shi2:"Șintoism",tao:"Taoism",jai:"Jainism"},en:{cat:"Catholicism",ort:"Orthodoxy",pro:"Protestantism",chr:"Christianity",sun:"Islam",shi:"Islam",isl:"Islam",bud:"Buddhism",hin:"Hinduism",jud:"Judaism",zor:"Zoroastrianism",con:"Confucianism",shi2:"Shinto",tao:"Taoism",jai:"Jainism"}};
+const RELC={sik:"#2A9D8F",cat:"#D8AE3E",ort:"#7A4FA0",pro:"#4C7FC0",chr:"#D99BC4",sun:"#3E9B5B",shi:"#3E9B5B",isl:"#3E9B5B",bud:"#E3873A",hin:"#D2553A",jud:"#3B5BA9",zor:"#B23A48",con:"#C77A9E",shi2:"#E57373",tao:"#7F8C99",jai:"#A3A04A"};
+const RELN={ro:{sik:"Sikhism",cat:"Catolicism",ort:"Ortodoxie",pro:"Protestantism",chr:"Creștinism",sun:"Islam",shi:"Islam",isl:"Islam",bud:"Budism",hin:"Hinduism",jud:"Iudaism",zor:"Zoroastrism",con:"Confucianism",shi2:"Șintoism",tao:"Taoism",jai:"Jainism"},en:{sik:"Sikhism",cat:"Catholicism",ort:"Orthodoxy",pro:"Protestantism",chr:"Christianity",sun:"Islam",shi:"Islam",isl:"Islam",bud:"Buddhism",hin:"Hinduism",jud:"Judaism",zor:"Zoroastrianism",con:"Confucianism",shi2:"Shinto",tao:"Taoism",jai:"Jainism"}};
 let RELP=null,relHi=null;
 const MYREL={greek:/Athen|Sparta|Corinth|Macedon|Greek|Hellen|Seleucid|Ptolem|Epirus|Thessal|Achaea\b|Achaean|Aetol|Boeot|Syracus|Mycen|Minoa|Argos|Rhodes|Pergam|Bactria|Bospor|Pontus/i,roman:/Rom[ae]|Roman/i,egypt:/Egypt|Kush|Thebes|Memphis|Hyksos|Nubia|Napata|Mero/i,mesop:/Assyri|Babylon|Akkad|Sumer|\bUr\b|Uruk|Lagash|Elam|Mitanni|Hittit|Kassite|Isin|Larsa|\bMari\b|Eshnunna|Amorit|Chalde|Urartu|Ebla|Umma|Kish/i,norse:/Norse|Viking|Norw|Denmark|Danish|Swed|Svea|Geat|Iceland|Jutes|Frisian|Saxon|Alaman|Thuring|Lombard|Goth|Vandal|Burgund|Franks/i,celtic:/Gaul|Celt|Briton|Belgae|Helvet|Arvern|Aedui|Gallic|Boii|Galat|Ireland|Irish|Picts|Dál|Ulaid|Leinster|Munster|Connacht|Ulster|Brigant|Iceni|Dumnon|Gwynedd|Powys/i,slavic:/Rus\b|Rus'|Slav|Polan|Obotrit|Moravia|Kiev|Novgorod|Veleti|Sorb|Pomeran/i,aztec:/Aztec|Mexica|Tenochtitl|Texcoco|Tlacopan|Tepanec|Tlaxcal|Culhua|Azcapotzal/i};
 const MYEND={greek:392,roman:392,egypt:392,mesop:100,norse:1000,celtic:500,slavic:988,aztec:1521};
 const MYC={greek:"#5B86C9",roman:"#C9665B",egypt:"#D4A93A",mesop:"#9C7A4A",norse:"#5E8FA8",celtic:"#6E9C4A",slavic:"#8E74B8",aztec:"#3C9A7E",hindu:"#D2553A",japan:"#E57373"};
 for(const k in MYC){RELC["m_"+k]=MYC[k]}RELC.x="#9A8F7A";
+
+const RR=[
+ [/^(Xu|Yan|Lu|Zhongshan|Wey|Song|Qi|Eastern Zhou|Western Zhou|Zhao|Wei|Qin|Chu|Han|Han Dynasty|Tang Dynasty|Ming Dynasty|Qing Dynasty|Song Dynasty|Northern Song|Southern Song|Sui Dynasty|Jin Dynasty|Xin Dynasty|Yuan Dynasty|Western Xia|Xia|Shang|Zhou|Wu|Shu)$/i,y=>y>=-500?"con":null],
+ [/^(Liao Dynasty|Northern Yuan|Tibet|Tibetan Empire|Qocho Kingdom|Ganzhou Kingdom|Kingdom of Khotan|Turk Shahis|Kapisa|Mongolian People's Republic|Kingdom of Luang Phrabang|Kingdom of Champasak|Lan Xang|Lan Na Kingdom|Ayutthaya Kingdom|Rattanakosin Kingdom|Lavo Kingdom|Haripu[ñn]jaya|Kingdom of Mrauk U|Ava Kingdom|Anur[aā]dhapura|Kingdom of Kotte|British Ceylon|Goryeo|Unified Silla|Silla|Baekje|Goguryeo|Balhae|[ĐD]ại Việt|Lê Dynasty|Nguy[ễe]n Dynasty|Tây Sơn Dynasty|French Indochina|Kamarupa Kingdom|Khadga Dynasty|Pala Empire|Sunda Kingdom|Mataram Kingdom|Early Balinese Kingdoms|Balinese Kingdom)$/i,y=>y>=-250?"bud":null],
+ [/^(Japan|Asuka Japan|Heian Japan|Kamakura Shogunate|Muromachi Japan|Ashikaga Shogunate|Warring States Japan|Tokugawa Shogunate|Nara Japan|Yamato|Empire of Japan|Kingdom of Japan|Sengoku Japan|Edo Japan)$/i,y=>y>=700?"shi2":null],
+ [/^(Maurya Empire)$/i,y=>y>=-268?"bud":"jai"],
+ [/^(Kalinga|Early Pandyas|Early Cholas|Chola Empire|Chalukya Dynasty|Karkota Dynasty|Gurjara-Pratihara Dynasty|Paramara Dynasty|Chauhan Dynasty|Chaulukya Dynasty|Chandra Dynasty|Utpala Dynasty|Kashmir|Funan|Ch[aá]mpa|Kingdom of Nepal|Kathmandu|Vijayanagara.*|Maratha.*)$/i,y=>"hin"],
+ [/^(Khmer Empire)$/i,y=>y<1200?"hin":"bud"],
+ [/^(Sikh Empire|Sikh Confederacy)$/i,y=>"sik"],
+ [/(Sultanate|Caliphate|Emirate|Emirates|Beylik|Sharifian|Qajar|Pahlavi|Timurid|Seljuk|Oghuz|Ziyadid|Hamdanid|Tahirid|Hafsid|Zayyanid|Karamanli|Qasimids|Nawab|Funj|Darfur|Bornu|Mali Empire|Demak|Mughal|Ottoman|Bukhara|Barghawata|Sind-|Kingdom of Yemen|Kingdom of Egypt|Second Syrian|Nabhani|Carnatic|Kelantan|Negeri Sembilan|Dutch East Indies|Kedah|Aceh|Terengganu|Selangor|Perak|Kutai|Sukadana|Mempawah|Pontianak|Palembang|Bima|Bone|Surakarta|Kashmiri)/i,y=>y>=610?"isl":null],
+ [/^(Dabuyid Dynasty)$/i,y=>y<760?"zor":"isl"],
+ [/^(Volga Bulgaria)$/i,y=>y>=922?"isl":null],
+ [/^(Golden Horde)$/i,y=>y>=1313?"isl":null],
+ [/^(Khazaria)$/i,y=>y>=800&&y<=965?"jud":null],
+ [/^(Kingdom of Axum|Ethiopian Empire|Zagwe Dynasty)$/i,y=>y>=330?"ort":null],
+ [/^(Kingdom of Kongo)$/i,y=>y>=1491?"cat":null],
+ [/^(Kingdom of Kartli|Kingdom of Kakheti|Kingdom of Kartli-Kakheti|Samtskhe-Saatabago|Principality of Guria|Principality of Abkhazia|Principality of Svaneti|Kingdom of Imereti|Kingdom of Lazica|Lazica|Colchis|Caucasian Albania|Ryazan|Novgorod.*|Muscovy)$/i,y=>y>=330?(y>=1054?"ort":"chr"):null],
+ [/^(Kingdom of Armenia)$/i,y=>y>=301?"chr":"zor"],
+ [/^(Shirvan|Kingdom of Vaspurakan)$/i,y=>y>=1000?"isl":y>=301?"chr":null],
+ [/^(Denmark-Norway|Kingdom of Sweden|Kingdom of Great Britain|Electorate of Saxony|Kingdom of Hawa[iï]'?i|Danish India|Danish Gold Coast|Dutch Gold Coast|Greenland)$/i,y=>y>=1530?"pro":y>=1054?"cat":y>=33?"chr":null],
+ [/^(Kingdom of Scotland)$/i,y=>y>=1560?"pro":y>=1054?"cat":"chr"],
+ [/^(Éire|Second Republic of Austria|Republic of Haiti|French Fourth Republic|French Consulate|Cispadane Republic|Kingdom of Sardinia|Grand Duchy of Tuscany|Crown of Castile|Crown of Aragon|House of .*|Duchy of .*|County of .*|Comtat Venaissin|Principality of Orange|Principality of Capua|Principality of Salerno|Electorate of .*|Teutonic Order|Livonian Conference|Republic of Ragusa|Republic of Amalfi|Kingdom of Bosnia|Giudicato of .*|Kingdom of Arles|Magna Frisia|Bavarians|Carantania|Aquitaine|Kingdom of East Anglia|Kingdom of Gwent|Brythons|Strathclyde|D[aá]l Riata|Kingdom of Alba|Scandinavian minor kingdoms|Jaemtland|Tondo|Namayan|Luzon)$/i,y=>y>=1054?"cat":y>=33?"chr":null],
+ [/^(Republic of China)$/i,y=>y>=1912?"bud":null],
+ [/^(People's Republic of China)$/i,y=>"con"],
+ [/^(Togo|Republic of Trinidad and Tobago|Guyana|Republic of Suriname|Solomon Islands)$/i,y=>y>=1900?"chr":null],
+ [/^(Barbados|Saint Kitts|Antigua and Barbuda|Saint Vincent|British Overseas Territories)$/i,y=>y>=1900?"pro":null],
+ [/^(Equatorial Guinea|Grenada|S[aã]o Tom[eé] and Pr[ií]ncipe|Commonwealth of Dominica|Saint Lucia|Micronesia|French Fifth Republic|Palau|Sint Maarten|Cura[cç]ao|Aruba)$/i,y=>y>=1900?"cat":null],
+ [/^(Republic of Guinea-Bissau|Turkish Republic of Northern Cyprus|Bosnia and Herzegovina|Republic of Sudan|Syrian Mujahideen|Syrian Arab Republic)$/i,y=>y>=1900?"isl":null],
+ [/^(Third Hellenic Republic|Russian-occupied territories|State of Eritrea)$/i,y=>y>=1900?"ort":null],
+ [/^(People's Republic of Bulgaria|Socialist Republic of Romania)$/i,y=>"ort"],
+ [/^(Hungarian People's Republic|German Democratic Republic)$/i,y=>"cat"],
+ [/^(People's Socialist Republic of Albania)$/i,y=>"isl"]
+];
+function relRule(n,y){for(const [re,f] of RR)if(re.test(n)){const k=f(y);if(k)return k}return null}
 const RELC_CACHE=new Map();
 function relV(k,y){if(!k)return k;if(k.startsWith("m_")){const e=MYERA[k.slice(2)];return e&&y>=e[0]&&y<=e[1]?k:null}if(k==="cat"||k==="ort")return y>=1054?k:y>=33?"chr":null;if(k==="pro")return y>=1517?k:y>=1054?"cat":y>=33?"chr":null;const q=RELQ[k]||(openRelInit(),RELQ[k]);const st=q?RELY[q]:null;return st==null||y>=st?k:null}
 function relOf(p){const y0=yKey();const r=RELP&&RELP[p.qid];if(r)return relV(r,y0);const y=yKey(),key=p.qid+"|"+(y<0?Math.floor(y/100):Math.floor(y/50));if(RELC_CACHE.has(key))return RELC_CACHE.get(key);
- let res=null;const n=p.NAME||"";if(y<651&&/Achaemenid|Parthia|Sasan|Persi/i.test(n))res="zor";else for(const k in MYREL){if(y<=MYEND[k]&&y>=MYERA[k][0]&&MYREL[k].test(n)){res="m_"+k;break}}res=relV(res,y);RELC_CACHE.set(key,res);return res}
+ let res=null;const n=p.NAME||"";res=relRule(n,y);if(res){}else if(y<651&&/Achaemenid|Parthia|Sasan|Persi/i.test(n))res="zor";else for(const k in MYREL){if(y<=MYEND[k]&&y>=MYERA[k][0]&&MYREL[k].test(n)){res="m_"+k;break}}res=relV(res,y);RELC_CACHE.set(key,res);return res}
 function relName(k){const ro=S.lang==="ro";if(k.startsWith("m_")){const c=MYTHD&&MYTHD.find(x=>x.id===k.slice(2));return c?(ro?c.ro.replace("Mitologia","Religia"):c.en+" religion"):k}return RELN[ro?"ro":"en"][k]}
 let relOpen=ls.get("relOpen",innerWidth<600?0:1)==1;
 function relLegend(){const b=$("#relLeg");if(!S.relMap){b.hidden=true;return}const c={};let vb=null;if(S.mode==="2d"&&W){const a=p2.invert(zt.invert([0,0])),z=p2.invert(zt.invert([W,H]));if(a&&z&&isFinite(a[0]+z[0]))vb=[Math.min(a[0],z[0]),Math.min(a[1],z[1]),Math.max(a[0],z[0]),Math.max(a[1],z[1])]}
@@ -749,8 +783,8 @@ function openRel(k){XS.from="map";openRelInit();if(k.startsWith("m_")){XS.page="
 let RSP=[];function mkRSP(R){RSP=[];for(const q in RELF){const r=R&&R.find(x=>x.q===q);if(!r)continue;RSP.push({id:"rs:"+q,k:"rs",g:"rel",s:RELY[q],e:2026,alive:true,ro:r.ro.charAt(0).toUpperCase()+r.ro.slice(1),en:r.en,c:RELC[RELF[q][0]],links:({Q5043:10,Q432:9,Q9089:8,Q748:7,Q9268:6})[q]||4})}if(MYTHD)for(const c of MYTHD){const e=MYERA[c.id];if(!e||c.id==="hindu"||c.id==="japan")continue;RSP.push({id:"rs:m_"+c.id,k:"rs",g:"rel",s:e[0],e:e[1],alive:e[1]>=2026,ro:c.ro,en:c.en,c:c.c,links:2})}RSP.sort((a,b)=>a.s-b.s)}
 let MYTHD=null;const MYERA={greek:[-1600,392],roman:[-750,392],norse:[500,1100],egypt:[-3100,392],hindu:[-1500,2026],japan:[600,2026],aztec:[1300,1521],celtic:[-800,500],mesop:[-3500,250],slavic:[500,1100]};
 const MYLL={greek:[-500,22,38.5],roman:[100,12.5,41.9],norse:[900,15,62],egypt:[-1500,31,26],hindu:[300,78,22],japan:[700,137,36],aztec:[1450,-99.1,19.4],celtic:[-200,0,50],mesop:[-1800,44,32.5],slavic:[900,30,52]};
-const RELF={Q5043:["cat","ort","pro","chr"],Q432:["isl","sun","shi"],Q748:["bud"],Q9089:["hin"],Q9268:["jud"],Q812767:["shi2"],Q9598:["tao"],Q9601:["zor"],Q9232:["jai"]};
-const RELY={Q5043:33,Q432:610,Q748:-500,Q9089:-1500,Q9268:-1000,Q812767:700,Q9598:-400,Q9601:-1000,Q9232:-500};
+const RELF={Q9581:["con"],Q9316:["sik"],Q5043:["cat","ort","pro","chr"],Q432:["isl","sun","shi"],Q748:["bud"],Q9089:["hin"],Q9268:["jud"],Q812767:["shi2"],Q9598:["tao"],Q9601:["zor"],Q9232:["jai"]};
+const RELY={Q9581:-500,Q9316:1500,Q5043:33,Q432:610,Q748:-500,Q9089:-1500,Q9268:-1000,Q812767:700,Q9598:-400,Q9601:-1000,Q9232:-500};
 function goMap(y,lon,lat,k,pick){if(pick&&S.layer!=="state"){S.layer="state";ls.set("layer","state");setRelMap(false)}setView(mapView());if(y!=null){S.t=y+.5;setT(S.t)}if(lon!=null)setTimeout(()=>flyTo(lon,lat,k||4),60);
  if(pick){let n=0;const try_=()=>{const f=feats.find(pick.q?(x=>x.properties.qid===pick.q):(x=>d3.geoContains(x,[lon,lat])));if(f){const ll=lon!=null?[lon,lat]:d3.geoCentroid(f);openState(f,ll);if(lon==null)fitFeature(f)}else if(++n<12)setTimeout(try_,350)};setTimeout(try_,500)}}
 function xgo(p,a){if(p==="home"){setView(mapView());return}if(p==="relMap"){S.evOn=false;ls.set("evOn",0);setLayer("rel");return}XS.page=p;XS.arg=a||null;renderXp()}
