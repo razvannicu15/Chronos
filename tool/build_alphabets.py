@@ -123,7 +123,7 @@ A = [
  ("1821", "Southeastern USA, then Oklahoma", "Alive today", "Syllabary of 85 signs",
   "Made by Sequoyah, who could not read. Within a few years many Cherokee were literate. In 1828 the first Native American newspaper appeared, the Cherokee Phoenix."),
  "writing/cherokee-syllbary.htm"),
-("a_cre", "CanadianAboriginal", "Silabarul aborigen canadian", "Canadian Aboriginal syllabics", 1840, 2100, R(0x1401, 0x141F), 0,
+("a_cre", "CanadianAboriginal", "Silabarul aborigen canadian", "Canadian Aboriginal syllabics", 1840, 2100, "ᐁᐃᐅᐊᐯᐱᐳᐸᑌᑎᑐᑕᑭᑯᑲᒣᒥᒧᒪᓀᓂᓄᓇᓯᓱᓴᔦᔨᔪᔭ", 0,
  [(1840, 2100, ["Canada"], [-125, 50, -60, 62])],
  ("1840", "Canada (cree, apoi inuiți)", "Vie azi", "Abugida: direcția semnului arată vocala",
   "Misionarul James Evans a adaptat-o pentru limba cree. Același sistem scrie azi și inuktitut și ojibwe."),
@@ -192,6 +192,25 @@ OLD = {
 }
 
 
+import re, unicodedata
+MAN = {
+ "s_han": {"ro": ["unu", "doi", "trei", "om", "mare", "cer", "pământ", "apă", "foc", "munte"], "en": ["one", "two", "three", "person", "big", "sky", "earth", "water", "fire", "mountain"]},
+ "s_egy": {"ro": ["om", "ochiul lui Horus", "leu", "scarabeu", "soare", "oraș", "ankh (viață)", "t (pâine)"], "en": ["man", "eye of Horus", "lion", "scarab", "sun", "town", "ankh (life)", "t (loaf)"]},
+}
+
+
+def label(ch):
+    nm = unicodedata.name(ch, "")
+    rem = nm
+    for k in ("LETTER ", "SYLLABLE ", "SYLLABICS ", "SIGN "):
+        if k in nm:
+            rem = nm.split(k, 1)[1]; break
+    t = rem.split()
+    if t and re.match(r"^B\d+$", t[0]):
+        t = t[1:]
+    return (" ".join(t[:2]) if t and t[0] in ("LONG", "SHORT", "HARD", "SOFT", "GLOTTAL") else t[0] if t else "").title()
+
+
 def font(name, chars, out):
     opt = subset.Options(); opt.flavor = "woff"; opt.layout_features = []; opt.notdef_outline = False
     f = TTFont(os.path.join(FD, "%s.ttf" % name))
@@ -200,6 +219,52 @@ def font(name, chars, out):
     s = subset.Subsetter(opt); s.populate(text="".join(keep)); s.subset(f)
     f.flavor = "woff"; f.save(out)
     return "".join(keep)
+
+
+def regions(D):
+    """atlas/maps/scr.json: poligoanele fiecărei regiuni (țara tăiată la dreptunghi, simplificată) – mai puțin de desenat pe hartă."""
+    from shapely.geometry import Polygon, MultiPolygon, box
+    from shapely.geometry.polygon import orient
+    from shapely.ops import unary_union
+    T = json.load(open("atlas/maps/2010.json")); sc, tr, arcs = T["transform"]["scale"], T["transform"]["translate"], T["arcs"]
+    def dec(i):
+        x = y = 0; out = []
+        for dx, dy in arcs[i if i >= 0 else ~i]:
+            x += dx; y += dy; out.append((x * sc[0] + tr[0], y * sc[1] + tr[1]))
+        return out[::-1] if i < 0 else out
+    def ring(r):
+        pts = []
+        for i in r:
+            pts += dec(i)
+        return pts
+    C = {}
+    for g in list(T["objects"].values())[0]["geometries"]:
+        n = g["properties"].get("NAME")
+        if "arcs" not in g:
+            continue
+        polys = [g["arcs"]] if g["type"] == "Polygon" else g["arcs"]
+        for p in polys:
+            P = Polygon(ring(p[0]), [ring(h) for h in p[1:]]).buffer(0)
+            C.setdefault(n, []).append(P)
+    C = {n: unary_union(v) for n, v in C.items()}
+    feats = []
+    for i, g in enumerate(D["g"]):
+        parts = []
+        for n in g[3]:
+            if n not in C:
+                print("fără geometrie:", n); continue
+            geo = C[n]
+            if len(g) > 4:
+                b = g[4]; geo = geo.intersection(box(b[0], b[1], b[2], b[3]))
+            if not geo.is_empty:
+                parts.append(geo)
+        if not parts:
+            feats.append({"type": "Feature", "properties": {"i": i}, "geometry": {"type": "MultiPolygon", "coordinates": []}}); continue
+        geo = unary_union(parts).simplify(0.01, preserve_topology=True)
+        polys = [geo] if geo.geom_type == "Polygon" else [p for p in getattr(geo, "geoms", []) if p.geom_type == "Polygon"]
+        co = [[[[round(x, 3), round(y, 3)] for x, y in orient(p, -1).exterior.coords]] + [[[round(x, 3), round(y, 3)] for x, y in h.coords] for h in orient(p, -1).interiors] for p in polys]
+        feats.append({"type": "Feature", "properties": {"i": i}, "geometry": {"type": "MultiPolygon", "coordinates": co}})
+    json.dump({"type": "FeatureCollection", "features": feats}, open("atlas/maps/scr.json", "w"), separators=(",", ":"))
 
 
 def main():
@@ -213,7 +278,7 @@ def main():
             fn, smp, rtl = OLD[x["id"]]
             if fn:
                 smp = font(fn, smp, "atlas/fonts/ab_%s.woff" % x["id"]); x["f"] = "ab_" + x["id"]
-            x["a"] = smp; x["r"] = rtl
+            x["a"] = smp; x["r"] = rtl; x["n"] = MAN.get(x["id"]) or [label(c) for c in smp]
     for t in A:
         i, fn, ro, en, s0, s1, smp, rtl, regs, ir, ie, om = t
         smp = font(fn, smp, "atlas/fonts/ab_%s.woff" % i)
@@ -222,13 +287,14 @@ def main():
         if i not in have:
             D["s"].append({"id": i, "c": c, "en": en, "ro": ro, "s": s0, "e": s1})
         x = [y for y in D["s"] if y["id"] == i][0]
-        x.update({"a": smp, "r": rtl, "f": "ab_" + i})
+        x.update({"a": smp, "r": rtl, "f": "ab_" + i, "n": [label(c) for c in smp]})
         D["g"] = [g for g in D["g"] if not (g[0] == i)]
         for r in regs:
             D["g"].append([i, r[0], r[1], r[2]] + ([r[3]] if len(r) > 3 else []))
         f = lambda tp, o: {**dict(zip("wfxtd", tp)), "o": o}
         I[i] = {"ro": f(ir, om), "en": f(ie, om)}
     json.dump(D, open("atlas/data/scripts.json", "w"), ensure_ascii=False, separators=(",", ":"))
+    regions(D)
     json.dump(I, open("atlas/data/rel_info.json", "w"), ensure_ascii=False, separators=(",", ":"))
     print(len(D["s"]), "alfabete,", len(D["g"]), "regiuni")
 
