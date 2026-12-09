@@ -572,7 +572,7 @@ function openOv(id){document.querySelectorAll(".ov").forEach(o=>{if(o.id!==id)o.
 function closeOv(){let any=false;document.querySelectorAll(".ov").forEach(o=>{if(!o.hidden){o.hidden=true;any=true}});return any}
 document.querySelectorAll(".ov").forEach(o=>o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-close]"))o.hidden=true}));
 let sMode="q";
-function openSearch(mode){sMode=mode||"q";openOv("ovSearch");$("#q").value="";$("#q").placeholder=L.search;$("#q").parentElement.style.display=sMode==="q"?"":"none";
+function openSearch(mode){sMode=mode||"q";rulers().then(()=>{if(!$("#ovSearch").hidden&&$("#q").value.trim().length>=2)renderRes()});openOv("ovSearch");$("#q").value="";$("#q").placeholder=L.search;$("#q").parentElement.style.display=sMode==="q"?"":"none";
  if(sMode==="q")setTimeout(()=>$("#q").focus(),50);renderRes()}
 $("#bSearch").onclick=()=>openSearch("q");$("#bSaved").onclick=()=>openSearch("saved");
 $("#q").oninput=()=>renderRes();
@@ -588,9 +588,16 @@ function renderRes(){const box=$("#res");
  const res=[];for(const o of EV){const s=sc(o);if(s)res.push([s,o])}for(const o of SP){const s=sc(o);if(s)res.push([s+.5,o])}for(const o of PP){const s=sc(o);if(s)res.push([s+.4,o])}
  res.sort((a,b)=>b[0]-a[0]||b[1].links-a[1].links);
  const st=[...new Set(feats.map(f=>f.properties.NAME).filter(n=>n&&norm(n).includes(q)))].slice(0,4);
- box.innerHTML=res.slice(0,40).map(r=>relItem(r[1])).join("")+st.map(n=>`<button class="ri" data-st="${esc(n)}"><i style="background:var(--acc)"></i><span>${esc(n)}</span><em>${L.onMapNow} ${esc(fmtY(snapY))}</em></button>`).join("")||`<p class="note">${L.noRes}</p>`}
+ const rl=[],gd=[];if(RULD){const seenP=new Set();for(const [pq,L0] of Object.entries(RULD)){for(const x of L0){if(seenP.has(x[2]))continue;if(norm(x[3]).includes(q)||(x[4]&&norm(x[4]).includes(q))){seenP.add(x[2]);rl.push([pq,x])}}if(rl.length>40)break}rl.sort((a,b)=>(norm(a[1][S.lang==="ro"&&a[1][4]?4:3]).startsWith(q)?0:1)-(norm(b[1][S.lang==="ro"&&b[1][4]?4:3]).startsWith(q)?0:1)||(a[1][4]?0:1)-(b[1][4]?0:1))}
+ if(MYTHD)for(const c of MYTHD){for(const n of c.n){if(norm(n[1]).includes(q)||(n[2]&&norm(n[2]).includes(q)))gd.push([c,n])}}
+ gd.sort((a,b)=>b[1][6]-a[1][6]);
+ const rh=rl.slice(0,5).map(([pq,x])=>`<button class="ri" data-rl="${pq}|${x[0]}|${x[2]}"><i style="background:${css("--acc")}"></i><span>♔ ${esc(S.lang==="ro"&&x[4]?x[4]:x[3])}</span><em>${esc(fmtY(x[0])+(x[1]!=null&&x[1]!==x[0]?" – "+fmtY(x[1]):""))}</em></button>`).join(""),
+  gh=gd.slice(0,5).map(([c,n])=>`<button class="ri" data-gd="${c.id}|${n[0]}"><i style="background:${c.c}"></i><span>${esc(S.lang==="ro"&&n[2]?n[2]:n[1])}</span><em>${esc((S.lang==="ro"?c.ro:c.en).replace(/^Mitologia /,""))}</em></button>`).join("");
+ box.innerHTML=res.slice(0,40).map(r=>relItem(r[1])).join("")+rh+gh+st.map(n=>`<button class="ri" data-st="${esc(n)}"><i style="background:var(--acc)"></i><span>${esc(n)}</span><em>${L.onMapNow} ${esc(fmtY(snapY))}</em></button>`).join("")||`<p class="note">${L.noRes}</p>`}
 $("#res").addEventListener("click",e=>{const r=e.target.closest(".ri");if(!r)return;closeOv();
  if(r.dataset.st){const f=feats.find(x=>x.properties.NAME===r.dataset.st);if(f)openState(f);return}
+ if(r.dataset.rl){const [pq,y0]=r.dataset.rl.split("|"),cp=RMETA&&RMETA.cap[pq];if(S.view!=="atlas")setView("atlas");if(!S.rulOn)$("#bRul").click();tweenT(+y0+.5);if(cp&&cp.length){const c0=capAt(cp,+y0);setTimeout(()=>flyTo(c0[0],c0[1],Math.max(zt.k,4)),500)}return}
+ if(r.dataset.gd){const [cid,qid]=r.dataset.gd.split("|");XS.page="mythT";XS.arg=cid;XS.foc=XS.foc||{};XS.foc[cid]=qid;XS.from="search";setView("explore");return}
  const o=BYID.get(r.dataset.id);if(o)openItem(o,true)});
 
 /* =====================================================================
@@ -890,5 +897,5 @@ async function offlineAll(){if(OFF.busy)return;const idx=await clioIdx();const u
  if(S.native){await refreshPacks();for(const id of Object.keys(PK.inst))loadPack(id);if(Object.keys(PK.prog).length)pollPacks()}
  if(S.view==="feed")renderFeed();
  if(!ls.get("intro",0))showIntro();
- if(S.rulOn)rulers();jget("data/myth.json").then(d=>{MYTHD=d;schedule()});if(S.layer==="rel")setRelMap(true);if(S.view==="explore"){XS.page="myth"}schedule()})();
+ if(S.rulOn)rulers();jget("data/myth.json").then(d=>{MYTHD=d;schedule()});setTimeout(()=>{try{const now=new Date(),key=now.toISOString().slice(0,10);if(ls.get("todayShown","")===key||S.view!=="atlas"||!$("#ovIntro").hidden)return;const tm=now.getMonth()+1,td=now.getDate(),e=EV.filter(x=>x.m===tm&&x.d===td).sort((p,q)=>q.links-p.links)[0];if(!e)return;ls.set("todayShown",key);toast((S.lang==="ro"?"Azi în istorie, ":"On this day, ")+td+" "+L.monF[tm-1]+": "+fmtY(yOf(e.t))+" – "+nm(e))}catch(err){}},4500);if(S.layer==="rel")setRelMap(true);if(S.view==="explore"){XS.page="myth"}schedule()})();
 }
