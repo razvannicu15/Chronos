@@ -42,12 +42,16 @@ def build(rel):
         g = g.buffer(0)
         return g if not g.is_empty and g.area > 0.05 else None
     except Exception: return None
-ohm = json.load(open("/tmp/ohm/ohm_africa.json"))
-feats = []
-for r in ohm:
-    g = build(r)
-    if g is not None: feats.append({**r, "g": g.simplify(0.01)})
-print(len(feats), "poligoane valide din", len(ohm))
+import glob, gc
+feats = []; seen = set(); tot = 0
+for fn in sorted(glob.glob("/tmp/ohm/ohm_*.json")):
+    for r in json.load(open(fn)):
+        tot += 1
+        if r["id"] in seen: continue
+        seen.add(r["id"]); g = build(r); r.pop("members", None)
+        if g is not None: feats.append({**r, "g": g.simplify(0.01)})
+    gc.collect()
+print(len(feats), "poligoane valide din", tot)
 feats.sort(key=lambda f: (f["lvl"], -f["g"].area))
 cache = {}
 def cu(y):
@@ -56,9 +60,10 @@ def cu(y):
     return unary_union([g for p, g in cache[c] if p["FromYear"] <= y <= p["ToYear"] and not g.is_empty])
 accepted = []; CU = {}
 for f in feats:
-    a, b = max(f["a"], 1000), min(f["b"], 1913)
+    a, b = max(f["a"], -3400), min(f["b"], 1913)
     if a > b: continue
-    ys = sorted(set(list(range(a - a % 25 + (25 if a % 25 else 0), b + 1, 25)) + [a, b]))
+    st = 25 if a >= 1000 else 50
+    ys = sorted(set(list(range(a - a % st + (st if a % st else 0), b + 1, st)) + [a, b]))
     ok = []
     for y in ys:
         if y not in CU: CU[y] = cu(y)
@@ -82,7 +87,9 @@ for f in feats:
     accepted.append(f)
 print(len(accepted), "state acceptate")
 # scriem în chunk-uri
-for c in range(10, 20):
+import os
+for c in range(-34, 20):
+    if not os.path.exists(f"{CL}c{c}.json"): continue
     t, _ = load(f"{CL}c{c}.json")
     obj = list(t["objects"].values())[0]
     obj["geometries"] = [g for g in obj["geometries"] if (g.get("properties") or {}).get("MemberOf") != "OHM"]
