@@ -471,6 +471,9 @@ OLD = {
 
 
 import re, unicodedata
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from alphabets_more import MORE
+B = B + MORE
 MAN = {
  "s_han": {"ro": ["unu", "doi", "trei", "om", "mare", "cer", "pământ", "apă", "foc", "munte"], "en": ["one", "two", "three", "person", "big", "sky", "earth", "water", "fire", "mountain"]},
  "s_egy": {"ro": ["om", "ochiul lui Horus", "leu", "scarabeu", "soare", "oraș", "ankh (viață)", "t (pâine)"], "en": ["man", "eye of Horus", "lion", "scarab", "sun", "town", "ankh (life)", "t (loaf)"]},
@@ -530,6 +533,11 @@ def trim(D):
             elif g[3] == ["Cambodia", "Laos"]: g[3] = ["Laos"]
             elif g[3] == ["Burma"]: g[2] = 1099
             elif g[3] == ["China"]: continue
+            elif g[3] == ["Philippines"]: g[2] = 1299
+            elif g[3] == ["Sri Lanka"]: g[2] = 799
+            elif g[3] == ["Laos"]: g[2] = 1349
+            elif g[3] == ["Nepal", "Bangladesh"]:
+                g[3] = ["Nepal"]; out.append(["s_ind", 400, 999, ["Bangladesh"]])
         out.append(g)
     D["g"] = out
 
