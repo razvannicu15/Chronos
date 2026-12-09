@@ -125,13 +125,13 @@ const hpBg=hp.append("rect").attr("width",9).attr("height",9),hpLn=hp.append("li
 gLand.on("click",e=>{e.stopPropagation();if(S.selState){S.selState=null;gSt.selectAll("path").classed("on",false)}toast(L.noState)});
 const ui=svg.append("g"),gSeaL=ui.append("g"),gStL=ui.append("g"),gCt=ui.append("g"),gLdr=ui.append("g"),gDot=ui.append("g");
 const p2=d3.geoNaturalEarth1(),pg=d3.geoOrthographic().clipAngle(90).precision(.4);
-const path=d3.geoPath().digits(1),grat=d3.geoGraticule10();
+let PC=new WeakMap();const path=d3.geoPath().digits(1),PS=d=>{if(S.mode!=="2d")return path(d);let v=PC.get(d);if(v===undefined){v=path(d);PC.set(d,v)}return v},grat=d3.geoGraticule10();
 let W=0,H=0,baseG=1,zt=d3.zoomIdentity,prevT=d3.zoomIdentity,rot=ls.get("rot",[-20,-38]);
 let modernMesh=null,feats=[],land=null,phys=null,rivers=null,lakes=null,snapY=null,mapCache={},labC=[];
 const proj=()=>S.mode==="2d"?p2:pg;
 const zoom=d3.zoom().scaleExtent([1,60]).on("zoom",onZoom).on("end",()=>{commitZ();ls.set("zt",[zt.x/W,zt.y/H,zt.k]);if(S.relMap)relLegend()});
 svg.call(zoom).on("dblclick.zoom",null);
-function size(){const oW=W,oH=H,c0=oW&&oH&&S.mode==="2d"?centerLL():null;W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;svg.attr("viewBox",`0 0 ${W} ${H}`);
+function size(){PC=new WeakMap();LB=new WeakMap();const oW=W,oH=H,c0=oW&&oH&&S.mode==="2d"?centerLL():null;W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;svg.attr("viewBox",`0 0 ${W} ${H}`);
  p2.fitWidth(W-12,{type:"Sphere"});p2.translate([W/2,H/2]);baseG=Math.min(W,H-40)/2.1;pg.translate([W/2,H/2+18]).scale(baseG*zt.k).rotate(rot);
  if(c0&&(oW!==W||oH!==H)){const p=p2(c0);zt=d3.zoomIdentity.translate(W/2-p[0]*zt.k,H/2-p[1]*zt.k).scale(zt.k);prevT=zt;svg.property("__zoom",zt);g.attr("transform",zt)}
  if(S.mode==="2d"){const b=d3.geoPath(p2).bounds({type:"Sphere"});zoom.translateExtent([[b[0][0]-40,b[0][1]-60],[b[1][0]+40,b[1][1]+60]])}else zoom.translateExtent([[-Infinity,-Infinity],[Infinity,Infinity]]);
@@ -148,8 +148,8 @@ function render(){clearTimeout(GR.tm);GR.r=null;if(S.mode!=="2d")g.attr("transfo
  gGrat.attr("d",path(grat)).attr("fill","none").attr("stroke",css("--line")).attr("stroke-width",.6).attr("vector-effect","non-scaling-stroke").attr("opacity",S.mode==="2d"?.5:.8);
  if(land){const ld=path(land);gLand.attr("d",ld).attr("fill","url(#hatch)");gPolar.attr("d",ld).attr("fill",css("--land"));polarCP.attr("d",path(POLAR));landCP.attr("d",ld);gCoast.attr("d",ld)}
  if(modernMesh&&S.modern)gModern.attr("d",path(modernMesh));gModern.style("display",S.modern&&!(S.view==="atlas"&&yKey()>=2024)?null:"none");
- gAral.attr("d",path(ARAL));gSt.selectAll("path").attr("d",path);if(RBF){gRB.style("display","none");clearTimeout(RBT);RBT=setTimeout(()=>{rbPaint();gRB.style("display",null)},140)}gLk.selectAll("path").attr("d",path);gRv.selectAll("path").attr("d",path);schedule()}
-function setMode(m){S.mode=m;ls.set("mode",m);if(S.sel&&S.sel.lon!=null)rot=[-S.sel.lon,-S.sel.lat];
+ gAral.attr("d",path(ARAL));gSt.selectAll("path").attr("d",PS);if(RBF){gRB.style("display","none");clearTimeout(RBT);RBT=setTimeout(()=>{rbPaint();gRB.style("display",null)},140)}gLk.selectAll("path").attr("d",path);gRv.selectAll("path").attr("d",path);schedule()}
+function setMode(m){PC=new WeakMap();LB=new WeakMap();S.mode=m;ls.set("mode",m);if(S.sel&&S.sel.lon!=null)rot=[-S.sel.lon,-S.sel.lat];
  zoom.scaleExtent(m==="2d"?[1,60]:[.75,14]);prevT=d3.zoomIdentity;zt=d3.zoomIdentity;g.attr("transform",null);hp.attr("patternTransform","rotate(45)");svg.call(zoom.transform,d3.zoomIdentity);
  stage.classList.toggle("globe",m==="3d");size()}
 $("#bGlobe").onclick=()=>setMode(S.mode==="2d"?"3d":"2d");
@@ -192,21 +192,22 @@ function ensureSnap(){clearTimeout(snapTimer);if(S.playing){doSnap();return}snap
 const curChange=()=>{const y=yKey();let c=null;for(const v of CHG){if(v>y)break;c=v}return c};
 function snapLabel(){$("#snap").innerHTML=`${L.borders} <b>${esc(fmtY(snapY))}</b> · ${feats.length} ${L.ents}${GEN==="demo"?" · "+L.demo:""}`}
 const northP=fetch("maps/north.json").then(r=>r.json()).then(j=>j.features.map(f=>{const g=f.geometry,ps=g.type==="Polygon"?[g.coordinates]:g.coordinates;ps.forEach(p=>{if(d3.geoArea({type:"Polygon",coordinates:p})>2*Math.PI)p.forEach(r=>r.reverse())});return f}));
+const NSC=new Map();
 function drawStates(){const old=gSt.selectAll("g.lay"),dur=S.playing?260:600,first=old.empty();
  const lay=gSt.append("g").attr("class","lay").attr("clip-path","url(#landClip)").style("opacity",first?1:0);
- lay.selectAll("path").data(feats).enter().append("path").attr("class","st").classed("on",d=>!!S.selState&&d.properties.NAME===S.selState).on("click",(e,d)=>{e.stopPropagation();const pt=d3.pointer(e,svg.node());const ll=S.mode==="2d"?p2.invert(zt.invert(pt)):pg.invert(pt);openState(d,ll)}).attr("d",path).classed("on",d=>!!d.properties.NAME&&S.selState===d.properties.NAME);
+ lay.selectAll("path").data(feats).enter().append("path").attr("class","st").classed("on",d=>!!S.selState&&d.properties.NAME===S.selState).on("click",(e,d)=>{e.stopPropagation();const pt=d3.pointer(e,svg.node());const ll=S.mode==="2d"?p2.invert(zt.invert(pt)):pg.invert(pt);openState(d,ll)}).attr("d",PS).classed("on",d=>!!d.properties.NAME&&S.selState===d.properties.NAME);
  assignColors(feats);
  /* completare gol Cliopatria în nordul Scandinaviei (≈66°–69°N): fâșia e acoperită cu statul de la marginea de sud/nord */
  {const lg=lay.append("g").attr("clip-path","url(#landClip)"),gaps=[];let cur=null;
-  const own=(lo,la)=>{for(const f of feats){const b=bbC.get(f)||d3.geoBounds(f);if(la<b[0][1]||la>b[1][1])continue;if(b[0][0]<=b[1][0]&&(lo<b[0][0]||lo>b[1][0]))continue;if(d3.geoContains(f,[lo,la]))return f}return null};
+  const own=(lo,la)=>{for(const f of feats){const b=bbC.get(f)||d3.geoBounds(f);if(la<b[0][1]||la>b[1][1])continue;if(b[0][0]<=b[1][0]&&(lo<b[0][0]||lo>b[1][0]))continue;if(pip(f.geometry.type==="Polygon"?[f.geometry.coordinates]:f.geometry.coordinates,[lo,la]))return f}return null};
   const mk=(f,geo)=>{const o={type:"Feature",properties:f.properties,geometry:geo};colFor.set(o,colFor.get(f));return o};
   const add=gf=>lg.selectAll("path.gp").data(gf).enter().append("path").attr("class","st gp").style("stroke","none").on("click",(e,d)=>{e.stopPropagation();const pt=d3.pointer(e,svg.node());const ll=S.mode==="2d"?p2.invert(zt.invert(pt)):pg.invert(pt);openState(d,ll)}).attr("d",path);
   /* fâșia se împarte după țările reale de azi (Norvegia, Suedia, Finlanda, Rusia); fiecare bucată ia entitatea care stăpânește marginea ei sudică (sau nordică) */
-  northP.then(nf=>{const gf=[];for(const c of nf.slice().sort((a,b)=>(b.properties.name==="Russia")-(a.properties.name==="Russia"))){const b=d3.geoBounds(c);const votes=new Map();
+  northP.then(nf=>{const ck=curSig;if(NSC.has(ck)){add(NSC.get(ck));paint();return}const gf=[];for(const c of nf.slice().sort((a,b)=>(b.properties.name==="Russia")-(a.properties.name==="Russia"))){const b=d3.geoBounds(c);const votes=new Map();
     for(const [tl,ols] of [[65.02,[64.7,64.2,63.6]],[69.05,[69.5,70.2,70.8]]]){if(tl>69&&b[0][0]>=62)continue;for(let lo=Math.floor(b[0][0]);lo<b[1][0];lo+=(b[1][0]-b[0][0]>60?2:.5)){if(!d3.geoContains(c,[lo+.25,tl]))continue;for(const la of ols){const f=own(lo+.25,la);if(f){votes.set(f,(votes.get(f)||0)+1);break}}}if(votes.size)break}
     let best=null,bv=0;for(const [f,v] of votes)if(v>bv){best=f;bv=v}
     if(best)gf.push(mk(best,c.geometry))}
-   add(gf);paint()}).catch(()=>{})}
+   NSC.set(ck,gf);if(NSC.size>40)NSC.delete(NSC.keys().next().value);add(gf);paint()}).catch(()=>{})}
  paint();buildLabels();schedule();
  if(!first){lay.transition("fade").duration(dur).ease(d3.easeCubicOut).style("opacity",1);old.transition("fade").duration(dur).ease(d3.easeCubicIn).style("opacity",0).remove()}}
 /* culori: vecinii primesc nuanțe diferite (colorare greedy pe vecinătate), iar o entitate își păstrează culoarea
@@ -311,15 +312,16 @@ function paint(){if(!S.theme)return;const pal=PAL[S.theme];
  if(S.relMap&&RELP){const un=css("--panel2");SCOV=new Set();gSt.selectAll("path").attr("fill",d=>{if(S.layer==="scr"){const h=scrAt(d);if(h)SCOV.add(h.i);return h?RELC[h.k]:un}const r=relOf(d.properties);return r&&(!relHi||relHi===r||(relHi.startsWith("fam:")&&(RELF[relHi.slice(4)]||[]).includes(r)))?RELC[r]:un})}
  else gSt.selectAll("path").attr("fill",d=>pal[colorIdx(d)%pal.length]);drawRB();relLegend();
  gSea.attr("fill",css("--sea"));gAral.attr("fill",css("--sea")).attr("stroke",css("--line"));hpBg.attr("fill",css("--land"));hpLn.attr("stroke",css("--line"));gLand.attr("fill","url(#hatch)");gPolar.attr("fill",css("--land"));gGrat.attr("stroke",css("--line"))}
+let LB=new WeakMap();
 function buildLabels(){const pa=d3.geoPath(p2);labC=[];
- for(const f of feats){const n=f.properties.NAME;if(!n)continue;const geo=f.geometry;const polys=geo.type==="MultiPolygon"?geo.coordinates:[geo.coordinates];let best=null,ba=-1;
+ for(const f of feats){const n=f.properties.NAME;if(!n)continue;{const E=LB.get(f);if(E!==undefined){if(E)labC.push({...E,n:pName(f.properties)});continue}}const geo=f.geometry;const polys=geo.type==="MultiPolygon"?geo.coordinates:[geo.coordinates];let best=null,ba=-1;
   for(const c of polys){const p={type:"Polygon",coordinates:c};const a=d3.geoArea(p);if(a>ba){ba=a;best=p}}
-  if(!best)continue;const a=pa.area(best);if(a<3)continue;
+  if(!best){LB.set(f,null);continue}const a=pa.area(best);if(a<3){LB.set(f,null);continue}
   // orientare (PCA pe inelul proiectat)
   const pts=best.coordinates[0].map(c=>p2(c)).filter(Boolean);let mx=0,my=0;pts.forEach(p=>{mx+=p[0];my+=p[1]});mx/=pts.length;my/=pts.length;
   let sxx=0,syy=0,sxy=0;pts.forEach(p=>{const dx=p[0]-mx,dy=p[1]-my;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy});
   let ang=.5*Math.atan2(2*sxy,sxx-syy)*180/Math.PI;ang=clamp(ang,-32,32);const elong=Math.sqrt((sxx+syy+Math.sqrt((sxx-syy)**2+4*sxy*sxy))/(sxx+syy-Math.sqrt((sxx-syy)**2+4*sxy*sxy)+1e-9));
-  labC.push({f,q:f.properties.qid,n:pName(f.properties),c:d3.geoCentroid(best),a,ang:elong>1.6?ang:0,len:Math.sqrt(sxx/pts.length+syy/pts.length)*2.2})}
+  {const o={f,q:f.properties.qid,c:d3.geoCentroid(best),a,ang:elong>1.6?ang:0,len:Math.sqrt(sxx/pts.length+syy/pts.length)*2.2};LB.set(f,o);labC.push({...o,n:pName(f.properties)})}}
  labC.sort((a,b)=>b.a-a.a)}
 
 /* ---------- fizic (râuri, lacuri, mări) ---------- */
