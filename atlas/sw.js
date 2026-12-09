@@ -2,7 +2,7 @@
    __V__ = versiunea build-ului (pusă de web.yml), __M__ = amprenta hărților. */
 const V = "__V__", M = "__M__";
 const SHELL = "wh-shell-" + V, MAPS = "wh-maps-" + M, DATA = "wh-data", EXT = "wh-ext";
-const CORE = ["./", "index.html", "app.js", "ro_names.js", "ro_polities.js", "manifest.webmanifest", "icon-192.png", "icon-512.png",
+const CORE = ["./", "index.html", "app.js", "ro_names.js", "ro_polities.js", "manifest.webmanifest", "icon-v2-192.png", "icon-v2-512.png",
   "lib/d3.min.js", "lib/topojson-client.min.js", "fonts/fraunces-latin-wght-normal.woff2", "fonts/fraunces-latin-ext-wght-normal.woff2",
   "fonts/inter-latin-wght-normal.woff2", "fonts/inter-latin-ext-wght-normal.woff2",
   "data/core.json", "data/manifest.json", "data/physical.json", "data/polity_ro.json", "maps/land.json", "maps/clio/index.json"];
