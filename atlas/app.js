@@ -126,7 +126,7 @@ const path=d3.geoPath(),grat=d3.geoGraticule10();
 let W=0,H=0,baseG=1,zt=d3.zoomIdentity,prevT=d3.zoomIdentity,rot=ls.get("rot",[-20,-38]);
 let modernMesh=null,feats=[],land=null,phys=null,rivers=null,lakes=null,snapY=null,mapCache={},labC=[];
 const proj=()=>S.mode==="2d"?p2:pg;
-const zoom=d3.zoom().scaleExtent([1,60]).on("zoom",onZoom).on("end",()=>ls.set("zt",[zt.x/W,zt.y/H,zt.k]));
+const zoom=d3.zoom().scaleExtent([1,60]).on("zoom",onZoom).on("end",()=>{ls.set("zt",[zt.x/W,zt.y/H,zt.k]);if(S.relMap)relLegend()});
 svg.call(zoom).on("dblclick.zoom",null);
 function size(){const oW=W,oH=H,c0=oW&&oH&&S.mode==="2d"?centerLL():null;W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;svg.attr("viewBox",`0 0 ${W} ${H}`);
  p2.fitWidth(W-12,{type:"Sphere"});p2.translate([W/2,H/2]);baseG=Math.min(W,H-40)/2.1;pg.translate([W/2,H/2+18]).scale(baseG*zt.k).rotate(rot);
@@ -220,7 +220,8 @@ function relOf(p){const r=RELP&&RELP[p.qid];if(r)return r;const y=yKey(),key=p.q
  let res=null;const n=p.NAME||"";if(y<651&&/Achaemenid|Parthia|Sasan|Persi/i.test(n))res="zor";else for(const k in MYREL){if(y<=MYEND[k]&&MYREL[k].test(n)){res="m_"+k;break}}RELC_CACHE.set(key,res);return res}
 function relName(k){const ro=S.lang==="ro";if(k.startsWith("m_")){const c=MYTHD&&MYTHD.find(x=>x.id===k.slice(2));return c?(ro?c.ro.replace("Mitologia","Religia"):c.en+" religion"):k}return RELN[ro?"ro":"en"][k]}
 let relOpen=ls.get("relOpen",1)==1;
-function relLegend(){const b=$("#relLeg");if(!S.relMap){b.hidden=true;return}const c={};gSt.selectAll("g.lay:last-child path").each(d=>{const r=relOf(d.properties);if(r)c[r]=(c[r]||0)+1});
+function relLegend(){const b=$("#relLeg");if(!S.relMap){b.hidden=true;return}const c={};let vb=null;if(S.mode==="2d"&&W){const a=p2.invert(zt.invert([0,0])),z=p2.invert(zt.invert([W,H]));if(a&&z&&isFinite(a[0]+z[0]))vb=[Math.min(a[0],z[0]),Math.min(a[1],z[1]),Math.max(a[0],z[0]),Math.max(a[1],z[1])]}
+ gSt.selectAll("g.lay:last-child path").each(d=>{if(vb){let bb=bbC.get(d);if(!bb){bb=d3.geoBounds(d);bbC.set(d,bb)}if(bb[0][0]<=bb[1][0]&&(bb[1][0]<vb[0]||bb[0][0]>vb[2]||bb[1][1]<vb[1]||bb[0][1]>vb[3]))return}const r=relOf(d.properties);if(r)c[r]=(c[r]||0)+1});
  const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]);b.hidden=false;
  b.innerHTML=`<div class="rlh"><button class="rlt" data-rt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${relOpen?"M6 15l6-6 6 6":"M6 9l6 6 6-6"}"/></svg><b>${esc(L.xp.relMap)}</b></button></div>${relOpen?`<div class="rlc">${ks.map(k=>`<div class="rli${relHi&&relHi!==k&&!(relHi.startsWith("fam:")&&(RELF[relHi.slice(4)]||[]).includes(k))?" off":""}"><button data-rk="${k}"><i style="background:${RELC[k]}"></i>${esc(relName(k))}</button>${k.startsWith("m_")?`<button class="rlm" data-rm="${k.slice(2)}" aria-label="${esc(L.tabs[2])}">${esc(L.tabs[2])} ›</button>`:""}</div>`).join("")||`<span class="rln">${esc(L.xp.unk)}</span>`}</div>`:`<div class="rld">${ks.slice(0,8).map(k=>`<i style="background:${RELC[k]}"></i>`).join("")}</div>`}`}
 function paint(){if(!S.theme)return;const pal=PAL[S.theme];
