@@ -140,10 +140,14 @@ let CG={on:false,t:null,tm:0,d:false};
 function commitZ(){if(!CG.on)return;clearTimeout(CG.tm);const el=svg.node();el.style.transform="";el.style.willChange="";CG.on=false;g.attr("transform",zt);hp.attr("patternTransform",`scale(${1/zt.k}) rotate(45)`);schedule()}
 function onZoom(e){const t=e.transform;
  if(S.mode==="2d"){zt=t;g.attr("transform",t);hp.attr("patternTransform",`scale(${1/t.k}) rotate(45)`)}
- else{const k=t.k,sens=75/(baseG*k);if(Math.abs(k-prevT.k)<1e-6)rot=[rot[0]+(t.x-prevT.x)*sens,clamp(rot[1]-(t.y-prevT.y)*sens,-85,85)];zt=t;pg.scale(baseG*k).rotate(rot);if(!GR.r){GR.r=[rot[0],rot[1]];GR.k=prevT.k}const f=Math.PI/180*baseG*k,s=k/GR.k,cx=W/2,cy=H/2+18;g.attr("transform",`translate(${(rot[0]-GR.r[0])*f},${-(rot[1]-GR.r[1])*f}) translate(${cx},${cy}) scale(${s}) translate(${-cx},${-cy})`);clearTimeout(GR.tm);GR.tm=setTimeout(render,110)}
+ else{const k=t.k,sens=75/(baseG*k);if(Math.abs(k-prevT.k)<1e-6)rot=[rot[0]+(t.x-prevT.x)*sens,clamp(rot[1]-(t.y-prevT.y)*sens,-85,85)];zt=t;pg.scale(baseG*k).rotate(rot);if(!GR.r){GR.r=[rot[0],rot[1]];GR.k=prevT.k}const f=Math.PI/180*baseG*k,s=k/GR.k,cx=W/2,cy=H/2+18;g.attr("transform",`translate(${(rot[0]-GR.r[0])*f},${-(rot[1]-GR.r[1])*f}) translate(${cx},${cy}) scale(${s}) translate(${-cx},${-cy})`);clearTimeout(GR.tm);updGC();GR.tm=setTimeout(render,110)}
  prevT=t;schedule()}
 let GR={r:null,k:1,tm:0};
-function render(){clearTimeout(GR.tm);GR.r=null;if(S.mode!=="2d")g.attr("transform",null);path.projection(proj());
+/* glob: în timpul gestului imaginea alunecă DOAR în interiorul discului: marea e fixă dedesubt, iar o mască (în culoarea fundalului) acoperă tot ce iese din cerc */
+const gB=g.append("circle").style("display","none").style("pointer-events","none"),gM=svg.append("path").style("display","none").style("pointer-events","none");g.node().before(gB.node());g.node().after(gM.node());
+function bgCol(){for(let e=stage;e;e=e.parentElement){const c=getComputedStyle(e).backgroundColor;if(c&&c!=="transparent"&&!/rgba\(.*,\s*0\)$/.test(c))return c}return "#fff"}
+function updGC(){if(S.mode==="2d"){gM.style("display","none");gB.style("display","none");return}const r=pg.scale(),cx=W/2,cy=H/2+18;gB.attr("cx",cx).attr("cy",cy).attr("r",r).attr("fill",css("--sea")).style("display",null);gM.attr("d",`M0,0H${W}V${H}H0ZM${cx-r},${cy}a${r},${r} 0 1,0 ${2*r},0a${r},${r} 0 1,0 ${-2*r},0Z`).attr("fill-rule","evenodd").attr("fill",bgCol()).style("display",null)}
+function render(){clearTimeout(GR.tm);GR.r=null;updGC();if(S.mode!=="2d")g.attr("transform",null);path.projection(proj());
  gSea.attr("d",path({type:"Sphere"})).attr("fill",css("--sea"));
  gGrat.attr("d",path(grat)).attr("fill","none").attr("stroke",css("--line")).attr("stroke-width",.6).attr("vector-effect","non-scaling-stroke").attr("opacity",S.mode==="2d"?.5:.8);
  if(land){const ld=path(land);gLand.attr("d",ld).attr("fill","url(#hatch)");gPolar.attr("d",ld).attr("fill",css("--land"));polarCP.attr("d",path(POLAR));landCP.attr("d",ld);gCoast.attr("d",ld);gWat.attr("d",path({type:"Sphere"})+ld)}
