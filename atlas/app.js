@@ -185,16 +185,22 @@ function apply(act,y){snapY=y;gModern.style("display",S.modern&&!(S.view==="atla
 function ensureSnap(){clearTimeout(snapTimer);if(S.playing){doSnap();return}snapTimer=setTimeout(doSnap,60)}
 const curChange=()=>{const y=yKey();let c=null;for(const v of CHG){if(v>y)break;c=v}return c};
 function snapLabel(){$("#snap").innerHTML=`${L.borders} <b>${esc(fmtY(snapY))}</b> · ${feats.length} ${L.ents}${GEN==="demo"?" · "+L.demo:""}`}
+const northP=fetch("maps/north.json").then(r=>r.json()).then(j=>j.features.map(f=>{const g=f.geometry,ps=g.type==="Polygon"?[g.coordinates]:g.coordinates;ps.forEach(p=>{if(d3.geoArea({type:"Polygon",coordinates:p})>2*Math.PI)p.forEach(r=>r.reverse())});return f}));
 function drawStates(){const old=gSt.selectAll("g.lay"),dur=S.playing?260:600,first=old.empty();
  const lay=gSt.append("g").attr("class","lay").style("opacity",first?1:0);
  lay.selectAll("path").data(feats).enter().append("path").attr("class","st").classed("on",d=>!!S.selState&&d.properties.NAME===S.selState).on("click",(e,d)=>{e.stopPropagation();const pt=d3.pointer(e,svg.node());const ll=S.mode==="2d"?p2.invert(zt.invert(pt)):pg.invert(pt);openState(d,ll)}).attr("d",path).classed("on",d=>!!d.properties.NAME&&S.selState===d.properties.NAME);
  assignColors(feats);
  /* completare gol Cliopatria în nordul Scandinaviei (≈66°–69°N): fâșia e acoperită cu statul de la marginea de sud/nord */
- {const lg=lay.insert("g",":first-child").attr("clip-path","url(#landClip)"),gaps=[];let cur=null;
+ {const lg=lay.append("g").attr("clip-path","url(#landClip)"),gaps=[];let cur=null;
   const own=(lo,la)=>{for(const f of feats){const b=bbC.get(f)||d3.geoBounds(f);if(b[0][0]>b[1][0]||lo<b[0][0]||lo>b[1][0]||la<b[0][1]||la>b[1][1])continue;if(d3.geoContains(f,[lo,la]))return f}return null};
-  for(let lo=5;lo<44;lo+=.5){const f=[64.7,65.3,69.5,70.2,70.8].reduce((r,la)=>r||own(lo+.25,la),null);if(cur&&cur.f===f){cur.e=lo+.5}else{cur={f,s:lo,e:lo+.5};gaps.push(cur)}}
-  const gf=gaps.filter(g=>g.f).map(g=>{const o={type:"Feature",properties:g.f.properties,geometry:{type:"Polygon",coordinates:[[[g.s,64.5],[g.s,71.2],[g.e,71.2],[g.e,64.5],[g.s,64.5]]]}};colFor.set(o,colFor.get(g.f));return o});
-  lg.selectAll("path").data(gf).enter().append("path").attr("class","st").style("stroke","none").on("click",(e,d)=>{e.stopPropagation();const pt=d3.pointer(e,svg.node());const ll=S.mode==="2d"?p2.invert(zt.invert(pt)):pg.invert(pt);openState(d,ll)}).attr("d",path)}
+  const mk=(f,geo)=>{const o={type:"Feature",properties:f.properties,geometry:geo};colFor.set(o,colFor.get(f));return o};
+  const add=gf=>lg.selectAll("path.gp").data(gf).enter().append("path").attr("class","st gp").style("stroke","none").on("click",(e,d)=>{e.stopPropagation();const pt=d3.pointer(e,svg.node());const ll=S.mode==="2d"?p2.invert(zt.invert(pt)):pg.invert(pt);openState(d,ll)}).attr("d",path);
+  /* fâșia se împarte după țările reale de azi (Norvegia, Suedia, Finlanda, Rusia); fiecare bucată ia entitatea care stăpânește marginea ei sudică (sau nordică) */
+  northP.then(nf=>{const gf=[];for(const c of nf.slice().sort((a,b)=>(b.properties.name==="Russia")-(a.properties.name==="Russia"))){const b=d3.geoBounds(c);const votes=new Map();
+    for(const [tl,ols] of [[65.02,[63.6,64.2,64.7]],[69.05,[69.5,70.2,70.8]]]){for(let lo=Math.floor(b[0][0]);lo<b[1][0];lo+=(b[1][0]-b[0][0]>60?2:.5)){if(!d3.geoContains(c,[lo+.25,tl]))continue;for(const la of ols){const f=own(lo+.25,la);if(f)votes.set(f,(votes.get(f)||0)+1)}}if(votes.size)break}
+    let best=null,bv=0;for(const [f,v] of votes)if(v>bv){best=f;bv=v}
+    if(best)gf.push(mk(best,c.geometry))}
+   add(gf);paint()}).catch(()=>{})}
  paint();buildLabels();schedule();
  if(!first){lay.transition("fade").duration(dur).ease(d3.easeCubicOut).style("opacity",1);old.transition("fade").duration(dur).ease(d3.easeCubicIn).style("opacity",0).remove()}}
 /* culori: vecinii primesc nuanțe diferite (colorare greedy pe vecinătate), iar o entitate își păstrează culoarea
