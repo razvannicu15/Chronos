@@ -129,18 +129,21 @@ const path=d3.geoPath().digits(1),grat=d3.geoGraticule10();
 let W=0,H=0,baseG=1,zt=d3.zoomIdentity,prevT=d3.zoomIdentity,rot=ls.get("rot",[-20,-38]);
 let modernMesh=null,feats=[],land=null,phys=null,rivers=null,lakes=null,snapY=null,mapCache={},labC=[];
 const proj=()=>S.mode==="2d"?p2:pg;
-const zoom=d3.zoom().scaleExtent([1,60]).on("zoom",onZoom).on("end",()=>{ls.set("zt",[zt.x/W,zt.y/H,zt.k]);if(S.relMap)relLegend()});
+const zoom=d3.zoom().scaleExtent([1,60]).on("zoom",onZoom).on("end",()=>{commitZ();ls.set("zt",[zt.x/W,zt.y/H,zt.k]);if(S.relMap)relLegend()});
 svg.call(zoom).on("dblclick.zoom",null);
 function size(){const oW=W,oH=H,c0=oW&&oH&&S.mode==="2d"?centerLL():null;W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;svg.attr("viewBox",`0 0 ${W} ${H}`);
  p2.fitWidth(W-12,{type:"Sphere"});p2.translate([W/2,H/2]);baseG=Math.min(W,H-40)/2.1;pg.translate([W/2,H/2+18]).scale(baseG*zt.k).rotate(rot);
  if(c0&&(oW!==W||oH!==H)){const p=p2(c0);zt=d3.zoomIdentity.translate(W/2-p[0]*zt.k,H/2-p[1]*zt.k).scale(zt.k);prevT=zt;svg.property("__zoom",zt);g.attr("transform",zt)}
  if(S.mode==="2d"){const b=d3.geoPath(p2).bounds({type:"Sphere"});zoom.translateExtent([[b[0][0]-40,b[0][1]-60],[b[1][0]+40,b[1][1]+60]])}else zoom.translateExtent([[-Infinity,-Infinity],[Infinity,Infinity]]);
  render()}
+let CG={on:false,t:null,tm:0};
+function commitZ(){if(!CG.on)return;clearTimeout(CG.tm);const el=svg.node();el.style.transform="";el.style.willChange="";CG.on=false;g.attr("transform",zt);hp.attr("patternTransform",`scale(${1/zt.k}) rotate(45)`);schedule()}
 function onZoom(e){const t=e.transform;
- if(S.mode==="2d"){zt=t;g.attr("transform",t);hp.attr("patternTransform",`scale(${1/t.k}) rotate(45)`)}
- else{const k=t.k,sens=75/(baseG*k);if(Math.abs(k-prevT.k)<1e-6)rot=[rot[0]+(t.x-prevT.x)*sens,clamp(rot[1]-(t.y-prevT.y)*sens,-85,85)];zt=t;pg.scale(baseG*k).rotate(rot);render()}
+ if(S.mode==="2d"){zt=t;const el=svg.node();if(!CG.on){const m=/translate\(([-\d.e]+),([-\d.e]+)\) scale\(([-\d.e]+)\)/.exec(g.attr("transform")||"");CG.t=m?{x:+m[1],y:+m[2],k:+m[3]}:{x:0,y:0,k:1};CG.on=true;el.style.transformOrigin="0 0";el.style.willChange="transform"}const T=CG.t,s2=t.k/T.k;el.style.transform=`translate(${t.x-s2*T.x}px,${t.y-s2*T.y}px) scale(${s2})`;clearTimeout(CG.tm);CG.tm=setTimeout(commitZ,140);prevT=t;return}
+ else{const k=t.k,sens=75/(baseG*k);if(Math.abs(k-prevT.k)<1e-6)rot=[rot[0]+(t.x-prevT.x)*sens,clamp(rot[1]-(t.y-prevT.y)*sens,-85,85)];zt=t;pg.scale(baseG*k).rotate(rot);if(!GR.r){GR.r=[rot[0],rot[1]];GR.k=prevT.k}const f=Math.PI/180*baseG*k,s=k/GR.k,cx=W/2,cy=H/2+18;g.attr("transform",`translate(${(rot[0]-GR.r[0])*f},${-(rot[1]-GR.r[1])*f}) translate(${cx},${cy}) scale(${s}) translate(${-cx},${-cy})`);clearTimeout(GR.tm);GR.tm=setTimeout(render,110)}
  prevT=t;schedule()}
-function render(){path.projection(proj());
+let GR={r:null,k:1,tm:0};
+function render(){clearTimeout(GR.tm);GR.r=null;if(S.mode!=="2d")g.attr("transform",null);path.projection(proj());
  gSea.attr("d",path({type:"Sphere"})).attr("fill",css("--sea"));
  gGrat.attr("d",path(grat)).attr("fill","none").attr("stroke",css("--line")).attr("stroke-width",.6).attr("vector-effect","non-scaling-stroke").attr("opacity",S.mode==="2d"?.5:.8);
  if(land){const ld=path(land);gLand.attr("d",ld).attr("fill","url(#hatch)");gPolar.attr("d",ld).attr("fill",css("--land"));polarCP.attr("d",path(POLAR));landCP.attr("d",ld);gCoast.attr("d",ld)}
@@ -293,7 +296,7 @@ let SCA={y:null,l:[],sig:""},SCB=[];
 function scrAct(y){if(SCA.y===y&&SCA.rf===SCRF)return SCA;const l=[];for(let i=0;i<SCRD.g.length;i++){const g=SCRD.g[i];if(y<g[1]||y>g[2])continue;const F=SCRF[i];if(!F||!F.geometry.coordinates.length)continue;if(!SCB[i])SCB[i]=d3.geoBounds(F);l.push(i)}SCA={y,rf:SCRF,l,sig:l.join(",")};return SCA}
 function scrAt(d){if(!(SCRD&&SCRF))return null;const A=scrAct(yKey());let pt=SCP.get(d);if(!pt){pt={p:scrPts(d),c:new Map()};SCP.set(d,pt)}
  if(pt.c.has(A.sig))return pt.c.get(A.sig);
- const v=new Map();for(const i of A.l){const bb=SCB[i];let n=0;for(const p of pt.p){if(p[0]<bb[0][0]||p[0]>bb[1][0]||p[1]<bb[0][1]||p[1]>bb[1][1])continue;if(pip(SCRF[i].geometry.coordinates,p))n++}if(n){const k=SCRD.g[i][0],o=v.get(k);if(!o||n>o.n)v.set(k,{i,k,n})}}
+ const v=new Map();for(const i of A.l){const bb=SCB[i];let n=0;for(const p of pt.p){if(p[1]<bb[0][1]||p[1]>bb[1][1]||(bb[0][0]<=bb[1][0]?(p[0]<bb[0][0]||p[0]>bb[1][0]):(p[0]<bb[0][0]&&p[0]>bb[1][0])))continue;if(pip(SCRF[i].geometry.coordinates,p))n++}if(n){const k=SCRD.g[i][0],o=v.get(k);if(!o||n>o.n)v.set(k,{i,k,n})}}
  let best=null;for(const o of v.values())if(!best||o.n>best.n)best=o;pt.c.set(A.sig,best);return best}
 function rbActive(){if(!(S.relMap&&RBF))return[];const y=yKey(),out=[];if(S.layer==="scr"){if(SCRD&&SCRF)SCRD.g.forEach(([k,a,b],i)=>{if(y>=a&&y<=b&&!SCOV.has(i)&&SCRF[i]&&SCRF[i].geometry.coordinates.length)out.push({f:SCRF[i],k,id:k+"_"+i,bb:null})});return out}for(const [k,a,b,names,bb] of RBG)if(y>=a&&y<=b&&relV(k,y))for(const n of names){const f=RBF.get(n);if(f)out.push({f,k,id:k+n+a,bb:bb?{type:"Polygon",coordinates:[[[bb[0],bb[1]],[bb[0],bb[3]],[bb[2],bb[3]],[bb[2],bb[1]],[bb[0],bb[1]]]]}:null})}return out}
 function rbPaint(){gRB.selectAll("path.rbg").attr("d",d=>path(d.f));gRB.selectAll("clipPath path").attr("d",d=>path(d.bb))}
