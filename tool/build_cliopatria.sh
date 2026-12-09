@@ -11,7 +11,10 @@ W=$(mktemp -d); OUT=atlas/maps/clio; mkdir -p $OUT
 MS="node --max-old-space-size=8000 $(npm root)/.bin/mapshaper"
 $MS -i "$SRC" -filter "Type==='POLITY'" -filter-fields Name,FromYear,ToYear,Wikipedia,Wikidata,MemberOf \
   -simplify interval=1500 weighted keep-shapes -o $W/s0.geojson format=geojson
-$MS -i "$(npm root)/world-atlas/land-50m.json" -o $W/land.geojson format=geojson
+# Uscatul: Natural Earth 50m direct (GeoJSON, Rusia tăiată corect la 180°). Varianta world-atlas land-50m are
+# poligonul Eurasia invalid (muchii orizontale peste lume la 65°N/69°N) și decupa banda 65–69°N a Rusiei.
+curl -sfL -o $W/ne_land.geojson https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_land.geojson
+$MS -i $W/ne_land.geojson -dissolve -o $W/land.geojson format=geojson
 # fâșia de coastă (uscat la cel mult 8 km de țărm) și extinderea poligoanelor până la coasta reală
 $MS -i $W/land.geojson -lines -buffer radius=8km -clip $W/land.geojson -dissolve -o $W/band.geojson
 python3 tool/clio_coast.py $W/s0.geojson $W/band.geojson $W/s1.geojson
