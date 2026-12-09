@@ -11,6 +11,10 @@ CONSORT = re.compile(r"^(Queen|Empress|Princess|Duchess|Archduchess|Prince conso
 NUM = re.compile(r"\b(I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII|XIII|XIV|XV|XVI)\b")
 
 
+FEM = re.compile(r"^(Maria|Mary|Irene|Bertha|Catherine|Eudokia|Eudoxia|Euphrosyne|Agnes|Anna|Anne|Helena|Sophia|Sophie|Elizabeth|Isabella|Eleanor|Margaret|Margarita|Constance|Adelaide|Matilda|Judith|Richilde|Gisela|Kunigunde|Beatrice|Blanche|Berengaria|Joan of|Joan, |Jeanne|Louise|Charlotte|Caroline|Augusta|Amalie|Alexandra|Olga|Eudocia|Zoe|Theodora|Empress|Queen|Princess|Duchess)\b")
+REAL_F = re.compile(r"^(Elizabeth I|Elizabeth II|Victoria|Mary I|Mary II|Mary, Queen|Anne,|Anne of Great|Isabella I|Isabella II|Maria Theresa|Maria I|Maria II|Catherine II|Catherine the Great|Catherine I|Anna Ivanovna|Anna of Russia|Elizabeth of Russia|Elizabeth Petrovna|Joanna|Joan I|Jadwiga|Theodora|Zoe|Cleopatra|Hatshepsut|Wu Zetian|Margaret I|Matilda,|Empress Matilda|Christina|Eleonora|Ulrika|Wilhelmina|Juliana|Beatrix|Margrethe|Tamar|Jeanne III|Joan of Navarre|Blanche of Castile|Zenobia|Nzinga|Ranavalona|Liliuokalani|Salote|Pomare|Emma|Maria Christina)")
+
+
 def wdqs(q):
     try:
         req = urllib.request.Request("https://query.wikidata.org/sparql",
@@ -54,6 +58,9 @@ def main(online=True):
             if sp and not NUM.search(en or ""):
                 if any(h in ids and ids[h][0] <= (e if e is not None else 9999) and (ids[h][1] is None or ids[h][1] >= s) for h in sp):
                     gone.append(x); continue
+            if FEM.match(en or "") and not REAL_F.match(en or "") and e is not None and any(
+                    y is not x and y[2] != p and not FEM.match(y[3] or "") and y[0] <= s + (e - s) * .3 and (y[1] is None or y[1] >= e - (e - s) * .3) for y in L):
+                gone.append(x); continue
             keep.append(x)
         # „sfârșit = începutul următorului” fusese calculat și din consoarte: prelungim monarhul până unde se termina consoarta
         for g in gone:
