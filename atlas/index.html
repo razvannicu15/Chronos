@@ -171,8 +171,8 @@ body.v-atlas .tlw{height:clamp(96px,14dvh,140px)}body.v-atlas.l-rel .tlw{height:
 <section class="xp" id="xp" aria-label="Explorează"></section>
 
 <style>
-.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--panel);border-top:1px solid var(--line);padding:6px 8px calc(6px + var(--sab,env(safe-area-inset-bottom,0px)));z-index:6}
-.tabs button[hidden]{display:none}.rinfo a.xl{color:var(--acc);font-weight:600;text-decoration:none}.rinfo>div.smp{flex-direction:row;border-bottom:1px solid var(--line);padding:12px}.smp{display:flex;flex-wrap:wrap;gap:8px 6px;padding:12px;margin-bottom:10px;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--ink)}.smp span{display:flex;flex-direction:column;align-items:center;min-width:44px;max-width:64px}.smp b{font-weight:400;font-size:30px;line-height:1.25}.smp i{font-style:normal;font-size:10.5px;color:var(--mut);text-align:center;overflow-wrap:anywhere}.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;font-size:12.5px;font-weight:600;color:var(--mut)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--line);padding:6px 8px calc(6px + var(--sab,env(safe-area-inset-bottom,0px)));z-index:6}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;font-size:12.5px;font-weight:600;color:var(--mut)}
 .tabs i{width:62px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;transition:background .2s}
 .tabs button[aria-selected=true]{color:var(--ink)}
 .tabs button[aria-selected=true] i{background:var(--accSoft);color:var(--acc)}
@@ -228,7 +228,6 @@ body.v-explore .xp{display:flex;flex-direction:column}
   <button role="tab" aria-selected="true"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></i><span>Hartă</span></button>
   <button role="tab" aria-selected="false"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></i><span>Cronologie</span></button>
   <button role="tab" aria-selected="false"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="3"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 9v4M12 13l-5 3M12 13l5 3"/></svg></i><span>Religii</span></button>
-  <button role="tab" aria-selected="false" hidden><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l5-14 5 14M7 14h6M17 9h3M18.5 9v9"/></svg></i><span>Alfabete</span></button>
 </nav>
 
 <style>
