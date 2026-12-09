@@ -713,7 +713,7 @@ flist.addEventListener("click",e=>{const b=e.target.closest(".fi");if(!b)return;
 function setView(v,init){if(v==="feed"&&S.playing)play();S.view=v;ls.set("view",v);document.body.className="v-"+v;if(!init&&!ls.get("hint_"+v,0)){ls.set("hint_"+v,1);setTimeout(()=>toast(L.hint[v]),400)}
  const ti=v==="feed"?1:v==="explore"?2:0;$("#bEv").setAttribute("aria-pressed",v==="events");$("#bEv").textContent=L.ev;document.querySelectorAll("#lseg button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.ly===S.layer);b.textContent=L.lay[b.dataset.ly]});$("#bEv").hidden=S.layer!=="state";$("#bRul").hidden=S.layer!=="state";$("#bRul").setAttribute("aria-pressed",S.rulOn);$("#bRul").textContent=L.rulP;document.querySelectorAll(".tabs button").forEach((b,i)=>{b.setAttribute("aria-selected",ti===i);b.querySelector("span").textContent=L.tabs[i]});document.body.classList.toggle("l-myth",S.layer==="myth");if(v==="explore")renderXp();
  $("#bPrev").setAttribute("aria-label",v==="atlas"?L.prevSnap:L.prevEv);$("#bNext").setAttribute("aria-label",v==="atlas"?L.nextSnap:L.nextEv);
- if(v!=="feed"&&!init&&S.sel&&sheet.hidden)S.sel=null;
+ if((v==="explore"||v==="feed")&&!init&&!sheet.hidden)closeSheet();if(v!=="feed"&&!init&&S.sel&&sheet.hidden)S.sel=null;
  requestAnimationFrame(()=>{size();if(v==="feed")renderFeed();schedule()})}
 document.querySelectorAll(".tabs button").forEach((b,i)=>b.onclick=()=>{if(i===2){if(S.view!=="explore"||XS.page==="mythT"){XS.page="myth";XS.arg=null}setView("explore")}else setView(i===0?mapView():"feed")});
 $("#bEv").onclick=()=>{S.evOn=!S.evOn;if(S.evOn)S.rulOn=false;ls.set("evOn",S.evOn?1:0);ls.set("rulOn",S.rulOn?1:0);setView(mapView())};
@@ -786,7 +786,8 @@ function drawWho(c,tag){const box=$("#mwho");if(!box)return;const ro=S.lang==="r
  const list=(tag?all.filter(n=>(MTAG.find(t=>t[0]===tag)||[])[1].test(n[7]||"")):all).slice(0,tag?14:8);
  const ch=$("#mch");ch.innerHTML=tg.map(t=>`<button class="pill" data-mt="${t[0]}" aria-pressed="${tag===t[0]}">${esc(ro?t[2]:t[3])}</button>`).join("");
  ch.onclick=e=>{const b=e.target.closest("[data-mt]");if(b)drawWho(c,b.dataset.mt===tag?null:b.dataset.mt)};
- box.innerHTML=list.map(n=>`<button class="mw" data-q="${n[0]}"><span class="ph">${n[3]?`<img src="${esc(ximg(n[3],160))}" alt="" loading="lazy" onerror="this.remove()">`:""}<span>${esc(nm(n).charAt(0))}</span></span><b>${esc(nm(n))}</b><small>${esc(ds(n).replace(/^(an? |the )/i,"").replace(/\s+(în|in)\s+(the\s+)?(religia\s+și\s+)?(mitologia|religia|religion|mythology|Greek|Roman)[^,.;]*$/i,"").slice(0,90))}</small></button>`).join("")||`<p class="xnote">${esc(L.xp.none)}</p>`;
+ box.innerHTML=list.map(n=>`<button class="mw" data-q="${n[0]}"><span class="ph">${n[3]?`<img src="${esc(ximg(n[3],160))}" alt="" loading="lazy" onerror="this.remove()">`:""}<span>${esc(nm(n).charAt(0))}</span></span><b>${esc(nm(n))}</b><small${ro&&!n[8]&&n[7]?` data-en="${esc(n[7])}"`:""}>${esc(ds(n).replace(/^(an? |the )/i,"").replace(/\s+(în|in)\s+(the\s+)?(religia\s+și\s+)?(mitologia|religia|religion|mythology|Greek|Roman)[^,.;]*$/i,"").slice(0,90))}</small></button>`).join("")||`<p class="xnote">${esc(L.xp.none)}</p>`;
+ if(ro&&canTr()){const els=[...box.querySelectorAll("small[data-en]")];if(els.length)(S.native?fetch("/api/translate",{method:"POST",body:JSON.stringify({t:els.map(e=>e.dataset.en)})}).then(r=>r.json()).then(r=>r.ready?r.t:null):mtWeb(els.map(e=>e.dataset.en))).then(r=>{if(r)els.forEach((e,i)=>{if(r[i]&&e.isConnected)e.textContent=r[i].replace(/^(an? |the )/i,"").slice(0,90)})}).catch(()=>{})}
  box.onclick=e=>{const b=e.target.closest("[data-q]");if(!b)return;drawFam(c,b.dataset.q);const f=$("#xfam");if(f)f.scrollIntoView({behavior:"smooth",block:"start"})}}
 function drawFam(c,focus){const box=$("#xfam");if(!box)return;const N=new Map(c.n.map(n=>[n[0],n])),X=L.xp;
  const deg=new Map();for(const [d,p] of c.e){deg.set(d,(deg.get(d)||0)+1);deg.set(p,(deg.get(p)||0)+1)}
@@ -823,7 +824,7 @@ function drawFam(c,focus){const box=$("#xfam");if(!box)return;const N=new Map(c.
  box.insertAdjacentHTML("afterbegin",`<div class="fdesc"><b>${esc(nmx(fn))}</b><p id="fdp">${esc(de?de.charAt(0).toUpperCase()+de.slice(1):"")}</p></div>`);
  if(de&&S.lang==="ro"&&!fn[8]&&canTr()&&!S.native)mtWeb([de]).then(r=>{const p=$("#fdp");if(p&&r&&r[0])p.textContent=r[0].charAt(0).toUpperCase()+r[0].slice(1)}).catch(()=>{});
  const inp=$("#fsr");inp.onchange=()=>{const v=inp.value.trim().toLowerCase();const n=c.n.find(n=>nmx(n).toLowerCase()===v)||c.n.find(n=>nmx(n).toLowerCase().startsWith(v));if(n)drawFam(c,n[0])};
- const tr=box.querySelector(".ftree");tr.scrollLeft=Math.max(0,cx-tr.clientWidth/2);
+ const tr=box.querySelector(".ftree"),fc=tr.querySelector(".fcan"),iw=tr.clientWidth-12,zf=Wd>iw+2?Math.max(.6,iw/Wd):1;if(zf<1){fc.style.zoom=zf;if(Wd*zf<=iw+2)tr.style.overflowX="hidden"}tr.scrollLeft=Math.max(0,cx*zf-tr.clientWidth/2);
  box.querySelectorAll(".ph img").forEach(i=>i.onload=()=>i.nextElementSibling&&i.nextElementSibling.remove());
  box.onclick=e=>{if(e.target.closest("a"))return;const b=e.target.closest("[data-fq]");if(b&&b.dataset.fq!==f){drawFam(c,b.dataset.fq);box.scrollTop=0}}}
 function drawTree(c){const box=$("#xtree");if(!box)return;const N=new Map(c.n.map(n=>[n[0],n])),par=new Map(),sp=new Map(),has=new Set();
