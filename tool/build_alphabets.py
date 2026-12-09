@@ -122,7 +122,7 @@ A = [
   "Creat de Sequoyah, care nu știa să citească. În câțiva ani mulți cherokee au învățat să scrie. În 1828 a apărut primul ziar al unui trib indian, Cherokee Phoenix."),
  ("1821", "Southeastern USA, then Oklahoma", "Alive today", "Syllabary of 85 signs",
   "Made by Sequoyah, who could not read. Within a few years many Cherokee were literate. In 1828 the first Native American newspaper appeared, the Cherokee Phoenix."),
- "writing/cherokee-syllbary.htm"),
+ "writing/cherokee-syllabary.htm"),
 ("a_cre", "CanadianAboriginal", "Silabarul aborigen canadian", "Canadian Aboriginal syllabics", 1840, 2100, "ᐁᐃᐅᐊᐯᐱᐳᐸᑌᑎᑐᑕᑭᑯᑲᒣᒥᒧᒪᓀᓂᓄᓇᓯᓱᓴᔦᔨᔪᔭ", 0,
  [(1840, 2100, ["Canada"], [-125, 50, -60, 62])],
  ("1840", "Canada (cree, apoi inuiți)", "Vie azi", "Abugida: direcția semnului arată vocala",
@@ -495,7 +495,7 @@ def font(name, chars, out):
     opt = subset.Options(); opt.flavor = "woff"; opt.layout_features = []; opt.notdef_outline = False
     f = TTFont(os.path.join(FD, "%s.ttf" % name))
     cm = f.getBestCmap()
-    keep = [c for c in chars if ord(c) in cm and not any(k in unicodedata.name(c, "") for k in ("FINAL", "SUPERSCRIPT"))][:40]
+    keep = [c for c in chars if ord(c) in cm and unicodedata.category(c)[0] in "LN" and not any(k in unicodedata.name(c, "") for k in ("FINAL", "SUPERSCRIPT"))][:40]
     s = subset.Subsetter(opt); s.populate(text="".join(keep)); s.subset(f)
     f.flavor = "woff"; f.save(out)
     return "".join(keep)
