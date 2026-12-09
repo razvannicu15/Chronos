@@ -609,7 +609,7 @@ function fitFeature(f){const geo=f.geometry;const polys=geo.type==="MultiPolygon
  try{const m=svg.node().getBoundingClientRect(),sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.offsetHeight){const st=Math.max(window.innerHeight-sh.offsetHeight-m.top,110);if(st<H){vh=st-20;cy=st/2}}}catch(e){}
  const k=clamp(Math.min(W*.8/Math.max(x1-x0,1),vh*.8/Math.max(y1-y0,1)),1.2,24);const cx=(x0+x1)/2,cyb=(y0+y1)/2;
  svg.transition().duration(750).call(zoom.transform,d3.zoomIdentity.translate(W/2-cx*k,cy-cyb*k).scale(k))}
-function openState(d,ll){const pr=d.properties,n=pr.NAME;if(!n)return;if(S.layer==="scr")return;if(S.layer==="rel"&&S.relMap){const k=relOf(pr);if(k&&openRel(k))return;toast(L.xp.noRel);return}const nRo=pName(pr);S.selState=n;S.sel=null;gSt.selectAll("path").classed("on",x=>x.properties.NAME===n);
+function openState(d,ll){const pr=d.properties,n=pr.NAME;if(!n)return;if(S.layer==="scr"){const h=scrAt(d);if(h&&openRel(h.k))return;return}if(S.layer==="rel"&&S.relMap){const k=relOf(pr);if(k&&openRel(k))return;toast(L.xp.noRel);return}const nRo=pName(pr);S.selState=n;S.sel=null;gSt.selectAll("path").classed("on",x=>x.properties.NAME===n);
  const roT=PRO[pr.qid]&&PRO[pr.qid][1]||null,fake={ten:pr.wp,tro:roT,en:n,ro:nRo};
  showSheet(`<i style="background:${css("--acc")}"></i><span>${L.entity}</span><span style="color:var(--mut)">· ${esc(fmtY(pr.from))} – ${pr.to>=9999?L.today:esc(fmtY(pr.to))}</span>`,nRo,
   `${pr.MemberOf&&pName({NAME:pr.MemberOf})!==nRo&&pr.MemberOf!==n?`<p class="desc">${L.partOf}: <b>${esc(S.lang==="ro"&&window.roState?window.roState(pr.MemberOf):pr.MemberOf)}</b></p>`:""}<div id="wk"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
