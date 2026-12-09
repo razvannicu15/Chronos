@@ -286,7 +286,11 @@ const RBG=[
 ["m_aztec",1300,1521,["Mexico"]],["shi2",-300,2100,["Japan"]],["sik",1500,2100,["Pakistan"]],
 ["bud",-250,2100,["Sri Lanka"]],["bud",-200,700,["Afghanistan","Pakistan"]],["bud",500,2100,["Myanmar","Thailand"]],["bud",700,2100,["Bhutan"]],["bud",1200,2100,["Cambodia","Laos"]],["con",-500,-100,["China"]],["con",372,1900,["South Korea","North Korea"]],["m_mesop",-3000,250,["Iraq"]]];
 let RBF=null;
-function rbActive(){if(!(S.relMap&&RBF))return[];const y=yKey(),out=[];if(S.layer==="scr"){if(SCRD&&SCRF)SCRD.g.forEach(([k,a,b],i)=>{if(y>=a&&y<=b&&SCRF[i]&&SCRF[i].geometry.coordinates.length)out.push({f:SCRF[i],k,id:k+"_"+i,bb:null})});return out}for(const [k,a,b,names,bb] of RBG)if(y>=a&&y<=b&&relV(k,y))for(const n of names){const f=RBF.get(n);if(f)out.push({f,k,id:k+n+a,bb:bb?{type:"Polygon",coordinates:[[[bb[0],bb[1]],[bb[0],bb[3]],[bb[2],bb[3]],[bb[2],bb[1]],[bb[0],bb[1]]]]}:null})}return out}
+let SCOV=new Set();const SCP=new WeakMap();
+function scrAt(d){if(!(SCRD&&SCRF))return null;const y=yKey();let pt=SCP.get(d);if(!pt){try{const c=d3.geoCentroid(d),bb=d3.geoBounds(d);pt=[c,[(bb[0][0]+bb[1][0])/2,(bb[0][1]+bb[1][1])/2]]}catch(e){pt=[]}SCP.set(d,pt)}
+ const f=d.properties&&d.properties.FromYear,t=d.properties&&d.properties.ToYear;
+ for(let i=0;i<SCRD.g.length;i++){const g=SCRD.g[i];if(y<g[1]||y>g[2])continue;const F=SCRF[i];if(!F||!F.geometry.coordinates.length)continue;for(const p of pt)if(d3.geoContains(F,p))return{i,k:g[0]}}return null}
+function rbActive(){if(!(S.relMap&&RBF))return[];const y=yKey(),out=[];if(S.layer==="scr"){if(SCRD&&SCRF)SCRD.g.forEach(([k,a,b],i)=>{if(y>=a&&y<=b&&!SCOV.has(i)&&SCRF[i]&&SCRF[i].geometry.coordinates.length)out.push({f:SCRF[i],k,id:k+"_"+i,bb:null})});return out}for(const [k,a,b,names,bb] of RBG)if(y>=a&&y<=b&&relV(k,y))for(const n of names){const f=RBF.get(n);if(f)out.push({f,k,id:k+n+a,bb:bb?{type:"Polygon",coordinates:[[[bb[0],bb[1]],[bb[0],bb[3]],[bb[2],bb[3]],[bb[2],bb[1]],[bb[0],bb[1]]]]}:null})}return out}
 function rbPaint(){gRB.selectAll("path.rbg").attr("d",d=>path(d.f));gRB.selectAll("clipPath path").attr("d",d=>path(d.bb))}
 function drawRB(){const data=rbActive();const sel=gRB.selectAll("g.rbi").data(data,d=>d.id);sel.exit().remove();
  const en=sel.enter().append("g").attr("class","rbi");
@@ -296,7 +300,7 @@ function drawRB(){const data=rbActive();const sel=gRB.selectAll("g.rbi").data(da
  rbPaint()}
 async function loadRBF(){if(RBF)return;try{const r=await fetch("maps/2010.json"),t=await r.json(),o=Object.values(t.objects)[0];RBF=new Map();for(const f of topojson.feature(t,o).features){const k=f.properties.NAME,p=RBF.get(k);if(!f.geometry)continue;if(!p||!p.geometry){RBF.set(k,f);continue}const a=g=>g.type==="Polygon"?[g.coordinates]:g.coordinates;RBF.set(k,{type:"Feature",properties:p.properties,geometry:{type:"MultiPolygon",coordinates:[...a(p.geometry),...a(f.geometry)]}})}}catch(e){RBF=new Map()}}
 function paint(){if(!S.theme)return;const pal=PAL[S.theme];
- if(S.relMap&&RELP){const un=css("--panel2");gSt.selectAll("path").attr("fill",d=>{if(S.layer==="scr")return"none";const r=relOf(d.properties);return r&&(!relHi||relHi===r||(relHi.startsWith("fam:")&&(RELF[relHi.slice(4)]||[]).includes(r)))?RELC[r]:un})}
+ if(S.relMap&&RELP){const un=css("--panel2");SCOV=new Set();gSt.selectAll("path").attr("fill",d=>{if(S.layer==="scr"){const h=scrAt(d);if(h)SCOV.add(h.i);return h?RELC[h.k]:un}const r=relOf(d.properties);return r&&(!relHi||relHi===r||(relHi.startsWith("fam:")&&(RELF[relHi.slice(4)]||[]).includes(r)))?RELC[r]:un})}
  else gSt.selectAll("path").attr("fill",d=>pal[colorIdx(d)%pal.length]);drawRB();relLegend();
  gSea.attr("fill",css("--sea"));gAral.attr("fill",css("--sea")).attr("stroke",css("--line"));hpBg.attr("fill",css("--land"));hpLn.attr("stroke",css("--line"));gLand.attr("fill","url(#hatch)");gPolar.attr("fill",css("--land"));gGrat.attr("stroke",css("--line"))}
 function buildLabels(){const pa=d3.geoPath(p2);labC=[];
