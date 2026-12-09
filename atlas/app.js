@@ -139,7 +139,7 @@ function size(){const oW=W,oH=H,c0=oW&&oH&&S.mode==="2d"?centerLL():null;W=stage
 let CG={on:false,t:null,tm:0};
 function commitZ(){if(!CG.on)return;clearTimeout(CG.tm);const el=svg.node();el.style.transform="";el.style.willChange="";CG.on=false;g.attr("transform",zt);hp.attr("patternTransform",`scale(${1/zt.k}) rotate(45)`);schedule()}
 function onZoom(e){const t=e.transform;
- if(S.mode==="2d"){zt=t;const el=svg.node();if(!CG.on){const m=/translate\(([-\d.e]+),([-\d.e]+)\) scale\(([-\d.e]+)\)/.exec(g.attr("transform")||"");CG.t=m?{x:+m[1],y:+m[2],k:+m[3]}:{x:0,y:0,k:1};CG.on=true;el.style.transformOrigin="0 0";el.style.willChange="transform"}const T=CG.t,s2=t.k/T.k;el.style.transform=`translate(${t.x-s2*T.x}px,${t.y-s2*T.y}px) scale(${s2})`;clearTimeout(CG.tm);CG.tm=setTimeout(commitZ,140);prevT=t;return}
+ if(S.mode==="2d"){zt=t;const el=svg.node();if(!CG.on){const m=/translate\(([-\d.e]+),([-\d.e]+)\) scale\(([-\d.e]+)\)/.exec(g.attr("transform")||"");CG.t=m?{x:+m[1],y:+m[2],k:+m[3]}:{x:0,y:0,k:1};CG.on=true;el.style.transformOrigin="0 0";el.style.willChange="transform"}const T=CG.t,s2=t.k/T.k;el.style.transform=`translate(${t.x-s2*T.x}px,${t.y-s2*T.y}px) scale(${s2})`;clearTimeout(CG.tm);CG.tm=setTimeout(commitZ,400);prevT=t;return}
  else{const k=t.k,sens=75/(baseG*k);if(Math.abs(k-prevT.k)<1e-6)rot=[rot[0]+(t.x-prevT.x)*sens,clamp(rot[1]-(t.y-prevT.y)*sens,-85,85)];zt=t;pg.scale(baseG*k).rotate(rot);if(!GR.r){GR.r=[rot[0],rot[1]];GR.k=prevT.k}const f=Math.PI/180*baseG*k,s=k/GR.k,cx=W/2,cy=H/2+18;g.attr("transform",`translate(${(rot[0]-GR.r[0])*f},${-(rot[1]-GR.r[1])*f}) translate(${cx},${cy}) scale(${s}) translate(${-cx},${-cy})`);clearTimeout(GR.tm);GR.tm=setTimeout(render,110)}
  prevT=t;schedule()}
 let GR={r:null,k:1,tm:0};
