@@ -503,7 +503,7 @@ def font(name, chars, out):
 
 def regions(D):
     """atlas/maps/scr.json: poligoanele fiecărei regiuni (țara tăiată la dreptunghi, simplificată) – mai puțin de desenat pe hartă."""
-    from shapely.geometry import Polygon, MultiPolygon, box
+    from shapely.geometry import Polygon, MultiPolygon, box, Point
     from shapely.geometry.polygon import orient
     from shapely.ops import unary_union
     T = json.load(open("atlas/maps/2010.json")); sc, tr, arcs = T["transform"]["scale"], T["transform"]["translate"], T["arcs"]
@@ -535,7 +535,10 @@ def regions(D):
                 print("fără geometrie:", n); continue
             geo = C[n]
             if len(g) > 4:
-                b = g[4]; geo = geo.intersection(box(b[0], b[1], b[2], b[3]))
+                b = g[4]; from shapely import affinity
+                cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+                el = affinity.scale(Point(cx, cy).buffer(1, 32), (b[2] - b[0]) / 2 * 1.15, (b[3] - b[1]) / 2 * 1.15)
+                geo = geo.intersection(el)
             if not geo.is_empty:
                 parts.append(geo)
         if not parts:

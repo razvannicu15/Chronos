@@ -287,9 +287,10 @@ const RBG=[
 ["bud",-250,2100,["Sri Lanka"]],["bud",-200,700,["Afghanistan","Pakistan"]],["bud",500,2100,["Myanmar","Thailand"]],["bud",700,2100,["Bhutan"]],["bud",1200,2100,["Cambodia","Laos"]],["con",-500,-100,["China"]],["con",372,1900,["South Korea","North Korea"]],["m_mesop",-3000,250,["Iraq"]]];
 let RBF=null;
 let SCOV=new Set();const SCP=new WeakMap();
-function scrAt(d){if(!(SCRD&&SCRF))return null;const y=yKey();let pt=SCP.get(d);if(!pt){try{const c=d3.geoCentroid(d),bb=d3.geoBounds(d);pt=[c,[(bb[0][0]+bb[1][0])/2,(bb[0][1]+bb[1][1])/2]]}catch(e){pt=[]}SCP.set(d,pt)}
- const f=d.properties&&d.properties.FromYear,t=d.properties&&d.properties.ToYear;
- for(let i=0;i<SCRD.g.length;i++){const g=SCRD.g[i];if(y<g[1]||y>g[2])continue;const F=SCRF[i];if(!F||!F.geometry.coordinates.length)continue;for(const p of pt)if(d3.geoContains(F,p))return{i,k:g[0]}}return null}
+function scrPts(d){const out=[];try{out.push(d3.geoCentroid(d));const g=d.geometry,P=g.type==="Polygon"?[g.coordinates]:g.coordinates;for(const p of P){const r=p[0],st=Math.max(1,Math.floor(r.length/6));for(let j=0;j<r.length;j+=st)out.push(r[j])}}catch(e){}return out}
+function scrAt(d){if(!(SCRD&&SCRF))return null;const y=yKey();let pt=SCP.get(d);if(!pt){pt=scrPts(d);SCP.set(d,pt)}
+ const v=new Map();for(let i=0;i<SCRD.g.length;i++){const g=SCRD.g[i];if(y<g[1]||y>g[2])continue;const F=SCRF[i];if(!F||!F.geometry.coordinates.length)continue;let n=0;for(const p of pt)if(d3.geoContains(F,p))n++;if(n){const o=v.get(g[0]);if(!o||n>o.n)v.set(g[0],{i,k:g[0],n})}}
+ let best=null;for(const o of v.values())if(!best||o.n>best.n)best=o;return best}
 function rbActive(){if(!(S.relMap&&RBF))return[];const y=yKey(),out=[];if(S.layer==="scr"){if(SCRD&&SCRF)SCRD.g.forEach(([k,a,b],i)=>{if(y>=a&&y<=b&&!SCOV.has(i)&&SCRF[i]&&SCRF[i].geometry.coordinates.length)out.push({f:SCRF[i],k,id:k+"_"+i,bb:null})});return out}for(const [k,a,b,names,bb] of RBG)if(y>=a&&y<=b&&relV(k,y))for(const n of names){const f=RBF.get(n);if(f)out.push({f,k,id:k+n+a,bb:bb?{type:"Polygon",coordinates:[[[bb[0],bb[1]],[bb[0],bb[3]],[bb[2],bb[3]],[bb[2],bb[1]],[bb[0],bb[1]]]]}:null})}return out}
 function rbPaint(){gRB.selectAll("path.rbg").attr("d",d=>path(d.f));gRB.selectAll("clipPath path").attr("d",d=>path(d.bb))}
 function drawRB(){const data=rbActive();const sel=gRB.selectAll("g.rbi").data(data,d=>d.id);sel.exit().remove();
