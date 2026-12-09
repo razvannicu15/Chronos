@@ -262,7 +262,25 @@ const RR=[
 function relRule(n,y){for(const [re,f] of RR)if(re.test(n)){const k=f(y);if(k)return k}return null}
 const RELC_CACHE=new Map();
 function relV(k,y){if(!k)return k;if(/^[sa]_/.test(k))return k;if(k.startsWith("m_")){const e=MYERA[k.slice(2)];return e&&y>=e[0]&&y<=e[1]?k:null}if(k==="cat"||k==="ort")return y>=1054?k:y>=33?"chr":null;if(k==="pro")return y>=1517?k:y>=1054?"cat":y>=33?"chr":null;const q=RELQ[k]||(openRelInit(),RELQ[k]);const st=q?RELY[q]:null;return st==null||y>=st?k:null}
-function relOf(p){if(S.layer==="scr")return null;const y0=yKey();const r=RELP&&RELP[p.qid];if(r){if(y0<313&&(r==="chr"||r==="cat"||r==="ort"||r==="pro")){for(const k in MYREL)if(y0<=MYEND[k]&&y0>=MYERA[k][0]&&MYREL[k].test(p.NAME||""))return relV("m_"+k,y0);return null}return relV(r,y0)}const y=yKey(),key=p.qid+"|"+(y<0?Math.floor(y/100):Math.floor(y/50));if(RELC_CACHE.has(key))return RELC_CACHE.get(key);
+/* corecții istorice pe nume de stat (au prioritate față de datele generale): religia dominantă a statului, nu o etichetă valabilă din 33 încolo */
+const OVR=[
+[/^Kingdom of England$/,y=>y>=1534?"pro":"cat"],
+[/^(Kingdom of Great Britain|United Kingdom|British Empire|English Colonial Empire|Province of Carolina|Colony of the Bahamas|German Empire|Brandenburg-Prussia|Dutch East India Company|Batavian Republic)$/,y=>"pro"],
+[/^(Holy Roman Empire|Holy Roman Empire Minor States)$/,y=>y>=800?"cat":null],
+[/^Kingdom of Denmark$/,y=>y>=1536?"pro":"cat"],
+[/^(Angevin Empire|Austria-Hungary|French Third Republic|Iberian Union|French Colonial Empire|Governorate General of Brazil|Brazil State|State of Maranh[aã]o|Viceroyalty of the Indies|Portuguese Cape Verde|Governorate of Chile|Captaincy General of Chile|Mexico)$/,y=>"cat"],
+[/^Icelandic Commonwealth$/,y=>y>=1000?(y>=1550?"pro":"cat"):"m_norse"],
+[/^(Haudenosaunee|Xianbei|Avar Khaganate|Chu)$/,y=>null],
+[/^Kingdom of the Lombards$/,y=>y>=580?"chr":null],
+[/^First Bulgarian Empire$/,y=>y>=864?"ort":null],
+[/^Oghuz Turks$/,y=>y>=985?"isl":null],
+[/^Kanem[–-]Bornu Empire$/,y=>y>=1085?"isl":null],
+[/^(Aghlabid Dynasty|Rustamid Dynasty)$/,y=>"isl"],
+[/^(Gupta Empire|Kamarupa Kingdom)$/,y=>"hin"],
+[/^Western Jin$/,y=>"con"],
+[/^Kushan Empire$/,y=>y>=78?"bud":"hin"]];
+function relOvr(n,y){for(const [re,f] of OVR)if(re.test(n)){let r=f(y);if(y<313&&(r==="chr"||r==="cat"||r==="ort"||r==="pro"))r=null;return relV(r,y)}return undefined}
+function relOf(p){if(S.layer==="scr")return null;const y0=yKey();{const ov=relOvr(p.NAME||"",y0);if(ov!==undefined)return ov}const r=RELP&&RELP[p.qid];if(r){if(y0<313&&(r==="chr"||r==="cat"||r==="ort"||r==="pro")){for(const k in MYREL)if(y0<=MYEND[k]&&y0>=MYERA[k][0]&&MYREL[k].test(p.NAME||""))return relV("m_"+k,y0);return null}return relV(r,y0)}const y=yKey(),key=p.qid+"|"+(y<0?Math.floor(y/100):Math.floor(y/50));if(RELC_CACHE.has(key))return RELC_CACHE.get(key);
  let res=null;const n=p.NAME||"";res=relRule(n,y);if(res){}else if(y<651&&/Achaemenid|Parthia|Sasan|Persi/i.test(n))res="zor";else for(const k in MYREL){if(y<=MYEND[k]&&y>=MYERA[k][0]&&MYREL[k].test(n)){res="m_"+k;break}}res=relV(res,y);RELC_CACHE.set(key,res);return res}
 function relName(k){const ro=S.lang==="ro";if(/^[sa]_/.test(k)){const c=SCRD&&SCRD.s.find(x=>x.id===k);return c?(ro?c.ro:c.en):k}if(k.startsWith("m_")){const c=MYTHD&&MYTHD.find(x=>x.id===k.slice(2));return c?(ro?c.ro.replace("Mitologia","Religia"):c.en+" religion"):k}return RELN[ro?"ro":"en"][k]}
 let relOpen=ls.get("relOpen",innerWidth<600?0:1)==1;
@@ -272,6 +290,7 @@ function relLegend(){const b=$("#relLeg");if(!S.relMap){b.hidden=true;return}con
  const ks=[],seenN=new Set();for(const k of Object.keys(c).sort((a,b)=>c[b]-c[a])){const nn=relName(k);if(seenN.has(nn))continue;seenN.add(nn);ks.push(k)}b.hidden=false;
  b.innerHTML=`<div class="rlh"><button class="rlt" data-rt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${relOpen?"M6 15l6-6 6 6":"M6 9l6 6 6-6"}"/></svg><b>${esc(S.layer==="scr"?L.scrMap:L.xp.relMap)}</b></button>${S.layer==="scr"?"":`<button class="rll" data-rl>${esc(L.xp.allL)} ›</button>`}</div>${relOpen?`<div class="rlc">${ks.map(k=>`<div class="rli${relHi&&relHi!==k&&!(relHi.startsWith("fam:")&&(RELF[relHi.slice(4)]||[]).includes(k))?" off":""}"><button data-rk="${k}"><i style="background:${RELC[k]}"></i>${esc(relName(k))}</button><span class="rlg">›</span></div>`).join("")||`<span class="rln">${esc(L.xp.unk)}</span>`}</div>`:`<div class="rld">${ks.slice(0,8).map(k=>`<i style="background:${RELC[k]}"></i>`).join("")}</div>`}`}
 const RBG=[
+["chr",33,312,["Israel"],[34.8,31.3,35.7,32.4]],
 ["hin",-1500,-500,["India","Pakistan"],[69,24,84,34.5]],
 ["hin",-500,300,["India","Pakistan","Nepal"],[66,20,90,35]],
 ["hin",300,600,["India","Pakistan","Nepal","Bangladesh"],[60,14,95,36]],
