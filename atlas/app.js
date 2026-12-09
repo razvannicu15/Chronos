@@ -217,8 +217,8 @@ function assignColors(fs){const n=PAL.light.length,bb=fs.map(f=>{let b=bbC.get(f
   const pref=[COL.get(nm),hash(nm)%n];let c=pref.find(v=>v!=null&&!used.has(v));if(c==null){for(let k=0;k<n;k++){const v=(hash(nm)+k)%n;if(!used.has(v)){c=v;break}}}if(c==null)c=hash(nm)%n;
   got[i]=c;COL.set(nm,c);colFor.set(fs[i],c)}}
 const colorIdx=d=>{const c=colFor.get(d);return c!=null?c:hash(d.properties.NAME)};
-const RELC={sik:"#2A9D8F",cat:"#D8AE3E",ort:"#7A4FA0",pro:"#4C7FC0",chr:"#D99BC4",sun:"#3E9B5B",shi:"#3E9B5B",isl:"#3E9B5B",bud:"#E3873A",hin:"#D2553A",jud:"#3B5BA9",zor:"#B23A48",con:"#C77A9E",shi2:"#E57373",tao:"#7F8C99",jai:"#A3A04A"};
-const RELN={ro:{sik:"Sikhism",cat:"Catolicism",ort:"Ortodoxie",pro:"Protestantism",chr:"Creștinism",sun:"Islam",shi:"Islam",isl:"Islam",bud:"Budism",hin:"Hinduism",jud:"Iudaism",zor:"Zoroastrism",con:"Confucianism",shi2:"Șintoism",tao:"Taoism",jai:"Jainism"},en:{sik:"Sikhism",cat:"Catholicism",ort:"Orthodoxy",pro:"Protestantism",chr:"Christianity",sun:"Islam",shi:"Islam",isl:"Islam",bud:"Buddhism",hin:"Hinduism",jud:"Judaism",zor:"Zoroastrianism",con:"Confucianism",shi2:"Shinto",tao:"Taoism",jai:"Jainism"}};
+const RELC={sik:"#2A9D8F",cat:"#D8AE3E",ort:"#7A4FA0",pro:"#4C7FC0",chr:"#D99BC4",sun:"#3E9B5B",shi:"#3E9B5B",isl:"#3E9B5B",bud:"#E3873A",hin:"#D2553A",jud:"#3B5BA9",zor:"#B23A48",con:"#C77A9E",shi2:"#E57373",tao:"#7F8C99",jai:"#A3A04A",trd:"#8A735A"};
+const RELN={ro:{sik:"Sikhism",cat:"Catolicism",ort:"Ortodoxie",pro:"Protestantism",chr:"Creștinism",sun:"Islam",shi:"Islam",isl:"Islam",bud:"Budism",hin:"Hinduism",jud:"Iudaism",zor:"Zoroastrism",con:"Confucianism",shi2:"Șintoism",tao:"Taoism",jai:"Jainism",trd:"Religii tradiționale"},en:{sik:"Sikhism",cat:"Catholicism",ort:"Orthodoxy",pro:"Protestantism",chr:"Christianity",sun:"Islam",shi:"Islam",isl:"Islam",bud:"Buddhism",hin:"Hinduism",jud:"Judaism",zor:"Zoroastrianism",con:"Confucianism",shi2:"Shinto",tao:"Taoism",jai:"Jainism",trd:"Traditional religions"}};
 let RELP=null,relHi=null;
 const MYREL={greek:/Athen|Sparta|Corinth|Macedon|Greek|Hellen|Seleucid|Ptolem|Epirus|Thessal|Achaea\b|Achaean|Aetol|Boeot|Syracus|Mycen|Minoa|Argos|Rhodes|Pergam|Bactria|Bospor|Pontus/i,roman:/Rom[ae]|Roman/i,egypt:/Egypt|Kush|Thebes|Memphis|Hyksos|Nubia|Napata|Mero/i,mesop:/Assyri|Babylon|Akkad|Sumer|\bUr\b|Uruk|Lagash|Elam|Mitanni|Hittit|Kassite|Isin|Larsa|\bMari\b|Eshnunna|Amorit|Chalde|Urartu|Ebla|Umma|Kish/i,norse:/Norse|Viking|Norw|Denmark|Danish|Swed|Svea|Geat|Iceland|Jutes|Frisian|Saxon|Alaman|Thuring|Lombard|Goth|Vandal|Burgund|Franks/i,celtic:/Gaul|Celt|Briton|Belgae|Helvet|Arvern|Aedui|Gallic|Boii|Galat|Ireland|Irish|Picts|Dál|Ulaid|Leinster|Munster|Connacht|Ulster|Brigant|Iceni|Dumnon|Gwynedd|Powys/i,slavic:/Rus\b|Rus'|Slav|Polan|Obotrit|Moravia|Kiev|Novgorod|Veleti|Sorb|Pomeran/i,aztec:/Aztec|Mexica|Tenochtitl|Texcoco|Tlacopan|Tepanec|Tlaxcal|Culhua|Azcapotzal/i};
 const MYEND={greek:392,roman:392,egypt:392,mesop:100,norse:1000,celtic:500,slavic:988,aztec:1521};
@@ -261,7 +261,7 @@ const RR=[
 ];
 function relRule(n,y){for(const [re,f] of RR)if(re.test(n)){const k=f(y);if(k)return k}return null}
 const RELC_CACHE=new Map();
-function relV(k,y){if(!k)return k;if(/^[sa]_/.test(k))return k;if(k.startsWith("m_")){const e=MYERA[k.slice(2)];return e&&y>=e[0]&&y<=e[1]?k:null}if(k==="cat"||k==="ort")return y>=1054?k:y>=33?"chr":null;if(k==="pro")return y>=1517?k:y>=1054?"cat":y>=33?"chr":null;const q=RELQ[k]||(openRelInit(),RELQ[k]);const st=q?RELY[q]:null;return st==null||y>=st?k:null}
+function relV(k,y){if(!k)return k;if(/^[sa]_/.test(k))return k;if(k.startsWith("m_")){const e=MYERA[k.slice(2)];return e&&y>=e[0]&&y<=e[1]?k:null}if(k==="cat"||k==="ort")return y>=1054?k:y>=33?"chr":null;if(k==="pro")return y>=1517?k:y>=1054?"cat":y>=33?"chr":null;const q=RELQ[k]||(openRelInit(),RELQ[k]);const st=q?RELY[q]:null;return st==null||y>=st?k:k==="con"?"trd":null}
 /* corecții istorice pe nume de stat (au prioritate față de datele generale): religia dominantă a statului, nu o etichetă valabilă din 33 încolo */
 const OVR=[
 [/^(Roman Empire|Western Roman Empire|Eastern Roman Empire)$/,y=>y>=380?"chr":"m_roman"],
@@ -271,32 +271,54 @@ const OVR=[
 [/^Kingdom of Denmark$/,y=>y>=1536?"pro":"cat"],
 [/^(Angevin Empire|Austria-Hungary|French Third Republic|Iberian Union|French Colonial Empire|Governorate General of Brazil|Brazil State|State of Maranh[aã]o|Viceroyalty of the Indies|Portuguese Cape Verde|Governorate of Chile|Captaincy General of Chile|Mexico)$/,y=>"cat"],
 [/^Icelandic Commonwealth$/,y=>y>=1000?(y>=1550?"pro":"cat"):"m_norse"],
-[/^(Haudenosaunee|Xianbei|Avar Khaganate|Chu)$/,y=>null],
-[/^Kingdom of the Lombards$/,y=>y>=580?"chr":null],
-[/^First Bulgarian Empire$/,y=>y>=864?"ort":null],
-[/^Oghuz Turks$/,y=>y>=985?"isl":null],
-[/^Kanem[–-]Bornu Empire$/,y=>y>=1085?"isl":null],
 [/^(Aghlabid Dynasty|Rustamid Dynasty)$/,y=>"isl"],
 [/^(Gupta Empire|Kamarupa Kingdom)$/,y=>"hin"],
 [/^Western Jin$/,y=>"con"],
 [/^Kushan Empire$/,y=>y>=78?"bud":"hin"],
 [/^(Vandal Kingdom|Ostrogothic Kingdom|West Franks|East Franks|Kingdom of Lower Burgundy|Kingdom of Upper Burgundy|Makuria|Nobatia|Alodia)$/,y=>"chr"],
-[/^Salian Franks$/,y=>y>=496?"chr":null],
-[/^Himyarite Kingdom$/,y=>y>=380&&y<=525?"jud":null],
 [/^(Fihrids|Samanid Empire|Germiyanids|Shaybanids|Eastern Moghulistan|Yarubid Dynasty|Sarbadars)$/,y=>"isl"],
-[/^Chagatai Khanate$/,y=>y>=1340?"isl":null],
 [/^Old Kingdom of Norway$/,y=>y>=1030?"cat":"m_norse"],
-[/^Kievan Rus'$/,y=>y>=988?"ort":null],
-[/^Grand Duchy of Lithuania$/,y=>y>=1387?"cat":null],
 [/^(Principality of (Chernigov|Halych|Halych-Volhynia|Vladimir-Suzdal|Rostov-Suzdal|Smolensk|Kiev|Polotsk)|Novgorod Republic)$/,y=>y>=988?"ort":null],
-[/^(Tümed|Four Oirats|Oirat Confederation)$/,y=>y>=1578?"bud":null],
 [/^(Yadava Dynasty|Kannauj-Varman Dynasty|British Raj)$/,y=>"hin"],
 [/^Nguyễn lords$/,y=>"bud"],[/^Korean Empire$/,y=>"con"],
 [/^Kamakura Shogunate$/,y=>"shi2"],
-[/^(Lower Burgundy|Upper Burgundy|Kingdoms? of Burgundy|Burgundians|Kingdom of the Gepids|Gepids|Visigothic Kingdom|Kingdom of the Suebi)$/,y=>y>=500?"chr":null],
-[/^(Kingdoms of the Lombards|Lombards)$/,y=>y>=580?"chr":null],
-[/^(Gothia|Goths)$/,y=>y>=350?"chr":null],
-[/^Magyars$/,y=>y>=1000?"cat":null],
+[/^(Cai|Cao|Chen|Chu|Jin|Lu|Qi|Qin|Song|Teng|Wey|Wu|Xu|Yan|Yue|Zheng|Zhu|Zhou Dynasty|Eastern Zhou)$/,y=>y>=-500?"con":"trd"],
+[/^(Argentine Confederation|Republic of New Granada|Second Federal Republic of Mexico|Second Empire of Haiti|French Saint Croix|New Caledonia|Spanish Pos+essions on the Gulf of Guinea|Portuguese Angola)$/,y=>"cat"],[/^(Barbados|Tahiti Protectorate|Tahuatu Protectorate|Curaçao and Dependencies|Gambia Colony and Protectorate|Protectorate of Niue)$/,y=>"pro"],
+[/^(Duchy of Aquitaine|County of Edessa|Norman England|Kingdom of Powys|Kingdom of Navarre|Kingdom of Bohemia|Principality of Achaea)$/,y=>"cat"],[/^Netherlands$/,y=>"pro"],[/^Southern Ming$/,y=>"con"],[/^Kingdom of Germany$/,y=>"chr"],[/^Kingdom of Sweden$/,y=>y>=1530?"pro":y>=1060?"cat":"m_norse"],
+[/^(Nanyue|Minyue)$/,y=>"trd"],[/^(Namayan|Tondo)$/,y=>y>=1565?"cat":"trd"],[/^House of Khalifa$/,y=>"isl"],[/^(Early Balinese Kingdoms|Balinese Kingdom|Sunda Kingdom|Galuh Kingdom)$/,y=>"hin"],[/^Goguryeo$/,y=>y>=372?"bud":"trd"],[/^Baekje$/,y=>y>=384?"bud":"trd"],[/^Silla$/,y=>y>=528?"bud":"trd"],[/^Kaya confederacy$/,y=>"trd"],
+[/^(Kingdom of Kent)$/,y=>y>=600?"chr":"m_norse"],[/^Kingdom of Essex$/,y=>y>=653?"chr":"m_norse"],[/^Kingdom of Sussex$/,y=>y>=681?"chr":"m_norse"],[/^Wihtgar$/,y=>y>=686?"chr":"m_norse"],[/^Hwicce$/,y=>y>=660?"chr":"m_norse"],[/^Kingdom of Lindsey$/,y=>y>=628?"chr":"m_norse"],[/^(Kingdom of Bernicia|Kingdom of Deira|Kingdom of Northumbria)$/,y=>y>=627?"chr":"m_norse"],[/^Kingdom of East Anglia$/,y=>y>=630?"chr":"m_norse"],[/^Kingdom of Mercia$/,y=>y>=655?"chr":"m_norse"],[/^Kingdom of Wessex$/,y=>y>=640?"chr":"m_norse"],[/^Anglo-Saxon England$/,y=>y>=600?"chr":"m_norse"],
+[/^(Kingdom of Rheged|Kingdom of Seisyllwg|Kingdom of Brittany|Kingdom of Asturias|Kingdom of Dumnonia|Kingdom of Dunoting)$/,y=>"chr"],
+[/^Kingdom of Thuringia$/,y=>y>=531?"chr":"m_norse"],[/^Kingdom of Alamannia$/,y=>y>=650?"chr":"m_norse"],[/^Magna Frisia$/,y=>y>=785?"chr":"m_norse"],[/^Carantania$/,y=>y>=745?"chr":"m_slavic"],
+[/^(Kingdoms of the Lombards|Kingdom of the Lombards|Lombards)$/,y=>y>=580?"chr":"m_norse"],[/^(Burgundian Kingdom|Lower Burgundy|Upper Burgundy|Kingdom of Lower Burgundy|Kingdom of Upper Burgundy)$/,y=>y>=517?"chr":"m_norse"],[/^Ripuarian Franks$/,y=>y>=510?"chr":"m_norse"],[/^Salian Franks$/,y=>y>=496?"chr":"m_norse"],[/^(Vandals|Visigoths)$/,y=>"chr"],
+[/^(Gothia|Goths)$/,y=>y>=350?"chr":"m_norse"],
+[/^Danelaw$/,y=>y>=954?"cat":"m_norse"],[/^(Viking settlements|Kingdom of the Isles|Kingdom of Mann)$/,y=>y>=1000?"cat":"m_norse"],[/^(Norse Greenland|Eastern Settlement|Isle of Man|Earldom of Desmond|Kingdom of Powys (Fadog|Wenwynwyn))$/,y=>"cat"],
+[/^Kievan Rus'$/,y=>y>=988?"ort":"m_slavic"],[/^(Principality of (Polotsky|Peremyshl|Volhynia|Terebovlia|Ryazan|Drutsk|Minsk|Vitebsk|Turov|Pinsk|Jersika|Koknese|Pereyaslavl)|Principality of Turov and Pinsk|Nizhny Novgorod|Sloboda Ukraine|Don Cossacks|Zaporozhian Cossacks)$/,y=>y>=988?"ort":null],
+[/^Nitra$/,y=>y>=828?"chr":"m_slavic"],[/^Great Moravia$/,y=>y>=863?"chr":"m_slavic"],[/^Principality of Serbia$/,y=>y>=870?"ort":null],
+[/^(Moravian Serbia|Albanian Principalities|Despotate of (Arta|Vidin)|Principality of Valona( and Kanina)?|Commune of the Zealots|Thessaly|Principality of Montenegro|Cretan State|United States of the Ionian Islands|Kingdom of Georgia)$/,y=>"ort"],
+[/^(Banate of Bosnia|Kingdom of Syrmia|Duchies of Poland|Margraviate of Moravia|Free County of Burgundy|Dauphiné|Capetian House of Anjou|House of Anjou-Sicily|Catalan Company|Knights Hospitaller|Monastic State of the Order of Malta|Crown Colony of Malta|French Malta|Norman Italy|Hungarian Nationalists|French Second Republic)$/,y=>"cat"],
+[/^(Electorate of Brandenburg|Margraviate of Brandenburg|Swiss Confederation|Helvetic Republic|Free City of (Bremen|Frankfurt|Hamburg|Lübeck)|Grand Duchy of (Hesse|Saxe-Weimar-Eisenach)|Saxe-Altenburg|Saxe-Coburg and Gotha|Schwarzburg-Rudolstadt|Principality of (Lippe|Reuss-Gera|Waldeck and Pyrmont)|Kingdom of Saxony|Commonwealth of England)$/,y=>"pro"],
+[/^(Taifa of .*|Danishmendids|Uqaylid Dynasty|Zurayid Dynasty|Najahid Dynasty|Idrisids|Jarwanid Dynasty|Usfurids|Injuids|Afsharid Iran|Talpur Dynasty|Hyderabad State|Imamate of Yemen|Imamate of Futa Toro|Massina Empire|Bundu|Zaydi Alid dynasties|Ahi Republic|Muhammad Ali Dynasty|Khanates of the Caucasus|Kingdom of Niani|Sultanate of (Maore|Mwali|Ndzuwani)|Omani Slave Coast|Kingdom of Sarawak|Empire of Kanem|Bornu Empire)$/,y=>"isl"],
+[/^(Kanem[–-]Bornu Empire)$/,y=>y>=1085?"isl":"trd"],
+[/^Grand Duchy of Lithuania$/,y=>y>=1387?"cat":"trd"],
+[/^(Magyars|Principality of Hungary)$/,y=>y>=1000?"cat":"trd"],
+[/^Avar Khaganate$/,y=>"trd"],[/^(Hunnic Empire|Huns|Xiongnu|Southern Xiongnu|Xianbei|Rouran Khaganate|Eastern Göktürks|Western Göktürks|Türgesh|Yenisei Kyrgyz|Tuyuhun|Wusun|Yuezhi|Dayuan|Scythia|Xionites|Kidarites|Kimek-Kipchak confederation|Cuman-Kipchak Confederation|Mongol Empire|Uyghur Khaganate|Old Great Bulgaria|Protectorate of the Western Regions|Pechenegs|Etruscans|Thracian Kingdom|Odrysian Kingdom|Tabal Kingdom|Carthage|Phoenicia|Phoenician Colonies|Philistia|Nabataeans|Hadhramaut|Sabaeans|Minaeans|Qataban|Kingdom of Numidia|Mauretania|Colchis)$/,y=>"trd"],
+[/^Oghuz Turks$/,y=>y>=985?"isl":"trd"],[/^Volga Bulgaria$/,y=>y>=922?"isl":"trd"],[/^First Bulgarian Empire$/,y=>y>=864?"ort":"trd"],[/^Khazaria$/,y=>y>=800?"jud":"trd"],
+[/^(Golden Horde|Blue Horde)$/,y=>y>=1313?"isl":"trd"],[/^Chagatai Khanate$/,y=>y>=1340?"isl":"trd"],[/^Ilkhanate$/,y=>y>=1295?"isl":"trd"],[/^(Four Oirats|Oirat Confederation|Tümed)$/,y=>y>=1578?"bud":"trd"],[/^Khoshut Khanate$/,y=>"bud"],
+[/^Himyarite Kingdom$/,y=>y>=525?"chr":y>=380?"jud":"trd"],[/^Lakhmid Kingdom$/,y=>"chr"],[/^Kingdom of Commagene$/,y=>"zor"],[/^Median Kingdom$/,y=>"zor"],
+[/^(Kingdom of Lysimachus|Kingdom of Bithynia|Kingdom of Cappadocia|Paphlagonia|Lydia|Phrygia|Cyrenaica|Peloponnesian League)$/,y=>"m_greek"],
+[/^Kingdom of Axum$/,y=>y>=330?"ort":"trd"],[/^(Caucasian Iberia|Caucasian Albania|Lazica|Kingdom of Lazica)$/,y=>y>=337?"chr":"trd"],
+[/^Kingdom of Kongo$/,y=>y>=1491?"cat":"trd"],
+[/(Maya|Olmec|Zapotec|Teotihuac|Toltec|Monte Albán|Inca Empire|Cuzco|Chanka|Lupaca|Chim(u|or)|Moche|^Wari$|Tiahuanaco|Itza|Dzuluinicob|Manche|Uxwitza|Tavasco|Veracruz|Petexb|Mutul|Puebloans|Purépecha|Michoac|Haudenosaunee|Wendat|Beothuk|Comanch|Shoshone|Catawba|Miwok|Ohlone)/,y=>"trd"],[/^(Tetzcoco|Texcoco)$/,y=>y>=1300&&y<=1521?"m_aztec":"trd"],
+[/^(Ghana Empire|Bamana Empire|Ashanti Empire|Kingdom of (Dahomey|Mbata|Mpemba|Nsundi|Vungu|Kakongo|Ngoyo|Loango|Matamba|Ndongo|Mapungubwe|Great Zimbabwe|Mutapa|Torwa|Imerina|Rwanda|Burundi|Lunda|Benguela|Baol|Cayor|Jolof|Saloum|Sine|Waalo|Wuli)|Oyo Empire|Jolof Empire|Great Makoko|Dembos|Kisama|Mwene Muji|Okanga|Suku|Nsonso|Bolia|Kuba|Luba|Rozvi|Thovhela|Merina Kingdom|Shilluk Kingdom|Zululand|Kongo|Seven Kingdoms of Kongo dia Nlaza|Maynila|Rajahnate of Cebu|Nanzan|Hokuzan|Chüzan|Ryukyu Kingdom|Shunten Dynasty|Tamna)$/,y=>"trd"],
+[/^(Gojoseon|Korean Jin|Byeonhan confederacy|Mahan confederacy|Jinhan|Dong-okjeo|Dongye)$/,y=>y>=372?"con":"trd"],
+[/^(Janapada of .*|Magadha - Haryanka Dynasty|Gahadavala Dynasty|Lohara Dynasty|Eastern Ganga Kingdom|Kampili Kingdom|Nayaks of (Madurai|Thanjavur)|Thanjavur Maratha Kingdom|Gorkha Kingdom|Kashmir and Jammu|Tarumanagara|Singhasari|Kingdom of (Janggala|Singapura)|Blambangan Kingdom|Malaya)$/,y=>"hin"],
+[/^(Kingdom of (Pinya|Polonnaruwa|Dambadeniya|Gampola)|Sagaing Kingdom|Myinsaing Kingdom|Prome Kingdom|Phayao Kingdom|Lan Na|Ceylon kingdoms|Nanzhao|Early Lý Dynasty|Trịnh lords|Mạc Dynasty|Great Jin|Northern Wei|Later (Liang|Qin|Yan)|Northern Liang|Southern Liang|Western Qin|Southern Qi)$/,y=>"bud"],
+[/^(Asuka Japan|Northern Fujiwara)$/,y=>"shi2"],
+[/^(Kingdom of Israel|Judea)$/,y=>"jud"],
+[/^(French Louisiana|Colony of (French Guiana|Guadelupe|Saint Lucia)|Guadalupe|Company of the American Islands|Dominica|Province of Lower Canada|Captaincy of (Funchal|Machico)|Saint Pierre and Miquelon|Spanish Bay Islands)$/,y=>"cat"],
+[/^(Colony of (Anguilla|Antigua|Barbuda|Bermuda|Grenada|Natal|New South Wales|Pennsylvania|Saint Christopher|South Australia|St Vincent and the Grenadines|Surinam|Tobago|Virginia|Western Australia|Berbice|Essequibo|the Turks and Caicos Islands)|Cayman Islands|British (Bay Islands|Colonial Empire|Guiana|Windward Islands|East India Company)|Kolonie .*|Dutch (Cape Colony|Ceylon)|Danish Colonial Empire.*|New Netherland|New Sweden|Massachusetts Bay Colony|Province of (Maine|Massachusetts Bay|Maryland|Upper Canada)|Plymouth Colony|New Hampshire Colony|Somers Isles|Virgin Islands Colony|Swedish Gold Coast|Rupert's Land|North-West Territories|North West Company|Columbia District|United Province of Canada|Netherlands Antilles|Suriname|St Vincent and the Grenadines Territory|Griqualand West|The Republic of Zoutpansberg|Cook Islands|Pitcairn Islands)$/,y=>"pro"],
+
+[/^(Kingdoms? of Burgundy|Burgundians|Kingdom of the Gepids|Gepids|Visigothic Kingdom|Kingdom of the Suebi)$/,y=>y>=500?"chr":null],
 [/^(Principality of Transylvania)$/,y=>"pro"],[/^Eastern Hungarian Kingdom$/,y=>"cat"]];
 function relOvr(n,y){for(const [re,f] of OVR)if(re.test(n)){let r=f(y);if(y<313&&(r==="chr"||r==="cat"||r==="ort"||r==="pro"))r=null;return relV(r,y)}return undefined}
 function relOf(p){if(S.layer==="scr")return null;const y0=yKey();{const ov=relOvr(p.NAME||"",y0);if(ov!==undefined)return ov}const r=RELP&&RELP[p.qid];if(r){if(y0<313&&(r==="chr"||r==="cat"||r==="ort"||r==="pro")){for(const k in MYREL)if(y0<=MYEND[k]&&y0>=MYERA[k][0]&&MYREL[k].test(p.NAME||""))return relV("m_"+k,y0);return null}return relV(r,y0)}const y=yKey(),key=p.qid+"|"+(y<0?Math.floor(y/100):Math.floor(y/50));if(RELC_CACHE.has(key))return RELC_CACHE.get(key);
@@ -320,7 +342,7 @@ const RBG=[
 ["jud",-1000,135,["Israel"]],["jud",135,2100,["Israel"]],
 ["zor",-1000,650,["Iran","Afghanistan","Tajikistan","Uzbekistan","Turkmenistan"]],
 ["m_celtic",-800,500,["France","Belgium","Switzerland","Luxembourg","United Kingdom","Ireland"]],
-["m_norse",500,1100,["Norway","Sweden","Denmark","Iceland"]],["m_egypt",-3000,390,["Egypt"]],["m_roman",-750,390,["Italy"]],
+["m_norse",100,1100,["Norway","Sweden","Denmark","Iceland"]],["m_egypt",-3000,390,["Egypt"]],["m_roman",-750,390,["Italy"]],
 ["m_slavic",500,966,["Poland"]],["m_slavic",500,988,["Ukraine","Belarus"]],["m_slavic",500,900,["Czechia","Czech Republic","Slovakia"]],["m_slavic",500,880,["Serbia"]],["m_slavic",500,850,["Croatia"]],["m_slavic",500,800,["Slovenia"]],["m_slavic",500,900,["Bosnia and Herzegovina","Montenegro"]],["m_slavic",500,864,["North Macedonia","Macedonia"]],
 ["chr",380,1313,["Romania"]],
 ["m_aztec",1300,1521,["Mexico"]],["shi2",-300,2100,["Japan"]],["sik",1500,2100,["Pakistan"]],
@@ -876,7 +898,7 @@ const RELQ={};
 function openRelInit(){if(!Object.keys(RELQ).length)for(const q in RELF)for(const kk of RELF[q])RELQ[kk]=q}
 function openRel(k){XS.from="map";openRelInit();if(/^[sa]_/.test(k)){XS.page="scrT";XS.arg=k}else if(k.startsWith("m_")){XS.page="mythT";XS.arg=k.slice(2)}else if(RELQ[k]){XS.page="relT";XS.arg=RELQ[k]}else return false;setView("explore");return true}
 let RSP=[];function mkRSP(R){RSP=[];for(const q in RELF){const r=R&&R.find(x=>x.q===q);if(!r||RELF[q].every(k=>k==="jai"||k==="tao"))continue;RSP.push({id:"rs:"+q,k:"rs",g:"rel",s:RELY[q],e:q==="Q9601"?651:2026,alive:q!=="Q9601",ro:r.ro.charAt(0).toUpperCase()+r.ro.slice(1),en:r.en,c:RELC[RELF[q][0]],links:({Q5043:10,Q432:9,Q9089:8,Q748:7,Q9268:6})[q]||4})}if(MYTHD)for(const c of MYTHD){const e=MYERA[c.id];if(!e||c.id==="hindu"||c.id==="japan")continue;RSP.push({id:"rs:m_"+c.id,k:"rs",g:"rel",s:e[0],e:e[1],alive:e[1]>=2026,ro:c.ro,en:c.en,c:c.c,links:2})}RSP.sort((a,b)=>a.s-b.s)}
-let MYTHD=null;const MYERA={greek:[-1600,392],roman:[-750,392],norse:[500,1100],egypt:[-3100,392],hindu:[-1500,2026],japan:[600,2026],aztec:[1300,1521],celtic:[-800,500],mesop:[-3500,250],slavic:[500,1100]};
+let MYTHD=null;const MYERA={greek:[-1600,392],roman:[-750,392],norse:[100,1100],egypt:[-3100,392],hindu:[-1500,2026],japan:[600,2026],aztec:[1300,1521],celtic:[-800,500],mesop:[-3500,250],slavic:[500,1100]};
 const MYLL={greek:[-500,22,38.5],roman:[100,12.5,41.9],norse:[900,15,62],egypt:[-1500,31,26],hindu:[300,78,22],japan:[700,137,36],aztec:[1450,-99.1,19.4],celtic:[-200,0,50],mesop:[-1800,44,32.5],slavic:[900,30,52]};
 const RELF={Q9581:["con"],Q9316:["sik"],Q5043:["cat","ort","pro","chr"],Q432:["isl","sun","shi"],Q748:["bud"],Q9089:["hin"],Q9268:["jud"],Q812767:["shi2"],Q9598:["tao"],Q9601:["zor"],Q9232:["jai"]};
 const RELY={Q9581:-500,Q9316:1500,Q5043:33,Q432:610,Q748:-500,Q9089:-1500,Q9268:-1000,Q812767:-300,Q9598:-400,Q9601:-1000,Q9232:-500};
