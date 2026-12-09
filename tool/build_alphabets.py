@@ -262,7 +262,7 @@ B = [
   "The script of the oasis city of Palmyra, on temples, tombs and caravan tariffs. Queen Zenobia ruled a city that wrote in it."),
  "writing/palmyrene.htm", {}),
 ("a_ave", "Avestan", "Alfabetul avestic", "Avestan alphabet", 400, 900, R(0x10B00, 0x10B35), 1,
- [(400, 900, ["Iran"], [48, 28, 60, 38])],
+ [(400, 900, ["Iran"], [52, 29, 62, 38])],
  ("sec. IV–VI d.Hr.", "Iranul sasanid", "Folosit pentru texte zoroastriene", "Alfabet complet, cu vocale, de la dreapta la stânga",
   "A fost făcut ca să noteze exact sunetele cărților zoroastriene, transmise înainte doar pe cale orală. Are litere pentru vocale, rare printre scrierile din regiune."),
  ("4th–6th century AD", "Sasanian Iran", "Used for Zoroastrian texts", "Full alphabet with vowels, right to left",
@@ -512,7 +512,10 @@ PH_ADD = [
  ("s_lat", 1534, 1760, ["Canada"], [-80, 43, -52, 52]), ("s_lat", 1761, 1870, ["Canada"], [-95, 42, -52, 56]), ("s_lat", 1871, 2100, ["Canada"]),
  ("s_lat", 1536, 1880, ["Argentina"], [-70, -40, -55, -25]), ("s_lat", 1881, 2100, ["Argentina"]),
  ("s_lat", 1788, 1850, ["Australia"], [138, -39, 154, -26]), ("s_lat", 1851, 1900, ["Australia"], [114, -39, 154, -20]), ("s_lat", 1901, 2100, ["Australia"]),
- ("s_lat", -27, 500, ["Algeria"], [-2, 34, 9, 37.5]), ("s_lat", -27, 500, ["Libya"], [9, 30, 25, 33]),
+ ("s_lat", -27, 500, ["Algeria"], [-2, 34, 9, 37.5]), ("s_lat", -27, 500, ["Libya"], [9, 30, 18, 33]),
+ # greaca în estul roman/elenistic: Siria, Liban, Iordania, toată Anatolia, Cirenaica, coasta Egiptului, Tracia
+ ("s_grk", -330, 640, ["Syria", "Lebanon", "Jordan"]), ("s_grk", -305, -30, ["Egypt"]), ("s_grk", -330, -130, ["Iraq", "Israel", "Iran", "Afghanistan", "Turkmenistan"]), ("s_grk", -100, 640, ["Turkey"]), ("s_grk", -630, 640, ["Libya"], [18, 30, 26, 33.5]),
+ ("s_grk", -330, 640, ["Egypt"], [28, 29, 33, 32]), ("s_grk", -330, 640, ["Bulgaria"], [22, 41, 29, 43.5]), ("s_grk", -330, 640, ["Albania", "North Macedonia", "Macedonia"]),
  ("s_lat", 1652, 1884, ["South Africa"], [16, -35, 28, -28]), ("s_lat", 1885, 2100, ["South Africa"]), ("s_lat", 1885, 2100, AFR),
  # araba
  ("s_arb", 1300, 1899, ["Sudan"], [22, 11, 38, 22]), ("s_arb", 1900, 2100, ["Sudan"]),
@@ -520,7 +523,7 @@ PH_ADD = [
  ("s_arb", 1000, 1499, ["Kazakhstan"], [58, 40, 80, 48]), ("s_arb", 1500, 1930, ["Kazakhstan"]), ("s_arb", 1300, 1900, ["Indonesia"], [95, -9, 116, 6]),
  # chirilica în Rusia: Rusia Kieveană, Moscova, apoi Siberia
  ("s_cyr", 988, 1239, ["Russia"], [24, 44, 42, 60]), ("s_cyr", 1240, 1599, ["Russia"], [30, 50, 60, 65]), ("s_cyr", 1600, 1638, ["Russia"], [27, 41, 90, 65]), ("s_cyr", 1639, 2100, ["Russia"]),
- ("a_trk", 700, 900, ["Kazakhstan"], [66, 41, 85, 50]), ("a_mni", 250, 700, ["Iran"], [44, 28, 56, 38]), ("a_pha", 1269, 1368, ["China"], [97, 20, 125, 48]),
+ ("a_trk", 700, 900, ["Kazakhstan"], [66, 41, 85, 50]), ("a_mni", 250, 700, ["Iran"], [44, 29, 49, 35]), ("a_pha", 1269, 1368, ["China"], [97, 20, 125, 48]),
 ]
 
 
@@ -528,6 +531,7 @@ def trim(D):
     """scrierile proprii (thailandeză, khmeră, birmană, tibetană) preiau zonele pe care înainte le acoperea scrierea indică generică"""
     out = []
     for g in D["g"]:
+        if g[0] == "s_lat" and "Chile" in g[3]: g[1] = 1535
         if g[0] == "s_ind":
             if g[3] == ["Thailand"]: g[2] = 1282
             elif g[3] == ["Cambodia", "Laos"]: g[3] = ["Laos"]

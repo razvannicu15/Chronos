@@ -201,7 +201,7 @@ MORE = [
   "A family of related scripts (Dedanitic, Safaitic, Thamudic), left by nomads on desert rocks. Many people wrote only their name and a drawing of camels."),
  "writing/northarabian.htm", {}),
 ("a_pah", "Pahlavi", "Pahlavi inscripțional", "Inscriptional Pahlavi", 224, 650, R(0x10B60, 0x10B72), 1,
- [(224, 650, ["Iran"], [48, 28, 58.5, 37])],
+ [(224, 650, ["Iran", "Iraq"])],
  ("sec. III", "Imperiul Sasanid (Persia)", "Ieșit din uz după cucerirea arabă", "Alfabet de la dreapta la stânga",
   "Scrisul inscripțiilor regilor sasanizi. Scribii scriau un cuvânt aramaic și îl citeau persan (heterograme), de aceea scrierea e foarte ambiguă."),
  ("3rd century", "Sasanian Empire (Persia)", "Out of use after the Arab conquest", "Right-to-left alphabet",
