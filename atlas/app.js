@@ -142,7 +142,7 @@ function render(){path.projection(proj());
  gGrat.attr("d",path(grat)).attr("fill","none").attr("stroke",css("--line")).attr("stroke-width",.6).attr("vector-effect","non-scaling-stroke").attr("opacity",S.mode==="2d"?.5:.8);
  if(land){const ld=path(land);gLand.attr("d",ld).attr("fill","url(#hatch)");gPolar.attr("d",ld).attr("fill",css("--land"));polarCP.attr("d",path(POLAR));landCP.attr("d",ld);gCoast.attr("d",ld)}
  if(modernMesh&&S.modern)gModern.attr("d",path(modernMesh));gModern.style("display",S.modern&&!(S.view==="atlas"&&yKey()>=2024)?null:"none");
- gSt.selectAll("path").attr("d",path);if(RBF)gRB.selectAll("path").attr("d",d=>path(d.f));gLk.selectAll("path").attr("d",path);gRv.selectAll("path").attr("d",path);schedule()}
+ gSt.selectAll("path").attr("d",path);if(RBF)rbPaint();gLk.selectAll("path").attr("d",path);gRv.selectAll("path").attr("d",path);schedule()}
 function setMode(m){S.mode=m;ls.set("mode",m);if(S.sel&&S.sel.lon!=null)rot=[-S.sel.lon,-S.sel.lat];
  zoom.scaleExtent(m==="2d"?[1,60]:[.75,14]);prevT=d3.zoomIdentity;zt=d3.zoomIdentity;g.attr("transform",null);hp.attr("patternTransform","rotate(45)");svg.call(zoom.transform,d3.zoomIdentity);
  stage.classList.toggle("globe",m==="3d");size()}
@@ -262,11 +262,29 @@ function relLegend(){const b=$("#relLeg");if(!S.relMap){b.hidden=true;return}con
  for(const d of rbActive()){if(vb){let bb=bbC.get(d.f);if(!bb){bb=d3.geoBounds(d.f);bbC.set(d.f,bb)}if(bb[0][0]<=bb[1][0]&&(bb[1][0]<vb[0]||bb[0][0]>vb[2]||bb[1][1]<vb[1]||bb[0][1]>vb[3]))continue}c[d.k]=(c[d.k]||0)+1}
  const ks=[],seenN=new Set();for(const k of Object.keys(c).sort((a,b)=>c[b]-c[a])){const nn=relName(k);if(seenN.has(nn))continue;seenN.add(nn);ks.push(k)}b.hidden=false;
  b.innerHTML=`<div class="rlh"><button class="rlt" data-rt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${relOpen?"M6 15l6-6 6 6":"M6 9l6 6 6-6"}"/></svg><b>${esc(L.xp.relMap)}</b></button><button class="rll" data-rl>${esc(L.xp.allL)} ›</button></div>${relOpen?`<div class="rlc">${ks.map(k=>`<div class="rli${relHi&&relHi!==k&&!(relHi.startsWith("fam:")&&(RELF[relHi.slice(4)]||[]).includes(k))?" off":""}"><button data-rk="${k}"><i style="background:${RELC[k]}"></i>${esc(relName(k))}</button><span class="rlg">›</span></div>`).join("")||`<span class="rln">${esc(L.xp.unk)}</span>`}</div>`:`<div class="rld">${ks.slice(0,8).map(k=>`<i style="background:${RELC[k]}"></i>`).join("")}</div>`}`}
-const RBG=[["hin",-1500,1900,["India","Nepal","Bhutan","Bangladesh"]],["hin",-1500,700,["Pakistan"]],["jud",-1000,135,["Israel"]],["zor",-1000,650,["Iran","Afghanistan","Tajikistan","Uzbekistan","Turkmenistan"]],["m_celtic",-800,500,["France","Belgium","Switzerland","Luxembourg","United Kingdom","Ireland"]],["m_norse",500,1100,["Norway","Sweden","Denmark","Iceland"]],["m_egypt",-3000,390,["Egypt"]],["m_roman",-750,390,["Italy"]],["m_slavic",500,1000,["Poland","Ukraine","Belarus","Czechia","Czech Republic","Slovakia","Serbia","Croatia","Slovenia","Bosnia and Herzegovina","Montenegro","North Macedonia","Macedonia"]],["m_aztec",1300,1521,["Mexico"]],["shi",-660,1900,["Japan"]],["jud",135,2100,["Israel"]],["sik",1500,2100,["Pakistan"]],["bud",-400,1500,["Sri Lanka","Myanmar","Thailand","Cambodia","Laos","Nepal","Bhutan"]],["con",-500,1900,["South Korea","North Korea"]],["m_mesop",-3000,-500,["Iraq"]]];
+const RBG=[
+["hin",-1500,-500,["India","Pakistan"],[69,24,84,34.5]],
+["hin",-500,300,["India","Pakistan","Nepal"],[66,20,90,35]],
+["hin",300,600,["India","Pakistan","Nepal","Bangladesh"],[60,14,95,36]],
+["hin",600,1900,["India","Nepal","Bangladesh"]],
+["hin",600,1000,["Pakistan"]],
+["hin",400,1450,["Cambodia"]],["hin",400,1500,["Indonesia"]],
+["jud",-1000,135,["Israel"]],["jud",135,2100,["Israel"]],
+["zor",-1000,650,["Iran","Afghanistan","Tajikistan","Uzbekistan","Turkmenistan"]],
+["m_celtic",-800,500,["France","Belgium","Switzerland","Luxembourg","United Kingdom","Ireland"]],
+["m_norse",500,1100,["Norway","Sweden","Denmark","Iceland"]],["m_egypt",-3000,390,["Egypt"]],["m_roman",-750,390,["Italy"]],
+["m_slavic",500,1000,["Poland","Ukraine","Belarus","Czechia","Czech Republic","Slovakia","Serbia","Croatia","Slovenia","Bosnia and Herzegovina","Montenegro","North Macedonia","Macedonia"]],
+["m_aztec",1300,1521,["Mexico"]],["shi2",-300,2100,["Japan"]],["sik",1500,2100,["Pakistan"]],
+["bud",-250,2100,["Sri Lanka"]],["bud",-200,700,["Afghanistan","Pakistan"]],["bud",500,2100,["Myanmar","Thailand"]],["bud",700,2100,["Bhutan"]],["bud",1200,2100,["Cambodia","Laos"]],["con",-500,-100,["China"]],["con",372,1900,["South Korea","North Korea"]],["m_mesop",-3000,250,["Iraq"]]];
 let RBF=null;
-function rbActive(){if(!(S.relMap&&RBF))return[];const y=yKey(),out=[];for(const [k,a,b,names] of RBG)if(y>=a&&y<=b&&relV(k,y))for(const n of names){const f=RBF.get(n);if(f)out.push({f,k})}return out}
-function drawRB(){const data=rbActive();const sel=gRB.selectAll("path").data(data,d=>d.k+d.f.properties.NAME);sel.exit().remove();
- sel.enter().append("path").attr("class","rbg").style("cursor","pointer").on("click",(e,d)=>{e.stopPropagation();openRel(d.k)}).merge(sel).attr("d",d=>path(d.f)).attr("fill",d=>RELC[d.k]).attr("fill-opacity",.55).attr("stroke","none")}
+function rbActive(){if(!(S.relMap&&RBF))return[];const y=yKey(),out=[];for(const [k,a,b,names,bb] of RBG)if(y>=a&&y<=b&&relV(k,y))for(const n of names){const f=RBF.get(n);if(f)out.push({f,k,id:k+n+a,bb:bb?{type:"Polygon",coordinates:[[[bb[0],bb[1]],[bb[0],bb[3]],[bb[2],bb[3]],[bb[2],bb[1]],[bb[0],bb[1]]]]}:null})}return out}
+function rbPaint(){gRB.selectAll("path.rbg").attr("d",d=>path(d.f));gRB.selectAll("clipPath path").attr("d",d=>path(d.bb))}
+function drawRB(){const data=rbActive();const sel=gRB.selectAll("g.rbi").data(data,d=>d.id);sel.exit().remove();
+ const en=sel.enter().append("g").attr("class","rbi");
+ en.each(function(d){const e=d3.select(this);if(d.bb)e.append("clipPath").attr("id","rbc_"+d.id.replace(/\W/g,"_")).append("path");
+  e.append("path").attr("class","rbg").style("cursor","pointer").on("click",(ev,dd)=>{ev.stopPropagation();openRel(dd.k)})});
+ gRB.selectAll("g.rbi").each(function(d){d3.select(this).select("path.rbg").datum(d).attr("fill",RELC[d.k]).attr("fill-opacity",.55).attr("stroke","none").attr("clip-path",d.bb?"url(#rbc_"+d.id.replace(/\W/g,"_")+")":null);d3.select(this).select("clipPath path").datum(d)});
+ rbPaint()}
 async function loadRBF(){if(RBF)return;try{const r=await fetch("maps/2010.json"),t=await r.json(),o=Object.values(t.objects)[0];RBF=new Map(topojson.feature(t,o).features.map(f=>[f.properties.NAME,f]))}catch(e){RBF=new Map()}}
 function paint(){if(!S.theme)return;const pal=PAL[S.theme];
  if(S.relMap&&RELP){const un=css("--panel2");gSt.selectAll("path").attr("fill",d=>{const r=relOf(d.properties);return r&&(!relHi||relHi===r||(relHi.startsWith("fam:")&&(RELF[relHi.slice(4)]||[]).includes(r)))?RELC[r]:un})}
@@ -425,8 +443,9 @@ function drawTL(){if(!S.theme)return;const Wt=tlw.clientWidth;if(!Wt)return;
  if(S.sel&&S.sel.k==="ev"&&!bk.has(Math.round(x(S.sel.t)/7))&&S.sel.t>t0&&S.sel.t<t1)h+=`<circle class="ev" data-id="${S.sel.id}" cx="${x(S.sel.t)}" cy="${Y+8}" r="7" fill="${CATC[S.sel.cat]}" stroke="${css("--acc")}" stroke-width="2.5"/>`;
  Y+=26}
  const rl=S.view==="atlas"&&S.selState&&S.selRul&&S.selRul.n===S.selState?[["rul",S.selRul.list,2]]:[];
- const groups=S.view==="atlas"&&S.layer==="rel"?[["rel",RSP,12]]:S.view==="atlas"?[...rl,["pol",SP,5],["idea",SP,2]]:[["war",SP,4],["pol",SP,4],["idea",SP,2],["ppl",PP,5]];
+ const groups=S.view==="atlas"&&S.layer==="rel"?[["rel",RSP,12]]:S.view==="atlas"?[...rl,["pol",SP,8],["idea",SP,2]]:[["war",SP,4],["pol",SP,4],["idea",SP,2],["ppl",PP,5]];
  for(const [gk,src,maxR] of groups){const items=src.filter(s=>s.g===gk&&s.e>=t0&&s.s<=t1&&(gk!=="ppl"||s.links>=(S.ppy<1?120:S.ppy<4?70:S.ppy<15?45:0))).sort((a,b)=>b.links-a.links);
+  if(gk==="pol"&&S.view==="atlas")items.sort((a,b)=>((b.s<=S.t&&b.e>=S.t)-(a.s<=S.t&&a.e>=S.t))||b.links-a.links);
   if(gk==="rel")items.sort((a,b)=>((b.s<=S.t&&b.e>=S.t)-(a.s<=S.t&&a.e>=S.t))||b.links-a.links||a.s-b.s);
   const pk=packRows(items,x,Wt,maxR,true);if(!pk.n&&gk!=="war"&&gk!=="pol")continue;
   h+=`<text class="gl" x="10" y="${Y+12}">${L.grp[gk]}</text>`;Y+=18;
@@ -789,11 +808,11 @@ const OFFLL={pharaoh:[31.2,30],rome:[12.5,41.9],byz:[28.97,41.01],hre:[11,50],fr
 const RELQ={};
 function openRelInit(){if(!Object.keys(RELQ).length)for(const q in RELF)for(const kk of RELF[q])RELQ[kk]=q}
 function openRel(k){XS.from="map";openRelInit();if(k.startsWith("m_")){XS.page="mythT";XS.arg=k.slice(2)}else if(RELQ[k]){XS.page="relT";XS.arg=RELQ[k]}else return false;setView("explore");return true}
-let RSP=[];function mkRSP(R){RSP=[];for(const q in RELF){const r=R&&R.find(x=>x.q===q);if(!r||RELF[q].every(k=>k==="jai"||k==="tao"))continue;RSP.push({id:"rs:"+q,k:"rs",g:"rel",s:RELY[q],e:2026,alive:true,ro:r.ro.charAt(0).toUpperCase()+r.ro.slice(1),en:r.en,c:RELC[RELF[q][0]],links:({Q5043:10,Q432:9,Q9089:8,Q748:7,Q9268:6})[q]||4})}if(MYTHD)for(const c of MYTHD){const e=MYERA[c.id];if(!e||c.id==="hindu"||c.id==="japan")continue;RSP.push({id:"rs:m_"+c.id,k:"rs",g:"rel",s:e[0],e:e[1],alive:e[1]>=2026,ro:c.ro,en:c.en,c:c.c,links:2})}RSP.sort((a,b)=>a.s-b.s)}
+let RSP=[];function mkRSP(R){RSP=[];for(const q in RELF){const r=R&&R.find(x=>x.q===q);if(!r||RELF[q].every(k=>k==="jai"||k==="tao"))continue;RSP.push({id:"rs:"+q,k:"rs",g:"rel",s:RELY[q],e:q==="Q9601"?651:2026,alive:q!=="Q9601",ro:r.ro.charAt(0).toUpperCase()+r.ro.slice(1),en:r.en,c:RELC[RELF[q][0]],links:({Q5043:10,Q432:9,Q9089:8,Q748:7,Q9268:6})[q]||4})}if(MYTHD)for(const c of MYTHD){const e=MYERA[c.id];if(!e||c.id==="hindu"||c.id==="japan")continue;RSP.push({id:"rs:m_"+c.id,k:"rs",g:"rel",s:e[0],e:e[1],alive:e[1]>=2026,ro:c.ro,en:c.en,c:c.c,links:2})}RSP.sort((a,b)=>a.s-b.s)}
 let MYTHD=null;const MYERA={greek:[-1600,392],roman:[-750,392],norse:[500,1100],egypt:[-3100,392],hindu:[-1500,2026],japan:[600,2026],aztec:[1300,1521],celtic:[-800,500],mesop:[-3500,250],slavic:[500,1100]};
 const MYLL={greek:[-500,22,38.5],roman:[100,12.5,41.9],norse:[900,15,62],egypt:[-1500,31,26],hindu:[300,78,22],japan:[700,137,36],aztec:[1450,-99.1,19.4],celtic:[-200,0,50],mesop:[-1800,44,32.5],slavic:[900,30,52]};
 const RELF={Q9581:["con"],Q9316:["sik"],Q5043:["cat","ort","pro","chr"],Q432:["isl","sun","shi"],Q748:["bud"],Q9089:["hin"],Q9268:["jud"],Q812767:["shi2"],Q9598:["tao"],Q9601:["zor"],Q9232:["jai"]};
-const RELY={Q9581:-500,Q9316:1500,Q5043:33,Q432:610,Q748:-500,Q9089:-1500,Q9268:-1000,Q812767:700,Q9598:-400,Q9601:-1000,Q9232:-500};
+const RELY={Q9581:-500,Q9316:1500,Q5043:33,Q432:610,Q748:-500,Q9089:-1500,Q9268:-1000,Q812767:-300,Q9598:-400,Q9601:-1000,Q9232:-500};
 function goMap(y,lon,lat,k,pick){if(pick&&S.layer!=="state"){S.layer="state";ls.set("layer","state");setRelMap(false)}setView(mapView());if(y!=null){S.t=y+.5;setT(S.t)}if(lon!=null)setTimeout(()=>flyTo(lon,lat,k||4),60);
  if(pick){let n=0;const try_=()=>{const f=feats.find(pick.q?(x=>x.properties.qid===pick.q):(x=>d3.geoContains(x,[lon,lat])));if(f){const ll=lon!=null?[lon,lat]:d3.geoCentroid(f);openState(f,ll);if(lon==null)fitFeature(f)}else if(++n<12)setTimeout(try_,350)};setTimeout(try_,500)}}
 function xgo(p,a){if(p==="home"){setView(mapView());return}if(p==="relMap"){S.evOn=false;ls.set("evOn",0);setLayer("rel");return}XS.page=p;XS.arg=a||null;renderXp()}
