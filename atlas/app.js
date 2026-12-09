@@ -148,7 +148,7 @@ function setMode(m){S.mode=m;ls.set("mode",m);if(S.sel&&S.sel.lon!=null)rot=[-S.
  stage.classList.toggle("globe",m==="3d");size()}
 $("#bGlobe").onclick=()=>setMode(S.mode==="2d"?"3d":"2d");
 async function toggleModern(force){S.modern=force!=null?force:!S.modern;ls.set("modern",S.modern);$("#bModern").setAttribute("aria-pressed",S.modern);
- if(S.modern&&!modernMesh){const r=await fetch("maps/2010.json");const t=await r.json();const o=Object.values(t.objects)[0];modernMesh=topojson.mesh(t,o,(a,b)=>a!==b)}
+ if(S.modern&&!modernMesh){const r=await fetch("maps/modern_borders.json");modernMesh=await r.json()}
  render();if(S.modern)toast(L.modern)}
 $("#bModern").onclick=()=>toggleModern();
 $("#spd").hidden=true;$("#zIn").onclick=()=>svg.transition().duration(260).call(zoom.scaleBy,1.7,[W/2,H/2]);
@@ -926,7 +926,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:"||location.hostname
 if(!S.native&&location.protocol.startsWith("http")){let V0=null;const chk=()=>fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v)return;if(V0==null)V0=v;else if(v!==V0&&!S.playing){toast(S.lang==="ro"?"Versiune nouă – se reîncarcă":"New version – reloading");setTimeout(()=>location.reload(),900)}}).catch(()=>{});
  chk();setInterval(chk,10*60e3);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")chk()})}
 const OFF={busy:false,done:0,total:0,ok:ls.get("offline",0)};
-async function offlineAll(){if(OFF.busy)return;const idx=await clioIdx();const urls=idx.chunks.map(c=>"maps/clio/c"+c+".json").concat(["maps/2010.json"],(PK.man?PK.man.packs:[]).map(p=>"packs/"+p.id+".json"));
+async function offlineAll(){if(OFF.busy)return;const idx=await clioIdx();const urls=idx.chunks.map(c=>"maps/clio/c"+c+".json").concat(["maps/2010.json","maps/modern_borders.json"],(PK.man?PK.man.packs:[]).map(p=>"packs/"+p.id+".json"));
  OFF.busy=true;OFF.done=0;OFF.total=urls.length;renderSet();let fail=0;
  for(let i=0;i<urls.length;i+=4){await Promise.all(urls.slice(i,i+4).map(async u=>{try{const r=await fetch(u);if(!r.ok)throw 0;await r.arrayBuffer()}catch(e){fail++}OFF.done++}));if(!$("#ovSet").hidden)renderSet()}
  OFF.busy=false;if(!fail){OFF.ok=Date.now();ls.set("offline",OFF.ok)}else toast(L.offFail);renderSet()}
