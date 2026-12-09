@@ -114,6 +114,9 @@ $("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const c=b
    ===================================================================== */
 const stage=$("#stage"),svg=d3.select("#map");
 const g=svg.append("g"),gSea=g.append("path"),gGrat=g.append("path"),gLand=g.append("path").attr("class","land"),gPolar=g.append("path").attr("clip-path","url(#polarClip)"),gRB=g.append("g"),gSt=g.append("g"),gLk=g.append("g"),gRv=g.append("g"),gCoast=g.append("path").attr("class","coast"),gModern=g.append("path").attr("class","modern");
+const ARAL={type:"Polygon",coordinates:[[[58.2,44.9],[58.3,45.6],[59,46.3],[60,46.8],[61,46.5],[61.8,46],[62,45.2],[61.4,44.4],[60.5,43.9],[59.6,43.6],[58.9,43.9],[58.4,44.3],[58.2,44.9]]]};
+const gAral=g.append("path").attr("class","aral").attr("stroke-width",1).style("pointer-events","none");gSt.node().after(gAral.node());
+function aralVis(){gAral.style("display",S.t<1990?null:"none")}
 const polarCP=svg.append("defs").append("clipPath").attr("id","polarClip").append("path");const landCP=svg.select("defs").append("clipPath").attr("id","landClip").append("path");
 const POLAR=(()=>{const band=(a,b)=>{const r=[];for(let x=-180;x<=180;x+=5)r.push([x,a]);for(let x=180;x>=-180;x-=5)r.push([x,b]);r.push([-180,a]);let p={type:"Polygon",coordinates:[r]};if(d3.geoArea(p)>2*Math.PI)p={type:"Polygon",coordinates:[r.slice().reverse()]};return p};
  return {type:"MultiPolygon",coordinates:[band(83,89.9).coordinates,band(-89.9,-58).coordinates]}})();
@@ -142,7 +145,7 @@ function render(){path.projection(proj());
  gGrat.attr("d",path(grat)).attr("fill","none").attr("stroke",css("--line")).attr("stroke-width",.6).attr("vector-effect","non-scaling-stroke").attr("opacity",S.mode==="2d"?.5:.8);
  if(land){const ld=path(land);gLand.attr("d",ld).attr("fill","url(#hatch)");gPolar.attr("d",ld).attr("fill",css("--land"));polarCP.attr("d",path(POLAR));landCP.attr("d",ld);gCoast.attr("d",ld)}
  if(modernMesh&&S.modern)gModern.attr("d",path(modernMesh));gModern.style("display",S.modern&&!(S.view==="atlas"&&yKey()>=2024)?null:"none");
- gSt.selectAll("path").attr("d",path);if(RBF)rbPaint();gLk.selectAll("path").attr("d",path);gRv.selectAll("path").attr("d",path);schedule()}
+ gAral.attr("d",path(ARAL));gSt.selectAll("path").attr("d",path);if(RBF)rbPaint();gLk.selectAll("path").attr("d",path);gRv.selectAll("path").attr("d",path);schedule()}
 function setMode(m){S.mode=m;ls.set("mode",m);if(S.sel&&S.sel.lon!=null)rot=[-S.sel.lon,-S.sel.lat];
  zoom.scaleExtent(m==="2d"?[1,60]:[.75,14]);prevT=d3.zoomIdentity;zt=d3.zoomIdentity;g.attr("transform",null);hp.attr("patternTransform","rotate(45)");svg.call(zoom.transform,d3.zoomIdentity);
  stage.classList.toggle("globe",m==="3d");size()}
@@ -295,7 +298,7 @@ async function loadRBF(){if(RBF)return;try{const r=await fetch("maps/2010.json")
 function paint(){if(!S.theme)return;const pal=PAL[S.theme];
  if(S.relMap&&RELP){const un=css("--panel2");gSt.selectAll("path").attr("fill",d=>{const r=relOf(d.properties);return r&&(!relHi||relHi===r||(relHi.startsWith("fam:")&&(RELF[relHi.slice(4)]||[]).includes(r)))?RELC[r]:un})}
  else gSt.selectAll("path").attr("fill",d=>pal[colorIdx(d)%pal.length]);drawRB();relLegend();
- gSea.attr("fill",css("--sea"));hpBg.attr("fill",css("--land"));hpLn.attr("stroke",css("--line"));gLand.attr("fill","url(#hatch)");gPolar.attr("fill",css("--land"));gGrat.attr("stroke",css("--line"))}
+ gSea.attr("fill",css("--sea"));gAral.attr("fill",css("--sea")).attr("stroke",css("--line"));hpBg.attr("fill",css("--land"));hpLn.attr("stroke",css("--line"));gLand.attr("fill","url(#hatch)");gPolar.attr("fill",css("--land"));gGrat.attr("stroke",css("--line"))}
 function buildLabels(){const pa=d3.geoPath(p2);labC=[];
  for(const f of feats){const n=f.properties.NAME;if(!n)continue;const geo=f.geometry;const polys=geo.type==="MultiPolygon"?geo.coordinates:[geo.coordinates];let best=null,ba=-1;
   for(const c of polys){const p={type:"Polygon",coordinates:c};const a=d3.geoArea(p);if(a>ba){ba=a;best=p}}
@@ -413,7 +416,7 @@ svg.on("click",()=>{if(S.selState){S.selState=null;gSt.selectAll("path").classed
    TIMP
    ===================================================================== */
 let tlRaf=0;
-function setT(t,o){S.t=clamp(t,MINT,MAXT);const p=partsOf(S.t);
+function setT(t,o){S.t=clamp(t,MINT,MAXT);aralVis();const p=partsOf(S.t);
  {const yt=fmtY(p.y);if($("#yr").textContent!==yt){$("#yr").textContent=yt;fitYear()}}$("#yrm").textContent=S.ppy>=12*40?(S.ppy>=365*22?`${p.d} ${L.mon[p.mi]}`:L.mon[p.mi]):"";$("#era").textContent=eraOf(p.y);
  schedule();ensureSnap();packsTick();clearTimeout(setT.s);setT.s=setTimeout(()=>ls.set("t",S.t),400)}
 function tweenT(to,ms){const from=S.t;if(Math.abs(to-from)<1e-4)return;d3.transition("time").duration(ms||clamp(320+Math.log10(1+Math.abs(to-from))*260,320,1100)).tween("t",()=>x=>setT(from+(to-from)*d3.easeCubicInOut(x)))}
