@@ -43,11 +43,11 @@ rows_all = []
 N = 30
 for i in range(0, len(ids), N):
     part = ids[i:i + N]
-    q = ("SELECT ?pol ?pos ?p ?s ?e ?en ?ro ?a WHERE { VALUES ?pol { " + " ".join("wd:" + x for x in part) + " } "
+    q = ("SELECT ?pol ?pos ?p ?s ?e ?en ?ro ?mu ?a WHERE { VALUES ?pol { " + " ".join("wd:" + x for x in part) + " } "
          "{ ?pol p:P35 ?st. ?st ps:P35 ?p. " + STM + " } UNION "
          "{ ?pol wdt:P1906 ?pos. ?p p:P39 ?st. ?st ps:P39 ?pos. " + STM + " } UNION "
          "{ ?pos wdt:P1001 ?pol. ?pos wdt:P279* ?c. VALUES ?c { wd:Q116 wd:Q48352 } ?p p:P39 ?st. ?st ps:P39 ?pos. " + STM + " } "
-         "OPTIONAL{?p rdfs:label ?en FILTER(lang(?en)='en')} OPTIONAL{?p rdfs:label ?ro FILTER(lang(?ro)='ro')} "
+         "OPTIONAL{?p rdfs:label ?en FILTER(lang(?en)='en')} OPTIONAL{?p rdfs:label ?ro FILTER(lang(?ro)='ro')} OPTIONAL{?p rdfs:label ?mu FILTER(lang(?mu)='mul')} "
          "OPTIONAL{?a schema:about ?p; schema:isPartOf <https://en.wikipedia.org/>} }")
     rows = run(q)
     if rows is None:
@@ -80,7 +80,8 @@ for r in rows_all:
         continue
     pol = v(r, "pol").rsplit("/", 1)[1]; p = v(r, "p").rsplit("/", 1)[1]
     s = year(v(r, "s"))
-    if s is None or not v(r, "en"):
+    nm_en = v(r, "en") or v(r, "mu")   # din 2025 numele proprii pot fi doar în eticheta „mul”
+    if s is None or not nm_en:
         continue
     if v(r, "pos") in multi:
         e_ = year(v(r, "e")); rg = RNG.get(pol)
@@ -91,7 +92,7 @@ for r in rows_all:
         continue
     seen.add(k)
     a = urllib.parse.unquote(v(r, "a").rsplit("/wiki/", 1)[1]).replace("_", " ") if v(r, "a") else ""
-    data.setdefault(pol, []).append([s, year(v(r, "e")), p, v(r, "en"), v(r, "ro"), a])
+    data.setdefault(pol, []).append([s, year(v(r, "e")), p, nm_en, v(r, "ro") or (v(r, "mu") if not v(r, "en") else ""), a])
 
 if bad > len(ids) // N // 2 and os.path.exists(OUT):
     print("prea multe loturi eșuate – păstrez fișierul existent"); sys.exit(0)
