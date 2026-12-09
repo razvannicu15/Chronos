@@ -47,7 +47,7 @@ for i in range(0, len(ids), N):
          "{ ?pol p:P35 ?st. ?st ps:P35 ?p. " + STM + " } UNION "
          "{ ?pol wdt:P1906 ?pos. ?p p:P39 ?st. ?st ps:P39 ?pos. " + STM + " } UNION "
          "{ ?pos wdt:P1001 ?pol. ?pos wdt:P279* ?c. VALUES ?c { wd:Q116 wd:Q48352 } ?p p:P39 ?st. ?st ps:P39 ?pos. " + STM + " } "
-         "OPTIONAL{?p rdfs:label ?en FILTER(lang(?en)='en')} OPTIONAL{?p rdfs:label ?ro FILTER(lang(?ro)='ro')} OPTIONAL{?p rdfs:label ?mu FILTER(lang(?mu)='mul')} "
+         "?p wdt:P31 wd:Q5. OPTIONAL{?p rdfs:label ?en FILTER(lang(?en)='en')} OPTIONAL{?p rdfs:label ?ro FILTER(lang(?ro)='ro')} OPTIONAL{?p rdfs:label ?mu FILTER(lang(?mu)='mul')} "
          "OPTIONAL{?a schema:about ?p; schema:isPartOf <https://en.wikipedia.org/>} }")
     rows = run(q)
     if rows is None:

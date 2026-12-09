@@ -80,6 +80,8 @@ def main(online=True):
             out[pol] = keep
     # completări manuale pentru goluri din Wikidata (Evul Mediu): tool/rulers_manual.json
     man = json.load(open(P.replace("atlas/data/rulers.json", "tool/rulers_manual.json"), encoding="utf-8"))
+    for pol, names in man.get("drop_names", {}).items():
+        out[pol] = [x for x in out.get(pol, []) if x[3] not in names]
     for pol, names in man.get("drop", {}).items():
         out[pol] = [x for x in out.get(pol, []) if x[3] not in names]
     for pol, d in man.get("end", {}).items():
