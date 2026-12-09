@@ -264,6 +264,7 @@ const RELC_CACHE=new Map();
 function relV(k,y){if(!k)return k;if(/^[sa]_/.test(k))return k;if(k.startsWith("m_")){const e=MYERA[k.slice(2)];return e&&y>=e[0]&&y<=e[1]?k:null}if(k==="cat"||k==="ort")return y>=1054?k:y>=33?"chr":null;if(k==="pro")return y>=1517?k:y>=1054?"cat":y>=33?"chr":null;const q=RELQ[k]||(openRelInit(),RELQ[k]);const st=q?RELY[q]:null;return st==null||y>=st?k:null}
 /* corecții istorice pe nume de stat (au prioritate față de datele generale): religia dominantă a statului, nu o etichetă valabilă din 33 încolo */
 const OVR=[
+[/^(Roman Empire|Western Roman Empire|Eastern Roman Empire)$/,y=>y>=380?"chr":"m_roman"],
 [/^Kingdom of England$/,y=>y>=1534?"pro":"cat"],
 [/^(Kingdom of Great Britain|United Kingdom|British Empire|English Colonial Empire|Province of Carolina|Colony of the Bahamas|German Empire|Brandenburg-Prussia|Dutch East India Company|Batavian Republic)$/,y=>"pro"],
 [/^(Holy Roman Empire|Holy Roman Empire Minor States)$/,y=>y>=800?"cat":null],
@@ -290,7 +291,8 @@ function relLegend(){const b=$("#relLeg");if(!S.relMap){b.hidden=true;return}con
  const ks=[],seenN=new Set();for(const k of Object.keys(c).sort((a,b)=>c[b]-c[a])){const nn=relName(k);if(seenN.has(nn))continue;seenN.add(nn);ks.push(k)}b.hidden=false;
  b.innerHTML=`<div class="rlh"><button class="rlt" data-rt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${relOpen?"M6 15l6-6 6 6":"M6 9l6 6 6-6"}"/></svg><b>${esc(S.layer==="scr"?L.scrMap:L.xp.relMap)}</b></button>${S.layer==="scr"?"":`<button class="rll" data-rl>${esc(L.xp.allL)} ›</button>`}</div>${relOpen?`<div class="rlc">${ks.map(k=>`<div class="rli${relHi&&relHi!==k&&!(relHi.startsWith("fam:")&&(RELF[relHi.slice(4)]||[]).includes(k))?" off":""}"><button data-rk="${k}"><i style="background:${RELC[k]}"></i>${esc(relName(k))}</button><span class="rlg">›</span></div>`).join("")||`<span class="rln">${esc(L.xp.unk)}</span>`}</div>`:`<div class="rld">${ks.slice(0,8).map(k=>`<i style="background:${RELC[k]}"></i>`).join("")}</div>`}`}
 const RBG=[
-["chr",33,312,["Israel"],[34.8,31.3,35.7,32.4]],
+["chr",33,379,["Israel"],[34.8,31.3,35.7,32.4],1],
+["chr",250,379,["Turkey","Syria"],[26,32,45,42],1],
 ["hin",-1500,-500,["India","Pakistan"],[69,24,84,34.5]],
 ["hin",-500,300,["India","Pakistan","Nepal"],[66,20,90,35]],
 ["hin",300,600,["India","Pakistan","Nepal","Bangladesh"],[60,14,95,36]],
@@ -321,7 +323,7 @@ function scrAt(d){if(!(SCRD&&SCRF))return null;const A=scrAct(yKey());let pt=SCP
  if(!pt.p)pt.p=scrPts(d);
  const v=new Map();for(const i of A.l){const bb=SCB[i];let n=0;for(const p of pt.p){if(p[1]<bb[0][1]||p[1]>bb[1][1]||(bb[0][0]<=bb[1][0]?(p[0]<bb[0][0]||p[0]>bb[1][0]):(p[0]<bb[0][0]&&p[0]>bb[1][0])))continue;if(pip(SCRF[i].geometry.coordinates,p))n++}if(n){const k=SCRD.g[i][0],o=v.get(k);if(!o||n>o.n)v.set(k,{i,k,n})}}
  let best=null;for(const o of v.values())if(!best||o.n>best.n)best=o;pt.c.set(A.sig,best);return best}
-function rbActive(){if(!(S.relMap&&RBF))return[];const y=yKey(),out=[];if(S.layer==="scr"){if(SCRD&&SCRF)SCRD.g.forEach(([k,a,b],i)=>{if(y>=a&&y<=b&&!SCOV.has(i)&&SCRF[i]&&SCRF[i].geometry.coordinates.length)out.push({f:SCRF[i],k,id:k+"_"+i,bb:null})});return out.concat(SCX)}for(const [k,a,b,names,bb] of RBG)if(y>=a&&y<=b&&relV(k,y))for(const n of names){const f=RBF.get(n);if(f)out.push({f,k,id:k+n+a,bb:bb?{type:"Polygon",coordinates:[[[bb[0],bb[1]],[bb[0],bb[3]],[bb[2],bb[3]],[bb[2],bb[1]],[bb[0],bb[1]]]]}:null})}return out}
+function rbActive(){if(!(S.relMap&&RBF))return[];const y=yKey(),out=[];if(S.layer==="scr"){if(SCRD&&SCRF)SCRD.g.forEach(([k,a,b],i)=>{if(y>=a&&y<=b&&!SCOV.has(i)&&SCRF[i]&&SCRF[i].geometry.coordinates.length)out.push({f:SCRF[i],k,id:k+"_"+i,bb:null})});return out.concat(SCX)}for(const [k,a,b,names,bb,ov] of RBG)if(y>=a&&y<=b&&relV(k,y))for(const n of names){const f=RBF.get(n);if(f)out.push({f,k,id:k+n+a,bb:bb?{type:"Polygon",coordinates:[[[bb[0],bb[1]],[bb[0],bb[3]],[bb[2],bb[3]],[bb[2],bb[1]],[bb[0],bb[1]]]]}:null,x:ov})}return out}
 function rbPaint(){for(const G of [gRB,gRX]){G.selectAll("path.rbg").attr("d",d=>path(d.f));G.selectAll("clipPath path").attr("d",d=>path(d.bb))}}
 function drawRB(){const all=rbActive();for(const [G,data] of [[gRB,all.filter(d=>!d.x)],[gRX,all.filter(d=>d.x)]]){const sel=G.selectAll("g.rbi").data(data,d=>d.id);sel.exit().remove();
  const en=sel.enter().append("g").attr("class","rbi");
