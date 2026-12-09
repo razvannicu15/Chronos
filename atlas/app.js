@@ -288,9 +288,13 @@ const RBG=[
 let RBF=null;
 let RBT=0,SCOV=new Set();const SCP=new WeakMap();
 function scrPts(d){const out=[];try{out.push(d3.geoCentroid(d));const g=d.geometry,P=g.type==="Polygon"?[g.coordinates]:g.coordinates;for(const p of P){const r=p[0],st=Math.max(1,Math.floor(r.length/6));for(let j=0;j<r.length;j+=st)out.push(r[j])}}catch(e){}return out}
-function scrAt(d){if(!(SCRD&&SCRF))return null;const y=yKey();let pt=SCP.get(d);if(!pt){pt=scrPts(d);SCP.set(d,pt)}
- const v=new Map();for(let i=0;i<SCRD.g.length;i++){const g=SCRD.g[i];if(y<g[1]||y>g[2])continue;const F=SCRF[i];if(!F||!F.geometry.coordinates.length)continue;let n=0;for(const p of pt)if(d3.geoContains(F,p))n++;if(n){const o=v.get(g[0]);if(!o||n>o.n)v.set(g[0],{i,k:g[0],n})}}
- let best=null;for(const o of v.values())if(!best||o.n>best.n)best=o;return best}
+function pip(P,p){const x=p[0],y=p[1];for(const poly of P){let ins=false;for(let h=0;h<poly.length;h++){const r=poly[h];let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}if(c)ins=!ins}if(ins)return true}return false}
+let SCA={y:null,l:[],sig:""},SCB=[];
+function scrAct(y){if(SCA.y===y&&SCA.rf===SCRF)return SCA;const l=[];for(let i=0;i<SCRD.g.length;i++){const g=SCRD.g[i];if(y<g[1]||y>g[2])continue;const F=SCRF[i];if(!F||!F.geometry.coordinates.length)continue;if(!SCB[i])SCB[i]=d3.geoBounds(F);l.push(i)}SCA={y,rf:SCRF,l,sig:l.join(",")};return SCA}
+function scrAt(d){if(!(SCRD&&SCRF))return null;const A=scrAct(yKey());let pt=SCP.get(d);if(!pt){pt={p:scrPts(d),c:new Map()};SCP.set(d,pt)}
+ if(pt.c.has(A.sig))return pt.c.get(A.sig);
+ const v=new Map();for(const i of A.l){const bb=SCB[i];let n=0;for(const p of pt.p){if(p[0]<bb[0][0]||p[0]>bb[1][0]||p[1]<bb[0][1]||p[1]>bb[1][1])continue;if(pip(SCRF[i].geometry.coordinates,p))n++}if(n){const k=SCRD.g[i][0],o=v.get(k);if(!o||n>o.n)v.set(k,{i,k,n})}}
+ let best=null;for(const o of v.values())if(!best||o.n>best.n)best=o;pt.c.set(A.sig,best);return best}
 function rbActive(){if(!(S.relMap&&RBF))return[];const y=yKey(),out=[];if(S.layer==="scr"){if(SCRD&&SCRF)SCRD.g.forEach(([k,a,b],i)=>{if(y>=a&&y<=b&&!SCOV.has(i)&&SCRF[i]&&SCRF[i].geometry.coordinates.length)out.push({f:SCRF[i],k,id:k+"_"+i,bb:null})});return out}for(const [k,a,b,names,bb] of RBG)if(y>=a&&y<=b&&relV(k,y))for(const n of names){const f=RBF.get(n);if(f)out.push({f,k,id:k+n+a,bb:bb?{type:"Polygon",coordinates:[[[bb[0],bb[1]],[bb[0],bb[3]],[bb[2],bb[3]],[bb[2],bb[1]],[bb[0],bb[1]]]]}:null})}return out}
 function rbPaint(){gRB.selectAll("path.rbg").attr("d",d=>path(d.f));gRB.selectAll("clipPath path").attr("d",d=>path(d.bb))}
 function drawRB(){const data=rbActive();const sel=gRB.selectAll("g.rbi").data(data,d=>d.id);sel.exit().remove();
