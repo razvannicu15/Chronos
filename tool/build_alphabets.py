@@ -447,6 +447,50 @@ def label(ch):
     return (" ".join(t[:2]) if t and t[0] in ("LONG", "SHORT", "HARD", "SOFT", "GLOTTAL") else t[0] if t else "").title()
 
 
+
+# Corecție istorică: țările mari nu se colorează întregi de la început, ci pe etape (zona reală, apoi tot statul de azi).
+PH_DEL = [("s_han", ["China", "Taiwan", "Hong Kong"]), ("s_ind", ["India", "Indonesia"]), ("a_bra", ["India"]),
+          ("s_lat", ["Canada", "United States", "Brazil", "Argentina", "Mexico", "Australia", "Algeria", "Libya", "Zaire", "Congo", "Tanzania, United Republic of", "Kenya", "Uganda", "Nigeria", "Ghana", "Cameroon", "Angola", "Mozambique", "Zambia", "Zimbabwe", "Malawi", "Namibia", "Botswana", "South Africa", "Madagascar", "Senegal", "Guinea", "Ivory Coast", "Togo", "Benin", "Burkina Faso", "Rwanda", "Burundi", "Lesotho", "Swaziland", "Sierra Leone", "Liberia", "Gambia, The", "Equatorial Guinea", "Central African Republic", "Guinea-Bissau", "Gabon"]),
+          ("s_arb", ["Sudan", "Algeria", "Kazakhstan", "Indonesia", "Libya"]), ("s_cyr", ["Russia"]), ("a_trk", ["Kazakhstan"]), ("a_mni", ["Iran"]), ("a_pha", ["China"])]
+AFR = ["Zaire", "Congo", "Tanzania, United Republic of", "Kenya", "Uganda", "Nigeria", "Ghana", "Cameroon", "Angola", "Mozambique", "Zambia", "Zimbabwe", "Malawi", "Namibia", "Botswana", "Madagascar", "Senegal", "Guinea", "Ivory Coast", "Togo", "Benin", "Burkina Faso", "Rwanda", "Burundi", "Lesotho", "Swaziland", "Sierra Leone", "Liberia", "Gambia, The", "Equatorial Guinea", "Central African Republic", "Guinea-Bissau", "Gabon"]
+PH_ADD = [
+ # chineza: de pe Râul Galben spre toată China
+ ("s_han", -1200, -771, ["China"], [106, 33, 121, 41]), ("s_han", -770, -222, ["China"], [102, 27, 122, 41.5]), ("s_han", -221, 600, ["China"], [96, 20, 123, 43.5]),
+ ("s_han", 601, 1750, ["China"], [96, 18, 124, 46]), ("s_han", 1751, 2100, ["China"]), ("s_han", -214, 2100, ["Hong Kong"]), ("s_han", 1662, 2100, ["Taiwan"]),
+ # Brahmi și scrierile indiene: nordul subcontinentului, apoi tot
+ ("s_ind", 401, 2100, ["India"]), ("s_ind", -300, -100, ["India"], [70, 14, 88, 31]), ("s_ind", -99, 400, ["India"], [68, 8, 92, 32]), ("s_ind", 400, 1900, ["Indonesia"], [95, -9, 116, 6]),
+ ("a_bra", -300, -100, ["India"], [70, 14, 88, 31]), ("a_bra", -99, 400, ["India"]),
+ # latina în colonii: coastă, apoi interior, apoi tot statul
+ ("s_lat", 1521, 1700, ["Mexico"], [-106, 14, -88, 25]), ("s_lat", 1701, 2100, ["Mexico"]),
+ ("s_lat", 1500, 1700, ["Brazil"], [-55, -30, -34, -2]), ("s_lat", 1701, 1850, ["Brazil"], [-60, -33, -34, 5]), ("s_lat", 1851, 2100, ["Brazil"]),
+ ("s_lat", 1565, 1750, ["United States"], [-85, 25, -65, 45]), ("s_lat", 1751, 1850, ["United States"], [-100, 25, -65, 50]), ("s_lat", 1851, 2100, ["United States"]),
+ ("s_lat", 1534, 1760, ["Canada"], [-80, 43, -52, 52]), ("s_lat", 1761, 1870, ["Canada"], [-95, 42, -52, 56]), ("s_lat", 1871, 2100, ["Canada"]),
+ ("s_lat", 1536, 1880, ["Argentina"], [-70, -40, -55, -25]), ("s_lat", 1881, 2100, ["Argentina"]),
+ ("s_lat", 1788, 1850, ["Australia"], [138, -39, 154, -26]), ("s_lat", 1851, 1900, ["Australia"], [114, -39, 154, -20]), ("s_lat", 1901, 2100, ["Australia"]),
+ ("s_lat", -27, 500, ["Algeria"], [-2, 34, 9, 37.5]), ("s_lat", -27, 500, ["Libya"], [9, 30, 25, 33]),
+ ("s_lat", 1652, 1884, ["South Africa"], [16, -35, 28, -28]), ("s_lat", 1885, 2100, ["South Africa"]), ("s_lat", 1885, 2100, AFR),
+ # araba
+ ("s_arb", 1300, 1899, ["Sudan"], [22, 11, 38, 22]), ("s_arb", 1900, 2100, ["Sudan"]),
+ ("s_arb", 700, 1899, ["Algeria"], [-2, 30, 9, 37.5]), ("s_arb", 1900, 2100, ["Algeria"]), ("s_arb", 640, 1899, ["Libya"], [9, 29, 25, 33]), ("s_arb", 1900, 2100, ["Libya"]),
+ ("s_arb", 1000, 1499, ["Kazakhstan"], [58, 40, 80, 48]), ("s_arb", 1500, 1930, ["Kazakhstan"]), ("s_arb", 1300, 1900, ["Indonesia"], [95, -9, 116, 6]),
+ # chirilica în Rusia: Rusia Kieveană, Moscova, apoi Siberia
+ ("s_cyr", 988, 1239, ["Russia"], [24, 44, 42, 60]), ("s_cyr", 1240, 1599, ["Russia"], [30, 50, 60, 65]), ("s_cyr", 1600, 1638, ["Russia"], [27, 41, 90, 65]), ("s_cyr", 1639, 2100, ["Russia"]),
+ ("a_trk", 700, 900, ["Kazakhstan"], [66, 41, 85, 50]), ("a_mni", 250, 700, ["Iran"], [44, 28, 56, 38]), ("a_pha", 1269, 1368, ["China"], [97, 20, 125, 48]),
+]
+
+
+def patch(D):
+    out = []
+    for g in D["g"]:
+        names = list(g[3])
+        for k, ns in PH_DEL:
+            if g[0] == k:
+                names = [n for n in names if n not in ns]
+        if names:
+            out.append(g[:3] + [names] + g[4:])
+    D["g"] = [list(p[:4]) + ([p[4]] if len(p) > 4 else []) for p in PH_ADD] + out
+
+
 def font(name, chars, out):
     opt = subset.Options(); opt.flavor = "woff"; opt.layout_features = []; opt.notdef_outline = False
     f = TTFont(os.path.join(FD, "%s.ttf" % name))
@@ -532,6 +576,8 @@ def main():
             D["g"].append([i, r[0], r[1], r[2]] + ([r[3]] if len(r) > 3 else []))
         f = lambda tp, o: {**dict(zip("wfxtd", tp)), "o": o}
         I[i] = {"ro": f(ir, om), "en": f(ie, om)}
+    json.dump(D, open("atlas/data/scripts.json", "w"), ensure_ascii=False, separators=(",", ":"))
+    patch(D)
     json.dump(D, open("atlas/data/scripts.json", "w"), ensure_ascii=False, separators=(",", ":"))
     regions(D)
     json.dump(I, open("atlas/data/rel_info.json", "w"), ensure_ascii=False, separators=(",", ":"))
