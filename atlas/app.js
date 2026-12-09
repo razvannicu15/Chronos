@@ -151,7 +151,7 @@ function setMode(m){S.mode=m;ls.set("mode",m);if(S.sel&&S.sel.lon!=null)rot=[-S.
  stage.classList.toggle("globe",m==="3d");size()}
 $("#bGlobe").onclick=()=>setMode(S.mode==="2d"?"3d":"2d");
 async function toggleModern(force){S.modern=force!=null?force:!S.modern;ls.set("modern",S.modern);$("#bModern").setAttribute("aria-pressed",S.modern);
- if(S.modern&&!modernMesh){const r=await fetch("maps/modern_borders.json");modernMesh=await r.json()}
+ if(S.modern&&!modernMesh){const r=await fetch("maps/modern_borders.json");modernMesh=await r.json();try{const n=await (await fetch("maps/north_borders.json")).json();modernMesh={type:"GeometryCollection",geometries:[modernMesh,n.geometry]}}catch(e){}}
  render();if(S.modern)toast(L.modern)}
 $("#bModern").onclick=()=>toggleModern();
 $("#spd").hidden=true;$("#zIn").onclick=()=>svg.transition().duration(260).call(zoom.scaleBy,1.7,[W/2,H/2]);
