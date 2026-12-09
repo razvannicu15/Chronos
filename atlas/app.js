@@ -125,7 +125,7 @@ const hpBg=hp.append("rect").attr("width",9).attr("height",9),hpLn=hp.append("li
 gLand.on("click",e=>{e.stopPropagation();if(S.selState){S.selState=null;gSt.selectAll("path").classed("on",false)}toast(L.noState)});
 const ui=svg.append("g"),gSeaL=ui.append("g"),gStL=ui.append("g"),gCt=ui.append("g"),gLdr=ui.append("g"),gDot=ui.append("g");
 const p2=d3.geoNaturalEarth1(),pg=d3.geoOrthographic().clipAngle(90).precision(.4);
-const path=d3.geoPath(),grat=d3.geoGraticule10();
+const path=d3.geoPath().digits(1),grat=d3.geoGraticule10();
 let W=0,H=0,baseG=1,zt=d3.zoomIdentity,prevT=d3.zoomIdentity,rot=ls.get("rot",[-20,-38]);
 let modernMesh=null,feats=[],land=null,phys=null,rivers=null,lakes=null,snapY=null,mapCache={},labC=[];
 const proj=()=>S.mode==="2d"?p2:pg;
@@ -145,7 +145,7 @@ function render(){path.projection(proj());
  gGrat.attr("d",path(grat)).attr("fill","none").attr("stroke",css("--line")).attr("stroke-width",.6).attr("vector-effect","non-scaling-stroke").attr("opacity",S.mode==="2d"?.5:.8);
  if(land){const ld=path(land);gLand.attr("d",ld).attr("fill","url(#hatch)");gPolar.attr("d",ld).attr("fill",css("--land"));polarCP.attr("d",path(POLAR));landCP.attr("d",ld);gCoast.attr("d",ld)}
  if(modernMesh&&S.modern)gModern.attr("d",path(modernMesh));gModern.style("display",S.modern&&!(S.view==="atlas"&&yKey()>=2024)?null:"none");
- gAral.attr("d",path(ARAL));gSt.selectAll("path").attr("d",path);if(RBF)rbPaint();gLk.selectAll("path").attr("d",path);gRv.selectAll("path").attr("d",path);schedule()}
+ gAral.attr("d",path(ARAL));gSt.selectAll("path").attr("d",path);if(RBF){gRB.style("display","none");clearTimeout(RBT);RBT=setTimeout(()=>{rbPaint();gRB.style("display",null)},140)}gLk.selectAll("path").attr("d",path);gRv.selectAll("path").attr("d",path);schedule()}
 function setMode(m){S.mode=m;ls.set("mode",m);if(S.sel&&S.sel.lon!=null)rot=[-S.sel.lon,-S.sel.lat];
  zoom.scaleExtent(m==="2d"?[1,60]:[.75,14]);prevT=d3.zoomIdentity;zt=d3.zoomIdentity;g.attr("transform",null);hp.attr("patternTransform","rotate(45)");svg.call(zoom.transform,d3.zoomIdentity);
  stage.classList.toggle("globe",m==="3d");size()}
@@ -286,7 +286,7 @@ const RBG=[
 ["m_aztec",1300,1521,["Mexico"]],["shi2",-300,2100,["Japan"]],["sik",1500,2100,["Pakistan"]],
 ["bud",-250,2100,["Sri Lanka"]],["bud",-200,700,["Afghanistan","Pakistan"]],["bud",500,2100,["Myanmar","Thailand"]],["bud",700,2100,["Bhutan"]],["bud",1200,2100,["Cambodia","Laos"]],["con",-500,-100,["China"]],["con",372,1900,["South Korea","North Korea"]],["m_mesop",-3000,250,["Iraq"]]];
 let RBF=null;
-let SCOV=new Set();const SCP=new WeakMap();
+let RBT=0,SCOV=new Set();const SCP=new WeakMap();
 function scrPts(d){const out=[];try{out.push(d3.geoCentroid(d));const g=d.geometry,P=g.type==="Polygon"?[g.coordinates]:g.coordinates;for(const p of P){const r=p[0],st=Math.max(1,Math.floor(r.length/6));for(let j=0;j<r.length;j+=st)out.push(r[j])}}catch(e){}return out}
 function scrAt(d){if(!(SCRD&&SCRF))return null;const y=yKey();let pt=SCP.get(d);if(!pt){pt=scrPts(d);SCP.set(d,pt)}
  const v=new Map();for(let i=0;i<SCRD.g.length;i++){const g=SCRD.g[i];if(y<g[1]||y>g[2])continue;const F=SCRF[i];if(!F||!F.geometry.coordinates.length)continue;let n=0;for(const p of pt)if(d3.geoContains(F,p))n++;if(n){const o=v.get(g[0]);if(!o||n>o.n)v.set(g[0],{i,k:g[0],n})}}
