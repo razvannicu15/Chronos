@@ -113,7 +113,7 @@ $("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const c=b
    HARTA
    ===================================================================== */
 const stage=$("#stage"),svg=d3.select("#map");
-const g=svg.append("g"),gSea=g.append("path"),gGrat=g.append("path"),gLand=g.append("path").attr("class","land"),gPolar=g.append("path").attr("clip-path","url(#polarClip)"),gSt=g.append("g"),gLk=g.append("g"),gRv=g.append("g"),gCoast=g.append("path").attr("class","coast"),gModern=g.append("path").attr("class","modern");
+const g=svg.append("g"),gSea=g.append("path"),gGrat=g.append("path"),gLand=g.append("path").attr("class","land"),gPolar=g.append("path").attr("clip-path","url(#polarClip)"),gRB=g.append("g"),gSt=g.append("g"),gLk=g.append("g"),gRv=g.append("g"),gCoast=g.append("path").attr("class","coast"),gModern=g.append("path").attr("class","modern");
 const polarCP=svg.append("defs").append("clipPath").attr("id","polarClip").append("path");const landCP=svg.select("defs").append("clipPath").attr("id","landClip").append("path");
 const POLAR=(()=>{const band=(a,b)=>{const r=[];for(let x=-180;x<=180;x+=5)r.push([x,a]);for(let x=180;x>=-180;x-=5)r.push([x,b]);r.push([-180,a]);let p={type:"Polygon",coordinates:[r]};if(d3.geoArea(p)>2*Math.PI)p={type:"Polygon",coordinates:[r.slice().reverse()]};return p};
  return {type:"MultiPolygon",coordinates:[band(64,89.9).coordinates,band(-89.9,-58).coordinates]}})();
@@ -142,7 +142,7 @@ function render(){path.projection(proj());
  gGrat.attr("d",path(grat)).attr("fill","none").attr("stroke",css("--line")).attr("stroke-width",.6).attr("vector-effect","non-scaling-stroke").attr("opacity",S.mode==="2d"?.5:.8);
  if(land){const ld=path(land);gLand.attr("d",ld).attr("fill","url(#hatch)");gPolar.attr("d",ld).attr("fill",css("--land"));polarCP.attr("d",path(POLAR));landCP.attr("d",ld);gCoast.attr("d",ld)}
  if(modernMesh&&S.modern)gModern.attr("d",path(modernMesh));gModern.style("display",S.modern&&!(S.view==="atlas"&&yKey()>=2024)?null:"none");
- gSt.selectAll("path").attr("d",path);gLk.selectAll("path").attr("d",path);gRv.selectAll("path").attr("d",path);schedule()}
+ gSt.selectAll("path").attr("d",path);if(RBF)gRB.selectAll("path").attr("d",d=>path(d.f));gLk.selectAll("path").attr("d",path);gRv.selectAll("path").attr("d",path);schedule()}
 function setMode(m){S.mode=m;ls.set("mode",m);if(S.sel&&S.sel.lon!=null)rot=[-S.sel.lon,-S.sel.lat];
  zoom.scaleExtent(m==="2d"?[1,60]:[.75,14]);prevT=d3.zoomIdentity;zt=d3.zoomIdentity;g.attr("transform",null);hp.attr("patternTransform","rotate(45)");svg.call(zoom.transform,d3.zoomIdentity);
  stage.classList.toggle("globe",m==="3d");size()}
@@ -236,7 +236,7 @@ const RR=[
  [/^(Shirvan|Kingdom of Vaspurakan)$/i,y=>y>=1000?"isl":y>=301?"chr":null],
  [/^(Denmark-Norway|Kingdom of Sweden|Kingdom of Great Britain|Electorate of Saxony|Kingdom of Hawa[iï]'?i|Danish India|Danish Gold Coast|Dutch Gold Coast|Greenland)$/i,y=>y>=1530?"pro":y>=1054?"cat":y>=33?"chr":null],
  [/^(Kingdom of Scotland)$/i,y=>y>=1560?"pro":y>=1054?"cat":"chr"],
- [/^(Éire|Second Republic of Austria|Republic of Haiti|French Fourth Republic|French Consulate|Cispadane Republic|Kingdom of Sardinia|Grand Duchy of Tuscany|Crown of Castile|Crown of Aragon|House of .*|Duchy of .*|County of .*|Comtat Venaissin|Principality of Orange|Principality of Capua|Principality of Salerno|Electorate of .*|Teutonic Order|Livonian Conference|Republic of Ragusa|Republic of Amalfi|Kingdom of Bosnia|Giudicato of .*|Kingdom of Arles|Magna Frisia|Bavarians|Carantania|Aquitaine|Kingdom of East Anglia|Kingdom of Gwent|Brythons|Strathclyde|D[aá]l Riata|Kingdom of Alba|Scandinavian minor kingdoms|Jaemtland|Tondo|Namayan|Luzon)$/i,y=>y>=1054?"cat":y>=33?"chr":null],
+ [/^(Éire|Second Republic of Austria|Republic of Haiti|French Fourth Republic|French Consulate|Cispadane Republic|Kingdom of Sardinia|Grand Duchy of Tuscany|Crown of Castile|Crown of Aragon|House of .*|Duchy of .*|County of .*|Comtat Venaissin|Principality of Orange|Principality of Capua|Principality of Salerno|Electorate of .*|Teutonic Order|Livonian Conference|Republic of Ragusa|Republic of Amalfi|Kingdom of Bosnia|Giudicato of .*|Kingdom of Arles|Magna Frisia|Bavarians|Carantania|Aquitaine|Kingdom of East Anglia|Kingdom of Gwent|Brythons|Strathclyde|D[aá]l Riata|Kingdom of Alba|Tondo|Namayan|Luzon)$/i,y=>y>=1054?"cat":y>=33?"chr":null],
  [/^(Republic of China)$/i,y=>y>=1912?"bud":null],
  [/^(People's Republic of China)$/i,y=>"con"],
  [/^(Togo|Republic of Trinidad and Tobago|Guyana|Republic of Suriname|Solomon Islands)$/i,y=>y>=1900?"chr":null],
@@ -244,6 +244,8 @@ const RR=[
  [/^(Equatorial Guinea|Grenada|S[aã]o Tom[eé] and Pr[ií]ncipe|Commonwealth of Dominica|Saint Lucia|Micronesia|French Fifth Republic|Palau|Sint Maarten|Cura[cç]ao|Aruba)$/i,y=>y>=1900?"cat":null],
  [/^(Republic of Guinea-Bissau|Turkish Republic of Northern Cyprus|Bosnia and Herzegovina|Republic of Sudan|Syrian Mujahideen|Syrian Arab Republic)$/i,y=>y>=1900?"isl":null],
  [/^(Third Hellenic Republic|Russian-occupied territories|State of Eritrea)$/i,y=>y>=1900?"ort":null],
+
+ [/^(Scandinavian minor kingdoms|Jaemtland)$/i,y=>y>=500&&y<=1100?"m_norse":y>1100?"cat":null],
  [/^(People's Republic of Bulgaria|Socialist Republic of Romania)$/i,y=>"ort"],
  [/^(Hungarian People's Republic|German Democratic Republic)$/i,y=>"cat"],
  [/^(People's Socialist Republic of Albania)$/i,y=>"isl"]
@@ -257,11 +259,18 @@ function relName(k){const ro=S.lang==="ro";if(k.startsWith("m_")){const c=MYTHD&
 let relOpen=ls.get("relOpen",innerWidth<600?0:1)==1;
 function relLegend(){const b=$("#relLeg");if(!S.relMap){b.hidden=true;return}const c={};let vb=null;if(S.mode==="2d"&&W){const a=p2.invert(zt.invert([0,0])),z=p2.invert(zt.invert([W,H]));if(a&&z&&isFinite(a[0]+z[0]))vb=[Math.min(a[0],z[0]),Math.min(a[1],z[1]),Math.max(a[0],z[0]),Math.max(a[1],z[1])]}
  gSt.selectAll("g.lay:last-child path").each(d=>{if(vb){let bb=bbC.get(d);if(!bb){bb=d3.geoBounds(d);bbC.set(d,bb)}if(bb[0][0]<=bb[1][0]&&(bb[1][0]<vb[0]||bb[0][0]>vb[2]||bb[1][1]<vb[1]||bb[0][1]>vb[3]))return}const r=relOf(d.properties);if(r)c[r]=(c[r]||0)+1});
+ for(const d of rbActive()){if(vb){let bb=bbC.get(d.f);if(!bb){bb=d3.geoBounds(d.f);bbC.set(d.f,bb)}if(bb[0][0]<=bb[1][0]&&(bb[1][0]<vb[0]||bb[0][0]>vb[2]||bb[1][1]<vb[1]||bb[0][1]>vb[3]))continue}c[d.k]=(c[d.k]||0)+1}
  const ks=[],seenN=new Set();for(const k of Object.keys(c).sort((a,b)=>c[b]-c[a])){const nn=relName(k);if(seenN.has(nn))continue;seenN.add(nn);ks.push(k)}b.hidden=false;
  b.innerHTML=`<div class="rlh"><button class="rlt" data-rt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${relOpen?"M6 15l6-6 6 6":"M6 9l6 6 6-6"}"/></svg><b>${esc(L.xp.relMap)}</b></button><button class="rll" data-rl>${esc(L.xp.allL)} ›</button></div>${relOpen?`<div class="rlc">${ks.map(k=>`<div class="rli${relHi&&relHi!==k&&!(relHi.startsWith("fam:")&&(RELF[relHi.slice(4)]||[]).includes(k))?" off":""}"><button data-rk="${k}"><i style="background:${RELC[k]}"></i>${esc(relName(k))}</button><span class="rlg">›</span></div>`).join("")||`<span class="rln">${esc(L.xp.unk)}</span>`}</div>`:`<div class="rld">${ks.slice(0,8).map(k=>`<i style="background:${RELC[k]}"></i>`).join("")}</div>`}`}
+const RBG=[["hin",-1500,1900,["India","Nepal","Bhutan","Bangladesh"]],["hin",-1500,700,["Pakistan"]],["jud",-1000,135,["Israel"]],["zor",-1000,650,["Iran","Afghanistan","Tajikistan","Uzbekistan","Turkmenistan"]],["m_celtic",-800,500,["France","Belgium","Switzerland","Luxembourg","United Kingdom","Ireland"]],["m_norse",500,1100,["Norway","Sweden","Denmark","Iceland"]],["m_egypt",-3000,390,["Egypt"]],["m_roman",-750,390,["Italy"]],["m_slavic",500,1000,["Poland","Ukraine","Belarus","Czechia","Czech Republic","Slovakia","Serbia","Croatia","Slovenia","Bosnia and Herzegovina","Montenegro","North Macedonia","Macedonia"]],["m_aztec",1300,1521,["Mexico"]],["shi",-660,1900,["Japan"]],["jud",135,2100,["Israel"]],["sik",1500,2100,["Pakistan"]],["bud",-400,1500,["Sri Lanka","Myanmar","Thailand","Cambodia","Laos","Nepal","Bhutan"]],["con",-500,1900,["South Korea","North Korea"]],["m_mesop",-3000,-500,["Iraq"]]];
+let RBF=null;
+function rbActive(){if(!(S.relMap&&RBF))return[];const y=yKey(),out=[];for(const [k,a,b,names] of RBG)if(y>=a&&y<=b&&relV(k,y))for(const n of names){const f=RBF.get(n);if(f)out.push({f,k})}return out}
+function drawRB(){const data=rbActive();const sel=gRB.selectAll("path").data(data,d=>d.k+d.f.properties.NAME);sel.exit().remove();
+ sel.enter().append("path").attr("class","rbg").style("cursor","pointer").on("click",(e,d)=>{e.stopPropagation();openRel(d.k)}).merge(sel).attr("d",d=>path(d.f)).attr("fill",d=>RELC[d.k]).attr("fill-opacity",.55).attr("stroke","none")}
+async function loadRBF(){if(RBF)return;try{const r=await fetch("maps/2010.json"),t=await r.json(),o=Object.values(t.objects)[0];RBF=new Map(topojson.feature(t,o).features.map(f=>[f.properties.NAME,f]))}catch(e){RBF=new Map()}}
 function paint(){if(!S.theme)return;const pal=PAL[S.theme];
  if(S.relMap&&RELP){const un=css("--panel2");gSt.selectAll("path").attr("fill",d=>{const r=relOf(d.properties);return r&&(!relHi||relHi===r||(relHi.startsWith("fam:")&&(RELF[relHi.slice(4)]||[]).includes(r)))?RELC[r]:un})}
- else gSt.selectAll("path").attr("fill",d=>pal[colorIdx(d)%pal.length]);relLegend();
+ else gSt.selectAll("path").attr("fill",d=>pal[colorIdx(d)%pal.length]);drawRB();relLegend();
  gSea.attr("fill",css("--sea"));hpBg.attr("fill",css("--land"));hpLn.attr("stroke",css("--line"));gLand.attr("fill","url(#hatch)");gPolar.attr("fill",css("--land"));gGrat.attr("stroke",css("--line"))}
 function buildLabels(){const pa=d3.geoPath(p2);labC=[];
  for(const f of feats){const n=f.properties.NAME;if(!n)continue;const geo=f.geometry;const polys=geo.type==="MultiPolygon"?geo.coordinates:[geo.coordinates];let best=null,ba=-1;
@@ -485,7 +494,7 @@ const sheet=$("#sheet");
 function showSheet(meta,title,body){$("#shMeta").innerHTML=meta;$("#shTitle").textContent=title;$("#shBody").innerHTML=body;sheet.hidden=false;$("#shBody").scrollTop=0}
 let shH=0,shT=0;
 new ResizeObserver(()=>{const h=sheet.offsetHeight;if(!S.fitF||sheet.hidden||Math.abs(h-shH)<40){shH=h;return}shH=h;clearTimeout(shT);shT=setTimeout(()=>{if(S.fitF&&!sheet.hidden)fitFeature(S.fitF)},250)}).observe(sheet);
-async function setRelMap(on){if(on&&!RELP){const [a,b]=await Promise.all([jget("data/rel_modern.json"),jget("data/polity_rel.json")]);RELP={...(a||{}),...(b||{})}}S.relMap=on;relHi=null;paint()}
+async function setRelMap(on){if(on&&!RELP){const [a,b]=await Promise.all([jget("data/rel_modern.json"),jget("data/polity_rel.json")]);RELP={...(a||{}),...(b||{})}}if(on)await loadRBF();S.relMap=on;relHi=null;paint()}
 const mapView=()=>S.evOn&&S.layer==="state"?"events":"atlas";
 const LAYI={state:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',rel:'<path d="M12 3v18M7 8h10"/>',myth:'<circle cx="12" cy="7" r="3"/><circle cx="5.5" cy="18" r="2.5"/><circle cx="18.5" cy="18" r="2.5"/><path d="M12 10v3M12 13l-6 2.5M12 13l6 2.5"/>'};
 function renderLay(){$("#layT").textContent=L.layT;const st=S.layer==="state";
@@ -780,7 +789,7 @@ const OFFLL={pharaoh:[31.2,30],rome:[12.5,41.9],byz:[28.97,41.01],hre:[11,50],fr
 const RELQ={};
 function openRelInit(){if(!Object.keys(RELQ).length)for(const q in RELF)for(const kk of RELF[q])RELQ[kk]=q}
 function openRel(k){XS.from="map";openRelInit();if(k.startsWith("m_")){XS.page="mythT";XS.arg=k.slice(2)}else if(RELQ[k]){XS.page="relT";XS.arg=RELQ[k]}else return false;setView("explore");return true}
-let RSP=[];function mkRSP(R){RSP=[];for(const q in RELF){const r=R&&R.find(x=>x.q===q);if(!r)continue;RSP.push({id:"rs:"+q,k:"rs",g:"rel",s:RELY[q],e:2026,alive:true,ro:r.ro.charAt(0).toUpperCase()+r.ro.slice(1),en:r.en,c:RELC[RELF[q][0]],links:({Q5043:10,Q432:9,Q9089:8,Q748:7,Q9268:6})[q]||4})}if(MYTHD)for(const c of MYTHD){const e=MYERA[c.id];if(!e||c.id==="hindu"||c.id==="japan")continue;RSP.push({id:"rs:m_"+c.id,k:"rs",g:"rel",s:e[0],e:e[1],alive:e[1]>=2026,ro:c.ro,en:c.en,c:c.c,links:2})}RSP.sort((a,b)=>a.s-b.s)}
+let RSP=[];function mkRSP(R){RSP=[];for(const q in RELF){const r=R&&R.find(x=>x.q===q);if(!r||RELF[q].every(k=>k==="jai"||k==="tao"))continue;RSP.push({id:"rs:"+q,k:"rs",g:"rel",s:RELY[q],e:2026,alive:true,ro:r.ro.charAt(0).toUpperCase()+r.ro.slice(1),en:r.en,c:RELC[RELF[q][0]],links:({Q5043:10,Q432:9,Q9089:8,Q748:7,Q9268:6})[q]||4})}if(MYTHD)for(const c of MYTHD){const e=MYERA[c.id];if(!e||c.id==="hindu"||c.id==="japan")continue;RSP.push({id:"rs:m_"+c.id,k:"rs",g:"rel",s:e[0],e:e[1],alive:e[1]>=2026,ro:c.ro,en:c.en,c:c.c,links:2})}RSP.sort((a,b)=>a.s-b.s)}
 let MYTHD=null;const MYERA={greek:[-1600,392],roman:[-750,392],norse:[500,1100],egypt:[-3100,392],hindu:[-1500,2026],japan:[600,2026],aztec:[1300,1521],celtic:[-800,500],mesop:[-3500,250],slavic:[500,1100]};
 const MYLL={greek:[-500,22,38.5],roman:[100,12.5,41.9],norse:[900,15,62],egypt:[-1500,31,26],hindu:[300,78,22],japan:[700,137,36],aztec:[1450,-99.1,19.4],celtic:[-200,0,50],mesop:[-1800,44,32.5],slavic:[900,30,52]};
 const RELF={Q9581:["con"],Q9316:["sik"],Q5043:["cat","ort","pro","chr"],Q432:["isl","sun","shi"],Q748:["bud"],Q9089:["hin"],Q9268:["jud"],Q812767:["shi2"],Q9598:["tao"],Q9601:["zor"],Q9232:["jai"]};
