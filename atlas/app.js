@@ -200,7 +200,7 @@ function drawStates(){const old=gSt.selectAll("g.lay"),dur=S.playing?260:600,fir
   const add=gf=>lg.selectAll("path.gp").data(gf).enter().append("path").attr("class","st gp").style("stroke","none").on("click",(e,d)=>{e.stopPropagation();const pt=d3.pointer(e,svg.node());const ll=S.mode==="2d"?p2.invert(zt.invert(pt)):pg.invert(pt);openState(d,ll)}).attr("d",path);
   /* fâșia se împarte după țările reale de azi (Norvegia, Suedia, Finlanda, Rusia); fiecare bucată ia entitatea care stăpânește marginea ei sudică (sau nordică) */
   northP.then(nf=>{const gf=[];for(const c of nf.slice().sort((a,b)=>(b.properties.name==="Russia")-(a.properties.name==="Russia"))){const b=d3.geoBounds(c);const votes=new Map();
-    for(const [tl,ols] of [[65.02,[64.7,64.2,63.6]],[69.05,[69.5,70.2,70.8]]]){for(let lo=Math.floor(b[0][0]);lo<b[1][0];lo+=(b[1][0]-b[0][0]>60?2:.5)){if(!d3.geoContains(c,[lo+.25,tl]))continue;for(const la of ols){const f=own(lo+.25,la);if(f){votes.set(f,(votes.get(f)||0)+1);break}}}if(votes.size)break}
+    for(const [tl,ols] of [[65.02,[64.7,64.2,63.6]],[69.05,[69.5,70.2,70.8]]]){if(tl>69&&b[0][0]>=62)continue;for(let lo=Math.floor(b[0][0]);lo<b[1][0];lo+=(b[1][0]-b[0][0]>60?2:.5)){if(!d3.geoContains(c,[lo+.25,tl]))continue;for(const la of ols){const f=own(lo+.25,la);if(f){votes.set(f,(votes.get(f)||0)+1);break}}}if(votes.size)break}
     let best=null,bv=0;for(const [f,v] of votes)if(v>bv){best=f;bv=v}
     if(best)gf.push(mk(best,c.geometry))}
    add(gf);paint()}).catch(()=>{})}
