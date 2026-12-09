@@ -63,7 +63,7 @@ const PAL={light:["#E8D6B3","#C9DEBE","#D4CAE6","#F0C6B4","#E9D3E2","#E3DDAB","#
 /* ---------- stare ---------- */
 const S={t:ls.get("t",1656.5),ppy:ls.get("ppy",3),mode:ls.get("mode","2d"),themeSel:ls.get("theme","sepia"),theme:"light",lang:ls.get("lang","ro"),
  filt:new Set(ls.get("v",0)<2?Object.keys(CATC):ls.get("filt",Object.keys(CATC))),sel:null,selState:null,saved:new Set(ls.get("saved",[])),recent:ls.get("recent",[]),
- playing:false,speed:1,cities:ls.get("cities",true),rivers:ls.get("rivers",true),cards:ls.get("cards",true),view:ls.get("view","atlas"),scrTab:!!ls.get("scrTab",false),layer:(()=>{const l=ls.get("layer","state");return l==="rel"||(l==="scr"&&ls.get("scrTab",false))?l:"state"})(),rulOn:[1,true].includes(ls.get("rulOn",false)),evOn:ls.get("evOn",ls.get("view","atlas")==="events"?1:0)==1,auto:ls.get("auto",true),tr:ls.get("tr",true),modern:ls.get("modern",false),native:false,ver:""};
+ playing:false,speed:1,cities:ls.get("cities",true),rivers:ls.get("rivers",true),cards:ls.get("cards",true),view:ls.get("view","atlas"),scrTab:!!ls.get("scrTab",true),layer:(()=>{const l=ls.get("layer","state");return l==="rel"||(l==="scr"&&ls.get("scrTab",true))?l:"state"})(),rulOn:[1,true].includes(ls.get("rulOn",false)),evOn:ls.get("evOn",ls.get("view","atlas")==="events"?1:0)==1,auto:ls.get("auto",true),tr:ls.get("tr",true),modern:ls.get("modern",false),native:false,ver:""};
 if(S.rulOn&&S.evOn)S.evOn=false;
 L=T[S.lang]||T.ro;document.documentElement.lang=S.lang;ls.set("v",2);
 
