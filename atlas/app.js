@@ -113,7 +113,7 @@ $("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const c=b
    ===================================================================== */
 const stage=$("#stage"),svg=d3.select("#map");
 const g=svg.append("g"),gSea=g.append("path"),gGrat=g.append("path"),gLand=g.append("path").attr("class","land"),gPolar=g.append("path").attr("clip-path","url(#polarClip)"),gSt=g.append("g"),gLk=g.append("g"),gRv=g.append("g"),gCoast=g.append("path").attr("class","coast"),gModern=g.append("path").attr("class","modern");
-const polarCP=svg.append("defs").append("clipPath").attr("id","polarClip").append("path");
+const polarCP=svg.append("defs").append("clipPath").attr("id","polarClip").append("path");const landCP=svg.select("defs").append("clipPath").attr("id","landClip").append("path");
 const POLAR=(()=>{const band=(a,b)=>{const r=[];for(let x=-180;x<=180;x+=5)r.push([x,a]);for(let x=180;x>=-180;x-=5)r.push([x,b]);r.push([-180,a]);let p={type:"Polygon",coordinates:[r]};if(d3.geoArea(p)>2*Math.PI)p={type:"Polygon",coordinates:[r.slice().reverse()]};return p};
  return {type:"MultiPolygon",coordinates:[band(64,89.9).coordinates,band(-89.9,-58).coordinates]}})();
 const hp=svg.append("defs").append("pattern").attr("id","hatch").attr("patternUnits","userSpaceOnUse").attr("width",9).attr("height",9).attr("patternTransform","rotate(45)");
@@ -139,7 +139,7 @@ function onZoom(e){const t=e.transform;
 function render(){path.projection(proj());
  gSea.attr("d",path({type:"Sphere"})).attr("fill",css("--sea"));
  gGrat.attr("d",path(grat)).attr("fill","none").attr("stroke",css("--line")).attr("stroke-width",.6).attr("vector-effect","non-scaling-stroke").attr("opacity",S.mode==="2d"?.5:.8);
- if(land){const ld=path(land);gLand.attr("d",ld).attr("fill","url(#hatch)");gPolar.attr("d",ld).attr("fill",css("--land"));polarCP.attr("d",path(POLAR));gCoast.attr("d",ld)}
+ if(land){const ld=path(land);gLand.attr("d",ld).attr("fill","url(#hatch)");gPolar.attr("d",ld).attr("fill",css("--land"));polarCP.attr("d",path(POLAR));landCP.attr("d",ld);gCoast.attr("d",ld)}
  if(modernMesh&&S.modern)gModern.attr("d",path(modernMesh));gModern.style("display",S.modern&&!(S.view==="atlas"&&yKey()>=2024)?null:"none");
  gSt.selectAll("path").attr("d",path);gLk.selectAll("path").attr("d",path);gRv.selectAll("path").attr("d",path);schedule()}
 function setMode(m){S.mode=m;ls.set("mode",m);if(S.sel&&S.sel.lon!=null)rot=[-S.sel.lon,-S.sel.lat];
@@ -187,7 +187,14 @@ function snapLabel(){$("#snap").innerHTML=`${L.borders} <b>${esc(fmtY(snapY))}</
 function drawStates(){const old=gSt.selectAll("g.lay"),dur=S.playing?260:600,first=old.empty();
  const lay=gSt.append("g").attr("class","lay").style("opacity",first?1:0);
  lay.selectAll("path").data(feats).enter().append("path").attr("class","st").classed("on",d=>!!S.selState&&d.properties.NAME===S.selState).on("click",(e,d)=>{e.stopPropagation();const pt=d3.pointer(e,svg.node());const ll=S.mode==="2d"?p2.invert(zt.invert(pt)):pg.invert(pt);openState(d,ll)}).attr("d",path).classed("on",d=>!!d.properties.NAME&&S.selState===d.properties.NAME);
- assignColors(feats);paint();buildLabels();schedule();
+ assignColors(feats);
+ /* completare gol Cliopatria în nordul Scandinaviei (≈66°–69°N): fâșia e acoperită cu statul de la marginea de sud/nord */
+ {const lg=lay.insert("g",":first-child").attr("clip-path","url(#landClip)"),gaps=[];let cur=null;
+  const own=(lo,la)=>{for(const f of feats){const b=bbC.get(f)||d3.geoBounds(f);if(b[0][0]>b[1][0]||lo<b[0][0]||lo>b[1][0]||la<b[0][1]||la>b[1][1])continue;if(d3.geoContains(f,[lo,la]))return f}return null};
+  for(let lo=5;lo<44;lo+=.5){const f=[64.7,65.3,69.5,70.2,70.8].reduce((r,la)=>r||own(lo+.25,la),null);if(cur&&cur.f===f){cur.e=lo+.5}else{cur={f,s:lo,e:lo+.5};gaps.push(cur)}}
+  const gf=gaps.filter(g=>g.f).map(g=>{const o={type:"Feature",properties:g.f.properties,geometry:{type:"Polygon",coordinates:[[[g.s,64.5],[g.s,71.2],[g.e,71.2],[g.e,64.5],[g.s,64.5]]]}};colFor.set(o,colFor.get(g.f));return o});
+  lg.selectAll("path").data(gf).enter().append("path").attr("class","st").style("stroke","none").on("click",(e,d)=>{e.stopPropagation();const pt=d3.pointer(e,svg.node());const ll=S.mode==="2d"?p2.invert(zt.invert(pt)):pg.invert(pt);openState(d,ll)}).attr("d",path)}
+ paint();buildLabels();schedule();
  if(!first){lay.transition("fade").duration(dur).ease(d3.easeCubicOut).style("opacity",1);old.transition("fade").duration(dur).ease(d3.easeCubicIn).style("opacity",0).remove()}}
 /* culori: vecinii primesc nuanțe diferite (colorare greedy pe vecinătate), iar o entitate își păstrează culoarea
    de la un an la altul cât timp nu se ciocnește cu un vecin */
@@ -264,11 +271,12 @@ function placeUI(){if(!W)return;
  for(const c of cards)boxes.push([c.x-7,c.y-7,c.x+7,c.y+7]);
  /* 5. state */
  /* carduri conducători, la capitală */
- const rcards=[];if(S.rulOn&&S.layer==="state"&&RULD&&RMETA&&S.view!=="feed"){const yy=yKey(),maxR=phone?(evOn?1:3):(evOn?3:8);
-  for(const Lb of labC){if(rcards.length>=maxR)break;let L0=RULD[Lb.q],cps=RMETA.cap[Lb.q],cp=null;if(L0&&cps&&cps.length)cp=capAt(cps,yy);else{const of=officeFor(Lb.f,yy);if(!of)continue;L0=of.o.l;cp=of.ll}let r=null;for(const x of L0)if(x[0]<=yy&&(x[1]==null?x[0]>=yy-1:yy<x[1]+(x[1]===x[0]?1:0)))r=x;if(!r)continue;
+ const rcards=[];if(S.rulOn&&S.layer==="state"&&RULD&&RMETA&&S.view!=="feed"){const yy=yKey(),kz=Math.max(0,Math.log2(k/1.5)),maxR=Math.round((phone?(evOn?2:4):(evOn?4:8))+kz*(phone?1.5:2.5));
+  const rord=labC.map(Lb=>{const q=scr(Lb.c);const d=q?Math.hypot(q[0]-W/2,q[1]-H/2)/Math.hypot(W/2,H/2):2;return[Lb,Math.sqrt(Lb.a)*Math.max(.05,1.2-d)]}).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);
+  for(const Lb of rord){if(rcards.length>=maxR)break;let L0=RULD[Lb.q],cps=RMETA.cap[Lb.q],cp=null;if(L0&&cps&&cps.length)cp=capAt(cps,yy);else{const of=officeFor(Lb.f,yy);if(!of)continue;L0=of.o.l;cp=of.ll}let r=null;for(const x of L0)if(x[0]<=yy&&(x[1]==null?(x===L0[L0.length-1]||x[0]>=yy-1):yy<x[1]+(x[1]===x[0]?1:0)))r=x;if(!r)continue;
    const p=scr(cp);if(!p||p[0]<0||p[0]>W||p[1]<54||p[1]>H)continue;let placed=null;
-   for(const dist of [26,56]){for(const [dx,dy] of dirs){const cx=p[0]+dx*dist,cy=p[1]+dy*dist*.8;const l=dx>0?cx:dx<0?cx-CW:cx-CW/2,t=dy>0?cy:dy<0?cy-CH:cy-CH/2;const b=[l-4,t-4,l+CW+4,t+CH+4];
-     if(l<4||t<54||l+CW>W-4||t+CH>H-4||hit(b,boxes))continue;placed={l,t,b};break}if(placed)break}
+   for(const bx of [boxes,boxes.slice(0,3).concat(rcards.map(c=>c.b))]){for(const dist of [26,56,90,125]){for(const [dx,dy] of dirs){const cx=p[0]+dx*dist,cy=p[1]+dy*dist*.8;const l=dx>0?cx:dx<0?cx-CW:cx-CW/2,t=dy>0?cy:dy<0?cy-CH:cy-CH/2;const b=[l-4,t-4,l+CW+4,t+CH+4];
+     if(l<4||t<54||l+CW>W-4||t+CH>H-4||hit(b,bx))continue;placed={l,t,b};break}if(placed)break}if(placed)break}
    if(placed){boxes.push(placed.b);boxes.push([p[0]-6,p[1]-6,p[0]+6,p[1]+6]);rcards.push({r,Lb,p,p0:cp,...placed})}}}
  const rkeep=new Set(),rbox=$("#cards");
  for(const c of rcards){const id="rc:"+c.Lb.q+":"+c.r[2];rkeep.add(id);let el=cardEls.get(id);
@@ -533,10 +541,10 @@ let PPQ=null;
 function rulLine(r){return fmtY(r.s)+(r.e0!=null&&r.e0!==r.s?" – "+fmtY(r.e0):"")}
 let OFFD=null;fetch("data/offices.json?v="+encodeURIComponent(document.lastModified)).then(r=>r.ok?r.json():[]).then(d=>{OFFD=d||[];schedule()}).catch(()=>{OFFD=[]});
 const OFC=new Map();function officeFor(f,y){if(!OFFD||!f)return null;const k=f.properties.qid+"|"+Math.round(y);if(OFC.has(k))return OFC.get(k);let res=null;
- for(const o of OFFD){const ll=OFFLL[o.id];if(!ll||!d3.geoContains(f,ll))continue;if(o.l.some(r=>r[0]<=y&&y<=(r[1]==null?r[0]+1:r[1]))){res={o,ll};break}}OFC.set(k,res);return res}
+ for(const o of OFFD){const ll=OFFLL[o.id];if(!ll||!d3.geoContains(f,ll))continue;if(o.l.some((r,i,A)=>r[0]<=y&&y<=(r[1]==null?(i===A.length-1?1e4:r[0]+1):r[1]))){res={o,ll};break}}OFC.set(k,res);return res}
 async function loadRulers(pr){S.selRul=null;let R=(await rulers())[pr.qid];if((!R||!R.length)&&S.fitF){const of=officeFor(S.fitF,yKey());if(of)R=of.o.l}const key=pr.NAME;
  if(!R||!R.length||S.selState!==key){schedule();drawTL();return}
- const list=R.map((r,i)=>({id:"rl:"+i,g:"rul",links:1e4-i,s:r[0],e:r[1]==null?r[0]:Math.max(r[0],r[1]-1),e0:r[1],q:r[2],en:r[3],ro:r[4]||"",a:r[5]}));
+ const list=R.map((r,i)=>({id:"rl:"+i,g:"rul",links:1e4-i,s:r[0],e:r[1]==null?(i===R.length-1?Math.max(r[0],yKey()):r[0]):Math.max(r[0],r[1]-1),e0:r[1],q:r[2],en:r[3],ro:r[4]||"",a:r[5]}));
  S.selRul={n:key,list};drawTL();const box=document.getElementById("rl");if(!box)return;const y=yKey();
  box.innerHTML=`<div class="secT">${L.rulT}</div><div class="rls">${list.map(r=>`<div class="ri rl${y>=r.s&&y<=r.e?" on":""}" data-y="${r.s}"><span>${esc(nm(r))}</span><em>${esc(rulLine(r))}</em><a class="rx" data-ext href="${esc(r.a?"https://"+(S.lang==="ro"&&r.ro?"ro":"en")+".wikipedia.org/wiki/"+encodeURIComponent(r.a.replace(/ /g,"_")):"https://www.wikidata.org/wiki/"+r.q)}" aria-label="Wikipedia">${ICO(IC.ext)}</a></div>`).join("")}</div>`;
  const on=box.querySelector(".ri.on");if(on){const c=on.parentElement;c.scrollTop=on.offsetTop-c.offsetTop-c.clientHeight/2+on.offsetHeight/2}}
