@@ -528,14 +528,14 @@ function showSheet(meta,title,body){$("#shMeta").innerHTML=meta;$("#shTitle").te
 let shH=0,shT=0;
 new ResizeObserver(()=>{const h=sheet.offsetHeight;if(!S.fitF||sheet.hidden||Math.abs(h-shH)<40){shH=h;return}shH=h;clearTimeout(shT);shT=setTimeout(()=>{if(S.fitF&&!sheet.hidden)fitFeature(S.fitF)},250)}).observe(sheet);
 async function setRelMap(on){if(on&&!RELP){const [a,b]=await Promise.all([jget("data/rel_modern.json"),jget("data/polity_rel.json")]);RELP={...(a||{}),...(b||{})}}if(on)await loadRBF();S.relMap=on;relHi=null;paint()}
-let SCRD=null,SSP=[],SCRF=null;async function loadScr(){if(SCRD)return;SCRD=await jget("data/scripts.json")||{s:[],g:[]};{const m=await jget("maps/scr.json");SCRF=m?m.features:[]}{const st=document.createElement("style");st.textContent=SCRD.s.filter(x=>x.f).map(x=>`@font-face{font-family:${x.f};src:url(fonts/${x.f}.woff) format("woff");font-display:swap}`).join("");document.head.appendChild(st)}for(const x of SCRD.s){RELC[x.id]=x.c;SSP.push({id:"rs:"+x.id,k:"rs",g:"rel",s:x.s,e:x.e,alive:x.e>=2026,ro:x.ro,en:x.en,c:x.c,links:5})}}
+let SCRD=null,SSP=[],SCRF=null;async function loadScr(){if(SCRD)return;let D=await jget("data/scripts.json"),m=await jget("maps/scr.json");if(D&&(!m||m.features.length!==D.g.length)){delete XD["maps/scr.json"];m=await jget("maps/scr.json")}if(!D||!m||m.features.length!==D.g.length){toast(S.lang==="ro"?"Nu s-au putut încărca alfabetele – reîncearcă":"Could not load alphabets – try again");throw new Error("scr")}SCRD=D;{SCRF=m.features}{const st=document.createElement("style");st.textContent=SCRD.s.filter(x=>x.f).map(x=>`@font-face{font-family:${x.f};src:url(fonts/${x.f}.woff) format("woff");font-display:swap}`).join("");document.head.appendChild(st)}for(const x of SCRD.s){RELC[x.id]=x.c;SSP.push({id:"rs:"+x.id,k:"rs",g:"rel",s:x.s,e:x.e,alive:x.e>=2026,ro:x.ro,en:x.en,c:x.c,links:5})}}
 const mapView=()=>S.evOn&&S.layer==="state"?"events":"atlas";
 const LAYI={scr:'<path d="M5 19l5-14 5 14M7 14h6M17 9h3M18.5 9v9"/>',state:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',rel:'<path d="M12 3v18M7 8h10"/>',myth:'<circle cx="12" cy="7" r="3"/><circle cx="5.5" cy="18" r="2.5"/><circle cx="18.5" cy="18" r="2.5"/><path d="M12 10v3M12 13l-6 2.5M12 13l6 2.5"/>'};
 function renderLay(){$("#layT").textContent=L.layT;const st=S.layer==="state";
  $("#layB").innerHTML=`<div class="lay3">${["state","rel",...(S.scrTab?["scr"]:[])].map(k=>`<button data-ly="${k}" aria-pressed="${S.layer===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LAYI[k]}</svg>${esc(L.lay[k])}</button>`).join("")}</div>`+
  (st?sw("evOn",S.evOn,L.layEv,L.layEvS):"")+sw("modern",S.modern,L.layMod,L.layModS)+
  `<button class="xc" data-lyl="1" style="margin-top:6px"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l2-9 4 4 2-6 2 6 4-4 2 9zM4 20h16"/></svg></i><span><b>${esc(L.layList)}</b><small>${esc(L.layListS)}</small></span></button>`}
-async function setLayer(l){S.layer=l;tlw.scrollTop=0;ls.set("layer",l);if(l==="scr")await loadScr();await setRelMap(l!=="state");if(l==="rel")toast(L.xp.relHint);setView(mapView());schedule()}
+async function setLayer(l){if(l==="scr"){try{await loadScr()}catch(e){if(S.layer==="scr"){S.layer="state";ls.set("layer","state");await setRelMap(false);setView(mapView())}return}}S.layer=l;tlw.scrollTop=0;ls.set("layer",l);await setRelMap(l!=="state");if(l==="rel")toast(L.xp.relHint);setView(mapView());schedule()}
 $("#layB").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.ly){setLayer(b.dataset.ly).then(renderLay)}
  else if(b.dataset.sw){const k=b.dataset.sw;if(k==="modern"){toggleModern();b.setAttribute("aria-checked",S.modern);return}S[k]=!S[k];ls.set(k,S[k]?1:0);b.setAttribute("aria-checked",S[k]);if(k==="rulOn"&&S.rulOn)rulers();if(k==="evOn")setView(mapView());schedule()}
@@ -812,7 +812,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("#relLeg button")
    EXPLOREAZĂ: mitologie, religii, conducători
    ===================================================================== */
 const xp=$("#xp"),XD={},XS={page:"home",arg:null};
-const DV="?v="+encodeURIComponent(document.lastModified);const jget=u=>XD[u]||(XD[u]=fetch(u+DV).then(r=>r.ok?r.json():null).catch(()=>null));
+const DV="?v="+encodeURIComponent(document.lastModified);const jget=u=>XD[u]||(XD[u]=fetch(u+DV).then(r=>r.ok?r.json():null).catch(()=>null).then(v=>{if(v==null)delete XD[u];return v}));
 const wenc=t=>encodeURIComponent(t.replace(/ /g,"_"));
 const xwiki=(a,ar)=>S.lang==="ro"&&ar?"https://ro.wikipedia.org/wiki/"+wenc(ar):a?"https://en.wikipedia.org/wiki/"+wenc(a):ar?"https://ro.wikipedia.org/wiki/"+wenc(ar):"";
 const ximg=(f,w)=>f?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(f)+"?width="+w:"";
