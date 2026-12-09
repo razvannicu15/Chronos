@@ -415,6 +415,48 @@ B = [
  ("c. 1930", "Southern Nigeria (the Oberi Okaime community)", "Rarely used; documented in 2010", "Alphabet with its own invented language",
   "Made by a religious community with a language of its own. It was not known outside the village until the 2000s."),
  "writing/medefaidrin.htm", {}),
+("a_tib", "Tibetan", "Scrierea tibetană", "Tibetan script", 650, 2100, "ཀཁགངཅཆཇཉཏཐདནཔཕབམཙཚཛཝཞཟའཡརལཤསཧཨ", 0,
+ [(650, 2100, ["Bhutan"]), (650, 2100, ["China"], [78, 27, 100, 37])],
+ ("sec. VII", "Tibet, în vremea regelui Songtsen Gampo", "Folosită și azi pentru tibetană și dzongkha (Bhutan)", "Abugida cu 30 de consoane; vocalele sunt semne deasupra și dedesubt",
+  "Creată în secolul al VII-lea, după tradiție de Thonmi Sambhota, pe baza unei scrieri indiene. Ortografia a rămas aproape neschimbată din secolul al IX-lea, deși pronunția s-a schimbat mult."),
+ ("7th century", "Tibet, under King Songtsen Gampo", "Still used for Tibetan and Dzongkha (Bhutan)", "Abugida with 30 consonants; vowels are marks above and below",
+  "Created in the 7th century, by tradition by Thonmi Sambhota, from an Indian script. Its spelling has barely changed since the 9th century, even though pronunciation has changed a lot."),
+ "writing/tibetan.htm", {}),
+("a_tha", "Thai", "Scrierea thailandeză", "Thai script", 1283, 2100, R(0x0E01, 0x0E2E), 0,
+ [(1283, 2100, ["Thailand"])],
+ ("1283 (după stela lui Ramkhamhaeng)", "Regatul Sukhothai", "Folosită azi de aproximativ 70 de milioane de oameni", "Abugida cu 44 de consoane",
+  "Cea mai veche inscripție cunoscută e din jurul anului 1292; stela regelui Ramkhamhaeng atribuie crearea literelor anului 1283. Derivă din scrierea khmeră veche. Tonurile se notează cu semne speciale deasupra literelor."),
+ ("1283 (per the Ramkhamhaeng stele)", "Sukhothai Kingdom", "Used today by about 70 million people", "Abugida with 44 consonants",
+  "The oldest known inscription dates from around 1292; the stele of King Ramkhamhaeng credits the creation of the letters to 1283. It derives from the Old Khmer script. Tones are marked with special signs above the letters."),
+ "writing/thai.htm", {"nolab": True}),
+("a_khm", "Khmer", "Scrierea khmeră", "Khmer script", 611, 2100, R(0x1780, 0x17A2), 0,
+ [(611, 2100, ["Cambodia"])],
+ ("611 d.Hr.", "Cambodgia (Angkor Borei, apoi Angkor)", "Folosită și azi în Cambodgia", "Abugida cu 33 de consoane",
+  "Cea mai veche inscripție datată are anul 611. Derivă dintr-o scriere indiană (Pallava) și a stat la baza scrierilor thailandeză și laoțiană."),
+ ("611 AD", "Cambodia (Angkor Borei, then Angkor)", "Still used in Cambodia", "Abugida with 33 consonants",
+  "The oldest dated inscription is from the year 611. It descends from an Indian script (Pallava) and fed into the Thai and Lao scripts."),
+ "writing/khmer.htm", {}),
+("a_bur", "Myanmar", "Scrierea birmană", "Burmese script", 1100, 2100, R(0x1000, 0x1021), 0,
+ [(1100, 2100, ["Burma"])],
+ ("sec. XI-XII", "Regatul Pagan (Myanmarul de azi)", "Folosită și azi în Myanmar", "Abugida cu 33 de consoane, litere rotunde",
+  "Cea mai veche inscripție în limba birmană datată e din 1112 (stela Myazedi). Se spune că literele sunt rotunde pentru că se scria pe frunze de palmier."),
+ ("11th-12th century", "Pagan Kingdom (today's Myanmar)", "Still used in Myanmar", "Abugida with 33 consonants and round letters",
+  "The oldest dated inscription in Burmese is from 1112 (the Myazedi stele). The letters are said to be round because they were written on palm leaves."),
+ "writing/burmese.htm", {}),
+("a_mon", "Mongolian", "Scrierea mongolă veche", "Traditional Mongolian script", 1204, 2100, R(0x1820, 0x1842), 0,
+ [(1204, 1940, ["Mongolia"]), (1204, 2100, ["China"], [100, 40, 122, 50])],
+ ("1204", "Imperiul Mongol, la porunca lui Genghis Han", "Folosită azi în Mongolia Interioară (China)", "Alfabet scris pe verticală, de sus în jos",
+  "Genghis Han a pus un cărturar uigur să adapteze scrierea uigură pentru limba mongolă. Coloanele se citesc de la stânga la dreapta, iar în Mongolia a fost înlocuită de chirilică în 1941."),
+ ("1204", "Mongol Empire, by order of Genghis Khan", "Used today in Inner Mongolia (China)", "Alphabet written vertically, top to bottom",
+  "Genghis Khan had a Uyghur scribe adapt the Uyghur script to Mongolian. Columns run left to right, and in Mongolia it was replaced by Cyrillic in 1941."),
+ "writing/mongolian.htm", {}),
+("a_tam", "Tamil", "Scrierea tamilă", "Tamil script", -300, 2100, R(0x0B85, 0x0BB9), 0,
+ [(-300, 2100, ["India"], [76, 8, 80.6, 13.6])],
+ ("sec. III î.Hr.", "Sudul Indiei (Tamil Nadu)", "Folosită și azi în India, Sri Lanka și Singapore", "Abugida cu 18 consoane de bază",
+  "Cele mai vechi inscripții sunt în Tamil-Brahmi, din secolul al III-lea î.Hr., iar descoperiri recente le împing și mai devreme. Forma de azi s-a stabilizat treptat și are mai puține litere decât alte scrieri indiene."),
+ ("3rd century BC", "South India (Tamil Nadu)", "Still used in India, Sri Lanka and Singapore", "Abugida with 18 base consonants",
+  "The oldest inscriptions are in Tamil-Brahmi, from the 3rd century BC, and recent finds push them earlier still. The modern form settled gradually and has fewer letters than other Indian scripts."),
+ "writing/tamil.htm", {}),
 ]
 
 # eșantioane pentru scrierile deja existente (fonturile sistemului acoperă aceste scrieri; cuneiforma și hieroglifele au font propriu)
@@ -438,7 +480,7 @@ MAN = {
 def label(ch):
     nm = unicodedata.name(ch, "")
     rem = nm
-    for k in ("LETTER ", "SYLLABLE ", "SYLLABICS ", "SIGN ", "NUMERAL "):
+    for k in ("LETTER ", "CHARACTER ", "SYLLABLE ", "SYLLABICS ", "SIGN ", "NUMERAL "):
         if k in nm:
             rem = nm.split(k, 1)[1]; break
     t = rem.split()
@@ -477,6 +519,19 @@ PH_ADD = [
  ("s_cyr", 988, 1239, ["Russia"], [24, 44, 42, 60]), ("s_cyr", 1240, 1599, ["Russia"], [30, 50, 60, 65]), ("s_cyr", 1600, 1638, ["Russia"], [27, 41, 90, 65]), ("s_cyr", 1639, 2100, ["Russia"]),
  ("a_trk", 700, 900, ["Kazakhstan"], [66, 41, 85, 50]), ("a_mni", 250, 700, ["Iran"], [44, 28, 56, 38]), ("a_pha", 1269, 1368, ["China"], [97, 20, 125, 48]),
 ]
+
+
+def trim(D):
+    """scrierile proprii (thailandeză, khmeră, birmană, tibetană) preiau zonele pe care înainte le acoperea scrierea indică generică"""
+    out = []
+    for g in D["g"]:
+        if g[0] == "s_ind":
+            if g[3] == ["Thailand"]: g[2] = 1282
+            elif g[3] == ["Cambodia", "Laos"]: g[3] = ["Laos"]
+            elif g[3] == ["Burma"]: g[2] = 1099
+            elif g[3] == ["China"]: continue
+        out.append(g)
+    D["g"] = out
 
 
 def patch(D):
@@ -579,6 +634,7 @@ def main():
             D["g"].append([i, r[0], r[1], r[2]] + ([r[3]] if len(r) > 3 else []))
         f = lambda tp, o: {**dict(zip("wfxtd", tp)), "o": o}
         I[i] = {"ro": f(ir, om), "en": f(ie, om)}
+    trim(D)
     json.dump(D, open("atlas/data/scripts.json", "w"), ensure_ascii=False, separators=(",", ":"))
     patch(D)
     json.dump(D, open("atlas/data/scripts.json", "w"), ensure_ascii=False, separators=(",", ":"))
