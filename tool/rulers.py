@@ -90,3 +90,9 @@ for pol, L in data.items():
     data[pol] = L[:1500]
 json.dump(data, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print(len(data), "entități,", sum(len(x) for x in data.values()), "domnii,", os.path.getsize(OUT) // 1024, "KB")
+
+try:
+    import clean_rulers
+    clean_rulers.main(online=True)
+except Exception as e:
+    print('curățare omisă:', e)
