@@ -746,6 +746,14 @@
 "Andrew III of Hungary",
 "",
 "Andrew III of Hungary"
+],
+[
+1920,
+1944,
+"m:horthy",
+"Miklós Horthy",
+"",
+"Miklós Horthy"
 ]
 ],
 "Q16056854": [
@@ -1854,6 +1862,978 @@ null,
 "Ahmed al-Sharaa",
 "",
 "Ahmed al-Sharaa"
+],
+[
+1971,
+2000,
+"m:hafez",
+"Hafez al-Assad",
+"",
+"Hafez al-Assad"
+],
+[
+2000,
+2024,
+"m:bashar",
+"Bashar al-Assad",
+"",
+"Bashar al-Assad"
+]
+],
+"Q717": [
+[
+1914,
+1922,
+"m:marquez",
+"Victorino Márquez Bustillos",
+"",
+"Victorino Márquez Bustillos"
+],
+[
+1959,
+1964,
+"m:betancourt2",
+"Rómulo Betancourt",
+"",
+"Rómulo Betancourt"
+],
+[
+1969,
+1974,
+"m:caldera1",
+"Rafael Caldera",
+"",
+"Rafael Caldera"
+],
+[
+2026,
+null,
+"m:delcy",
+"Delcy Rodríguez",
+"",
+"Delcy Rodríguez"
+],
+[
+1958,
+1959,
+"m:larrazabal",
+"Wolfgang Larrazábal",
+"",
+"Wolfgang Larrazábal"
+]
+],
+"Q36": [
+[
+1964,
+1968,
+"m:ochab",
+"Edward Ochab",
+"",
+"Edward Ochab"
+],
+[
+1968,
+1970,
+"m:spychalski",
+"Marian Spychalski",
+"",
+"Marian Spychalski"
+],
+[
+1970,
+1972,
+"m:cyrankiewicz",
+"Józef Cyrankiewicz",
+"",
+"Józef Cyrankiewicz"
+],
+[
+1972,
+1985,
+"m:jablonski",
+"Henryk Jabłoński",
+"",
+"Henryk Jabłoński"
+],
+[
+2010,
+2015,
+"m:komorowski",
+"Bronisław Komorowski",
+"",
+"Bronisław Komorowski"
+]
+],
+"Q414": [
+[
+2007,
+2015,
+"m:cfk",
+"Cristina Fernández de Kirchner",
+"",
+"Cristina Fernández de Kirchner"
+]
+],
+"Q79": [
+[
+1970,
+1981,
+"m:sadat",
+"Anwar Sadat",
+"",
+"Anwar Sadat"
+]
+],
+"Q298": [
+[
+1973,
+1990,
+"m:pinochet",
+"Augusto Pinochet",
+"",
+"Augusto Pinochet"
+]
+],
+"Q668": [
+[
+1948,
+1950,
+"m:rajaji",
+"C. Rajagopalachari",
+"",
+"C. Rajagopalachari"
+],
+[
+1969,
+1974,
+"m:giri",
+"V. V. Giri",
+"",
+"V. V. Giri"
+]
+],
+"Q843": [
+[
+1947,
+1948,
+"m:jinnah",
+"Muhammad Ali Jinnah",
+"",
+"Muhammad Ali Jinnah"
+],
+[
+1948,
+1951,
+"m:nazimuddin",
+"Khawaja Nazimuddin",
+"",
+"Khawaja Nazimuddin"
+],
+[
+1951,
+1955,
+"m:ghulam",
+"Ghulam Muhammad",
+"",
+"Ghulam Muhammad"
+],
+[
+1955,
+1958,
+"m:mirza",
+"Iskander Mirza",
+"",
+"Iskander Mirza"
+]
+],
+"Q28": [
+[
+1946,
+1948,
+"m:tildy",
+"Zoltán Tildy",
+"",
+"Zoltán Tildy"
+],
+[
+1948,
+1950,
+"m:szakasits",
+"Árpád Szakasits",
+"",
+"Árpád Szakasits"
+],
+[
+1950,
+1952,
+"m:ronai",
+"Sándor Rónai",
+"",
+"Sándor Rónai"
+],
+[
+1952,
+1967,
+"m:dobi",
+"István Dobi",
+"",
+"István Dobi"
+],
+[
+1967,
+1987,
+"m:losonczi",
+"Pál Losonczi",
+"",
+"Pál Losonczi"
+],
+[
+1988,
+1989,
+"m:straub",
+"Brunó Ferenc Straub",
+"",
+"Brunó Ferenc Straub"
+],
+[
+1990,
+2000,
+"m:goncz",
+"Árpád Göncz",
+"",
+"Árpád Göncz"
+]
+],
+"Q842794": [
+[
+1947,
+1952,
+"m:parhon",
+"Constantin Ion Parhon",
+"",
+"Constantin Ion Parhon"
+],
+[
+1952,
+1958,
+"m:groza",
+"Petru Groza",
+"",
+"Petru Groza"
+],
+[
+1958,
+1961,
+"m:maurer",
+"Ion Gheorghe Maurer",
+"",
+"Ion Gheorghe Maurer"
+]
+],
+"Q222": [
+[
+1944,
+1985,
+"m:hoxha",
+"Enver Hoxha",
+"",
+"Enver Hoxha"
+],
+[
+1985,
+1992,
+"m:alia",
+"Ramiz Alia",
+"",
+"Ramiz Alia"
+]
+],
+"Q83286": [
+[
+1945,
+1953,
+"m:ribar",
+"Ivan Ribar",
+"",
+"Ivan Ribar"
+]
+],
+"Q29": [
+[
+1931,
+1936,
+"m:alcala",
+"Niceto Alcalá-Zamora",
+"",
+"Niceto Alcalá-Zamora"
+]
+],
+"Q209065": [
+[
+1924,
+1926,
+"m:kount",
+"Pavlos Kountouriotis",
+"",
+"Pavlos Kountouriotis"
+],
+[
+1929,
+1935,
+"m:zaimis",
+"Alexandros Zaimis",
+"",
+"Alexandros Zaimis"
+]
+],
+"Q37": [
+[
+1990,
+1992,
+"m:landsbergis",
+"Vytautas Landsbergis",
+"",
+"Vytautas Landsbergis"
+]
+],
+"Q184": [
+[
+1991,
+1994,
+"m:shushkevich",
+"Stanislau Shushkevich",
+"",
+"Stanislau Shushkevich"
+]
+],
+"Q739": [
+[
+1904,
+1909,
+"m:reyes",
+"Rafael Reyes",
+"",
+"Rafael Reyes"
+],
+[
+1909,
+1910,
+"m:gonzalez",
+"Ramón González Valencia",
+"",
+"Ramón González Valencia"
+],
+[
+1910,
+1914,
+"m:restrepo",
+"Carlos Eugenio Restrepo",
+"",
+"Carlos Eugenio Restrepo"
+],
+[
+1934,
+1938,
+"m:lopezp",
+"Alfonso López Pumarejo",
+"",
+"Alfonso López Pumarejo"
+]
+],
+"Q736": [
+[
+1920,
+1924,
+"m:tamayo",
+"José Luis Tamayo",
+"",
+"José Luis Tamayo"
+],
+[
+1933,
+1934,
+"m:montalvo",
+"Abelardo Montalvo",
+"",
+"Abelardo Montalvo"
+],
+[
+1944,
+1947,
+"m:velasco1",
+"José María Velasco Ibarra",
+"",
+"José María Velasco Ibarra"
+],
+[
+1948,
+1952,
+"m:plaza",
+"Galo Plaza",
+"",
+"Galo Plaza"
+],
+[
+1952,
+1956,
+"m:velasco2",
+"José María Velasco Ibarra",
+"",
+"José María Velasco Ibarra"
+],
+[
+1968,
+1972,
+"m:velasco3",
+"José María Velasco Ibarra",
+"",
+"José María Velasco Ibarra"
+],
+[
+1972,
+1976,
+"m:rodriguezlara",
+"Guillermo Rodríguez Lara",
+"",
+"Guillermo Rodríguez Lara"
+]
+],
+"Q786": [
+[
+1899,
+1902,
+"m:jimenes",
+"Juan Isidro Jimenes",
+"",
+"Juan Isidro Jimenes"
+],
+[
+1902,
+1903,
+"m:vasquez",
+"Horacio Vásquez",
+"",
+"Horacio Vásquez"
+],
+[
+1903,
+1905,
+"m:morales",
+"Carlos Felipe Morales",
+"",
+"Carlos Felipe Morales"
+],
+[
+1906,
+1911,
+"m:caceres",
+"Ramón Cáceres",
+"",
+"Ramón Cáceres"
+],
+[
+1938,
+1940,
+"m:peynado",
+"Jacinto Peynado",
+"",
+"Jacinto Peynado"
+],
+[
+1940,
+1942,
+"m:troncoso",
+"Manuel de Jesús Troncoso",
+"",
+"Manuel de Jesús Troncoso"
+],
+[
+1952,
+1960,
+"m:hector",
+"Héctor Trujillo",
+"",
+"Héctor Trujillo"
+]
+],
+"Q77": [
+[
+1897,
+1903,
+"m:cuestas",
+"Juan Lindolfo Cuestas",
+"",
+"Juan Lindolfo Cuestas"
+],
+[
+1907,
+1911,
+"m:williman",
+"Claudio Williman",
+"",
+"Claudio Williman"
+],
+[
+1923,
+1927,
+"m:serrato",
+"José Serrato",
+"",
+"José Serrato"
+],
+[
+1927,
+1931,
+"m:campisteguy",
+"Juan Campisteguy",
+"",
+"Juan Campisteguy"
+],
+[
+1931,
+1938,
+"m:terra",
+"Gabriel Terra",
+"",
+"Gabriel Terra"
+]
+],
+"Q804": [
+[
+1904,
+1908,
+"m:amador",
+"Manuel Amador Guerrero",
+"",
+"Manuel Amador Guerrero"
+],
+[
+1908,
+1910,
+"m:obaldia",
+"José Domingo de Obaldía",
+"",
+"José Domingo de Obaldía"
+],
+[
+1912,
+1916,
+"m:porras1",
+"Belisario Porras",
+"",
+"Belisario Porras"
+],
+[
+1920,
+1924,
+"m:porras2",
+"Belisario Porras",
+"",
+"Belisario Porras"
+],
+[
+1924,
+1928,
+"m:rchiari",
+"Rodolfo Chiari",
+"",
+"Rodolfo Chiari"
+],
+[
+1928,
+1931,
+"m:arosemena",
+"Florencio Harmodio Arosemena",
+"",
+"Florencio Harmodio Arosemena"
+],
+[
+1932,
+1936,
+"m:harias",
+"Harmodio Arias Madrid",
+"",
+"Harmodio Arias Madrid"
+],
+[
+1936,
+1939,
+"m:jdarosemena",
+"Juan Demóstenes Arosemena",
+"",
+"Juan Demóstenes Arosemena"
+],
+[
+1940,
+1941,
+"m:arnulfo1",
+"Arnulfo Arias",
+"",
+"Arnulfo Arias"
+],
+[
+1941,
+1945,
+"m:delaguardia",
+"Ricardo Adolfo de la Guardia",
+"",
+"Ricardo Adolfo de la Guardia"
+],
+[
+1945,
+1948,
+"m:jimenez",
+"Enrique Adolfo Jiménez",
+"",
+"Enrique Adolfo Jiménez"
+],
+[
+1952,
+1955,
+"m:remon",
+"José Antonio Remón",
+"",
+"José Antonio Remón"
+],
+[
+1956,
+1960,
+"m:ernestodg",
+"Ernesto de la Guardia",
+"",
+"Ernesto de la Guardia"
+],
+[
+1960,
+1964,
+"m:robertochiari",
+"Roberto Chiari",
+"",
+"Roberto Chiari"
+],
+[
+1964,
+1968,
+"m:robles",
+"Marco Aurelio Robles",
+"",
+"Marco Aurelio Robles"
+],
+[
+1968,
+1981,
+"m:torrijos",
+"Omar Torrijos",
+"",
+"Omar Torrijos"
+],
+[
+1978,
+1982,
+"m:royo",
+"Aristides Royo",
+"",
+"Aristides Royo"
+],
+[
+1985,
+1988,
+"m:delvalle",
+"Eric Arturo Delvalle",
+"",
+"Eric Arturo Delvalle"
+],
+[
+1989,
+1994,
+"m:endara",
+"Guillermo Endara",
+"",
+"Guillermo Endara"
+],
+[
+1994,
+1999,
+"m:balladares",
+"Ernesto Pérez Balladares",
+"",
+"Ernesto Pérez Balladares"
+]
+],
+"Q800": [
+[
+1940,
+1944,
+"m:calderon_g",
+"Rafael Ángel Calderón Guardia",
+"",
+"Rafael Ángel Calderón Guardia"
+]
+],
+"Q774": [
+[
+1974,
+1978,
+"m:laugerud",
+"Kjell Laugerud",
+"",
+"Kjell Laugerud"
+],
+[
+1978,
+1982,
+"m:lucas",
+"Romeo Lucas García",
+"",
+"Romeo Lucas García"
+]
+],
+"Q811": [
+[
+1979,
+1985,
+"m:ortega_j",
+"Daniel Ortega",
+"",
+"Daniel Ortega"
+]
+],
+"Q733": [
+[
+1989,
+1993,
+"m:rodriguez_a",
+"Andrés Rodríguez",
+"",
+"Andrés Rodríguez"
+],
+[
+1993,
+1998,
+"m:wasmosy",
+"Juan Carlos Wasmosy",
+"",
+"Juan Carlos Wasmosy"
+]
+],
+"Q13426199": [
+[
+1917,
+1918,
+"m:feng",
+"Feng Guozhang",
+"",
+"Feng Guozhang"
+],
+[
+1918,
+1922,
+"m:xu",
+"Xu Shichang",
+"",
+"Xu Shichang"
+],
+[
+1923,
+1924,
+"m:caokun",
+"Cao Kun",
+"",
+"Cao Kun"
+],
+[
+1924,
+1926,
+"m:duan",
+"Duan Qirui",
+"",
+"Duan Qirui"
+],
+[
+1931,
+1943,
+"m:linsen",
+"Lin Sen",
+"",
+"Lin Sen"
+]
+],
+"Q1138904": [
+[
+1933,
+1973,
+"m:zahir",
+"Mohammed Zahir Shah",
+"",
+"Mohammed Zahir Shah"
+]
+],
+"Q115": [
+[
+1930,
+1974,
+"m:haile",
+"Haile Selassie",
+"",
+"Haile Selassie"
+]
+],
+"Q1155700": [
+[
+1868,
+1910,
+"m:chula",
+"Chulalongkorn",
+"",
+"Chulalongkorn"
+],
+[
+1910,
+1925,
+"m:vaji",
+"Vajiravudh",
+"",
+"Vajiravudh"
+],
+[
+1925,
+1935,
+"m:praja",
+"Prajadhipok",
+"",
+"Prajadhipok"
+]
+],
+"Q836": [
+[
+1948,
+1952,
+"m:saoshwe",
+"Sao Shwe Thaik",
+"",
+"Sao Shwe Thaik"
+],
+[
+1952,
+1957,
+"m:bau",
+"Ba U",
+"",
+"Ba U"
+],
+[
+1957,
+1962,
+"m:winmaung",
+"Win Maung",
+"",
+"Win Maung"
+],
+[
+1962,
+1981,
+"m:newin",
+"Ne Win",
+"",
+"Ne Win"
+],
+[
+1981,
+1988,
+"m:sanyu",
+"San Yu",
+"",
+"San Yu"
+],
+[
+1988,
+1992,
+"m:sawmaung",
+"Saw Maung",
+"",
+"Saw Maung"
+]
+],
+"Q962": [
+[
+1960,
+1963,
+"m:maga",
+"Hubert Maga",
+"",
+"Hubert Maga"
+],
+[
+1972,
+1991,
+"m:kerekou",
+"Mathieu Kérékou",
+"",
+"Mathieu Kérékou"
+]
+],
+"Q965": [
+[
+1966,
+1980,
+"m:lamizana",
+"Sangoulé Lamizana",
+"",
+"Sangoulé Lamizana"
+],
+[
+1980,
+1982,
+"m:zerbo",
+"Saye Zerbo",
+"",
+"Saye Zerbo"
+]
+],
+"Q1078602": [
+[
+2008,
+2015,
+"m:yadav",
+"Ram Baran Yadav",
+"",
+"Ram Baran Yadav"
+]
+],
+"Q207272": [
+[
+1918,
+1922,
+"m:pilsudski",
+"Józef Piłsudski",
+"",
+"Józef Piłsudski"
+],
+[
+1922,
+1926,
+"m:wojciechowski",
+"Stanisław Wojciechowski",
+"",
+"Stanisław Wojciechowski"
+],
+[
+1926,
+1939,
+"m:moscicki",
+"Ignacy Mościcki",
+"",
+"Ignacy Mościcki"
+]
+],
+"Q28513": [
+[
+1848,
+1916,
+"m:fj",
+"Franz Joseph I of Austria",
+"Franz Iosif I",
+"Franz Joseph I of Austria"
 ]
 ]
 },
@@ -1957,5 +2937,10 @@ null,
 36.29,
 33.51
 ]
+},
+"end": {
+"Q717": {
+"Nicolás Maduro": 2026
+}
 }
 }

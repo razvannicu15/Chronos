@@ -82,10 +82,14 @@ def main(online=True):
     man = json.load(open(P.replace("atlas/data/rulers.json", "tool/rulers_manual.json"), encoding="utf-8"))
     for pol, names in man.get("drop", {}).items():
         out[pol] = [x for x in out.get(pol, []) if x[3] not in names]
+    for pol, d in man.get("end", {}).items():
+        for x in out.get(pol, []):
+            if x[3] in d and (x[1] is None or x[1] > d[x[3]]):
+                x[1] = d[x[3]]
     for pol, L in man["add"].items():
         if L:
-            have = {x[3] for x in out.get(pol, [])}
-            out[pol] = sorted(out.get(pol, []) + [x for x in L if x[3] not in have or pol == "Q12548"], key=lambda x: (x[0], x[2]))
+            have = {(x[3], x[0]) for x in out.get(pol, [])}
+            out[pol] = sorted(out.get(pol, []) + [x for x in L if (x[3], x[0]) not in have or pol == "Q12548"], key=lambda x: (x[0], x[2]))
     json.dump(out, open(P, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     MP = P.replace("rulers.json", "rulers_meta.json")
     try:
