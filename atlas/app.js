@@ -289,7 +289,7 @@ function placeUI(){if(!W)return;
   el.style.width=(phone?132:156)+"px";el.style.transform=`translate(${c.l}px,${c.t}px)`;const pin=el.querySelector(".rpin");pin.style.left=(c.p[0]-c.l-5)+"px";pin.style.top=(c.p[1]-c.t-5)+"px"}
  for(const [id,el] of cardEls)if(id.startsWith("rc:")&&!rkeep.has(id)){el.remove();cardEls.delete(id)}
  /* carduri mitologii (strat Mitologii) */
- const mkeep=new Set();if(S.layer==="rel"&&MYTHD&&S.view!=="feed"){const yy=yKey(),mc=[];
+ const mkeep=new Set();if(false&&MYTHD&&S.view!=="feed"){const yy=yKey(),mc=[];
   for(const c of MYTHD){const m=MYLL[c.id],era=MYERA[c.id];if(!m)continue;const p=scr([m[1],m[2]]);if(!p||p[0]<0||p[0]>W||p[1]<54||p[1]>H)continue;mc.push({c,p,inE:era&&yy>=era[0]&&yy<=era[1]})}
   mc.sort((a,b)=>b.inE-a.inE);const MW=phone?150:176;
   for(const o of mc){let placed=null;for(const dist of [0,30,60]){for(const [dx,dy] of (dist?dirs:[[0,0]])){const cx=o.p[0]+dx*dist,cy=o.p[1]+dy*dist*.8;const l=cx-MW/2,t=cy-CH/2;const b=[l-3,t-3,l+MW+3,t+CH+3];if(l<4||t<54||l+MW>W-4||t+CH>H-4||hit(b,boxes))continue;placed={l,t,b};break}if(placed)break}
