@@ -262,7 +262,7 @@ const RR=[
 function relRule(n,y){for(const [re,f] of RR)if(re.test(n)){const k=f(y);if(k)return k}return null}
 const RELC_CACHE=new Map();
 function relV(k,y){if(!k)return k;if(/^[sa]_/.test(k))return k;if(k.startsWith("m_")){const e=MYERA[k.slice(2)];return e&&y>=e[0]&&y<=e[1]?k:null}if(k==="cat"||k==="ort")return y>=1054?k:y>=33?"chr":null;if(k==="pro")return y>=1517?k:y>=1054?"cat":y>=33?"chr":null;const q=RELQ[k]||(openRelInit(),RELQ[k]);const st=q?RELY[q]:null;return st==null||y>=st?k:null}
-function relOf(p){if(S.layer==="scr")return null;const y0=yKey();const r=RELP&&RELP[p.qid];if(r)return relV(r,y0);const y=yKey(),key=p.qid+"|"+(y<0?Math.floor(y/100):Math.floor(y/50));if(RELC_CACHE.has(key))return RELC_CACHE.get(key);
+function relOf(p){if(S.layer==="scr")return null;const y0=yKey();const r=RELP&&RELP[p.qid];if(r){if(y0<313&&(r==="chr"||r==="cat"||r==="ort"||r==="pro")){for(const k in MYREL)if(y0<=MYEND[k]&&y0>=MYERA[k][0]&&MYREL[k].test(p.NAME||""))return relV("m_"+k,y0);return null}return relV(r,y0)}const y=yKey(),key=p.qid+"|"+(y<0?Math.floor(y/100):Math.floor(y/50));if(RELC_CACHE.has(key))return RELC_CACHE.get(key);
  let res=null;const n=p.NAME||"";res=relRule(n,y);if(res){}else if(y<651&&/Achaemenid|Parthia|Sasan|Persi/i.test(n))res="zor";else for(const k in MYREL){if(y<=MYEND[k]&&y>=MYERA[k][0]&&MYREL[k].test(n)){res="m_"+k;break}}res=relV(res,y);RELC_CACHE.set(key,res);return res}
 function relName(k){const ro=S.lang==="ro";if(/^[sa]_/.test(k)){const c=SCRD&&SCRD.s.find(x=>x.id===k);return c?(ro?c.ro:c.en):k}if(k.startsWith("m_")){const c=MYTHD&&MYTHD.find(x=>x.id===k.slice(2));return c?(ro?c.ro.replace("Mitologia","Religia"):c.en+" religion"):k}return RELN[ro?"ro":"en"][k]}
 let relOpen=ls.get("relOpen",innerWidth<600?0:1)==1;
