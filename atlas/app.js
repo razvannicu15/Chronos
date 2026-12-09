@@ -187,7 +187,7 @@ const curChange=()=>{const y=yKey();let c=null;for(const v of CHG){if(v>y)break;
 function snapLabel(){$("#snap").innerHTML=`${L.borders} <b>${esc(fmtY(snapY))}</b> · ${feats.length} ${L.ents}${GEN==="demo"?" · "+L.demo:""}`}
 const northP=fetch("maps/north.json").then(r=>r.json()).then(j=>j.features.map(f=>{const g=f.geometry,ps=g.type==="Polygon"?[g.coordinates]:g.coordinates;ps.forEach(p=>{if(d3.geoArea({type:"Polygon",coordinates:p})>2*Math.PI)p.forEach(r=>r.reverse())});return f}));
 function drawStates(){const old=gSt.selectAll("g.lay"),dur=S.playing?260:600,first=old.empty();
- const lay=gSt.append("g").attr("class","lay").style("opacity",first?1:0);
+ const lay=gSt.append("g").attr("class","lay").attr("clip-path","url(#landClip)").style("opacity",first?1:0);
  lay.selectAll("path").data(feats).enter().append("path").attr("class","st").classed("on",d=>!!S.selState&&d.properties.NAME===S.selState).on("click",(e,d)=>{e.stopPropagation();const pt=d3.pointer(e,svg.node());const ll=S.mode==="2d"?p2.invert(zt.invert(pt)):pg.invert(pt);openState(d,ll)}).attr("d",path).classed("on",d=>!!d.properties.NAME&&S.selState===d.properties.NAME);
  assignColors(feats);
  /* completare gol Cliopatria în nordul Scandinaviei (≈66°–69°N): fâșia e acoperită cu statul de la marginea de sud/nord */
