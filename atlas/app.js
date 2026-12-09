@@ -195,12 +195,12 @@ function drawStates(){const old=gSt.selectAll("g.lay"),dur=S.playing?260:600,fir
  assignColors(feats);
  /* completare gol Cliopatria în nordul Scandinaviei (≈66°–69°N): fâșia e acoperită cu statul de la marginea de sud/nord */
  {const lg=lay.append("g").attr("clip-path","url(#landClip)"),gaps=[];let cur=null;
-  const own=(lo,la)=>{for(const f of feats){const b=bbC.get(f)||d3.geoBounds(f);if(b[0][0]>b[1][0]||lo<b[0][0]||lo>b[1][0]||la<b[0][1]||la>b[1][1])continue;if(d3.geoContains(f,[lo,la]))return f}return null};
+  const own=(lo,la)=>{for(const f of feats){const b=bbC.get(f)||d3.geoBounds(f);if(la<b[0][1]||la>b[1][1])continue;if(b[0][0]<=b[1][0]&&(lo<b[0][0]||lo>b[1][0]))continue;if(d3.geoContains(f,[lo,la]))return f}return null};
   const mk=(f,geo)=>{const o={type:"Feature",properties:f.properties,geometry:geo};colFor.set(o,colFor.get(f));return o};
   const add=gf=>lg.selectAll("path.gp").data(gf).enter().append("path").attr("class","st gp").style("stroke","none").on("click",(e,d)=>{e.stopPropagation();const pt=d3.pointer(e,svg.node());const ll=S.mode==="2d"?p2.invert(zt.invert(pt)):pg.invert(pt);openState(d,ll)}).attr("d",path);
   /* fâșia se împarte după țările reale de azi (Norvegia, Suedia, Finlanda, Rusia); fiecare bucată ia entitatea care stăpânește marginea ei sudică (sau nordică) */
   northP.then(nf=>{const gf=[];for(const c of nf.slice().sort((a,b)=>(b.properties.name==="Russia")-(a.properties.name==="Russia"))){const b=d3.geoBounds(c);const votes=new Map();
-    for(const [tl,ols] of [[65.02,[63.6,64.2,64.7]],[69.05,[69.5,70.2,70.8]]]){for(let lo=Math.floor(b[0][0]);lo<b[1][0];lo+=(b[1][0]-b[0][0]>60?2:.5)){if(!d3.geoContains(c,[lo+.25,tl]))continue;for(const la of ols){const f=own(lo+.25,la);if(f)votes.set(f,(votes.get(f)||0)+1)}}if(votes.size)break}
+    for(const [tl,ols] of [[65.02,[64.7,64.2,63.6,62.5,61,59,56]],[69.05,[69.5,70.2,70.8]]]){for(let lo=Math.floor(b[0][0]);lo<b[1][0];lo+=(b[1][0]-b[0][0]>60?2:.5)){if(!d3.geoContains(c,[lo+.25,tl]))continue;for(const la of ols){const f=own(lo+.25,la);if(f){votes.set(f,(votes.get(f)||0)+1);break}}}if(votes.size)break}
     let best=null,bv=0;for(const [f,v] of votes)if(v>bv){best=f;bv=v}
     if(best)gf.push(mk(best,c.geometry))}
    add(gf);paint()}).catch(()=>{})}
