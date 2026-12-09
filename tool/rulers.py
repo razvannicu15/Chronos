@@ -60,8 +60,20 @@ pos_pol = {}
 for r in rows_all:
     if v(r, "pos"):
         pos_pol.setdefault(v(r, "pos"), set()).add(v(r, "pol"))
-generic = {p for p, s_ in pos_pol.items() if len(s_) > 1}
-print("funcții generice scoase:", len(generic))
+# intervalele de existență ale entităților (din hărțile Cliopatria), ca să atribuim o funcție legată de câteva entități
+# (ex. „Președinte al Mexicului” legat de mai multe state mexicane) doar entității active în timpul mandatului
+import glob
+RNG = {}
+for f in glob.glob("atlas/maps/clio/c*.json"):
+    t = json.load(open(f))
+    for o in t["objects"].values():
+        for g in o.get("geometries", []):
+            pr = g.get("properties", {}); q = pr.get("Wikidata")
+            if q:
+                a_ = RNG.setdefault(q, [9999, -9999]); a_[0] = min(a_[0], pr.get("FromYear", 9999)); a_[1] = max(a_[1], pr.get("ToYear", -9999))
+generic = {p for p, s_ in pos_pol.items() if len(s_) > 4}
+multi = {p for p, s_ in pos_pol.items() if 1 < len(s_) <= 4}
+print("funcții generice scoase:", len(generic), "; legate de 2-4 entități:", len(multi))
 seen = set()
 for r in rows_all:
     if v(r, "pos") in generic:
@@ -70,6 +82,10 @@ for r in rows_all:
     s = year(v(r, "s"))
     if s is None or not v(r, "en"):
         continue
+    if v(r, "pos") in multi:
+        e_ = year(v(r, "e")); rg = RNG.get(pol)
+        if not rg or s > rg[1] or (e_ is not None and e_ < rg[0]) or s < rg[0] - 1:
+            continue
     k = (pol, p, s)
     if k in seen:
         continue
