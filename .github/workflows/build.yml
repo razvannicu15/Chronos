@@ -38,6 +38,8 @@ jobs:
       - name: Nume românești pentru entitățile istorice (Wikidata)
         run: python3 tool/polity_ro.py || true
 
+      - name: Listă fișiere interfață (actualizare automată APK)
+        run: python3 tool/files_manifest.py
       - name: Verifică atlasul (sintaxă JS)
         run: node --check atlas/app.js
 

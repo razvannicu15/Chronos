@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:crypto/crypto.dart' show md5;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:google_mlkit_translation/google_mlkit_translation.dart';
 import 'package:http/http.dart' as http;
@@ -53,7 +54,9 @@ class LocalServer {
 
   HttpServer? _server;
   int port = 0;
-  late Directory _packs, _cache, _data;
+  late Directory _packs, _cache, _data, _ui;
+  /// Apelat când interfața a fost actualizată de pe site (se reîncarcă pagina).
+  void Function()? onUiUpdated;
   String _dataState = '';
   late File _settings;
   final Map<String, double> _progress = {};
@@ -154,6 +157,7 @@ class LocalServer {
     _packs = Directory('${dir.path}/packs')..createSync(recursive: true);
     _cache = Directory('${dir.path}/cache')..createSync(recursive: true);
     _data = Directory('${dir.path}/data')..createSync(recursive: true);
+    _ui = Directory('${dir.path}/ui')..createSync(recursive: true);
     _settings = File('${dir.path}/settings.json');
     if (_settings.existsSync()) {
       try {
@@ -175,6 +179,7 @@ class LocalServer {
     await _trInit();
     if (!_trReady) unawaited(_trDownload(force: false));
     unawaited(_dataInit().then((_) => _dataUpdate()));
+    unawaited(_uiInit().then((_) => _uiUpdate()));
     _server!.listen((r) => _handle(r).catchError((Object e) {
           try {
             r.response.statusCode = 500;
@@ -283,6 +288,13 @@ class LocalServer {
         return r.response.close();
       }
     }
+    final uf = File('${_ui.path}$p');
+    if (uf.existsSync()) {
+      r.response.headers.set('Content-Type', mimeFor(p));
+      r.response.headers.set('Cache-Control', 'no-store');
+      await r.response.addStream(uf.openRead());
+      return r.response.close();
+    }
     try {
       final data = await rootBundle.load('atlas$p');
       r.response.headers.set('Content-Type', mimeFor(p));
@@ -357,6 +369,70 @@ class LocalServer {
       if (tmp.existsSync()) tmp.deleteSync();
       _progress.remove(id);
     }
+  }
+
+  // ---------- actualizare automată a interfeței de pe site (fără APK nou) ----------
+  static const _web = 'https://noraz.ro/historyoftheworld';
+
+  Future<Map> _bundledFiles() async {
+    try {
+      return jsonDecode(await rootBundle.loadString('atlas/files.json')) as Map;
+    } catch (_) {
+      return {'t': 0, 'files': {}};
+    }
+  }
+
+  Map? _readUi() {
+    final f = File('${_ui.path}/files.json');
+    if (!f.existsSync()) return null;
+    try {
+      return jsonDecode(f.readAsStringSync()) as Map;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Un APK mai nou decât fișierele descărcate: le ștergem pe cele vechi.
+  Future<void> _uiInit() async {
+    final u = _readUi();
+    if (u == null) return;
+    final b = await _bundledFiles();
+    if (((u['t'] ?? 0) as num) <= ((b['t'] ?? 0) as num)) {
+      for (final e in _ui.listSync()) {
+        try {
+          e.deleteSync(recursive: true);
+        } catch (_) {}
+      }
+    }
+  }
+
+  Future<void> _uiUpdate() async {
+    try {
+      final res = await _client.get(Uri.parse('$_web/files.json'), headers: {'User-Agent': userAgent}).timeout(const Duration(seconds: 10));
+      if (res.statusCode != 200) return;
+      final remote = jsonDecode(res.body) as Map;
+      final rf = Map<String, dynamic>.from(remote['files'] as Map);
+      final b = await _bundledFiles();
+      final u = _readUi();
+      final cur = <String, dynamic>{...Map<String, dynamic>.from(b['files'] as Map), if (u != null) ...Map<String, dynamic>.from(u['files'] as Map)};
+      final have = (u?['t'] ?? b['t'] ?? 0) as num;
+      if (((remote['t'] ?? 0) as num) <= have) return;
+      final todo = [for (final e in rf.entries) if (cur[e.key] != e.value) e.key];
+      if (todo.isEmpty) return;
+      var changed = false;
+      for (final p in todo) {
+        if (p.contains('..')) continue;
+        final r = await _client.get(Uri.parse('$_web/$p'), headers: {'User-Agent': userAgent}).timeout(const Duration(seconds: 60));
+        if (r.statusCode != 200 || md5.convert(r.bodyBytes).toString() != rf[p]) return; // set incomplet: păstrăm ce avem
+        final f = File('${_ui.path}/$p');
+        f.parent.createSync(recursive: true);
+        await File('${f.path}.part').writeAsBytes(r.bodyBytes, flush: true);
+        await File('${f.path}.part').rename(f.path);
+        changed = true;
+      }
+      await File('${_ui.path}/files.json').writeAsString(res.body, flush: true); // ultimul: marchează actualizarea completă
+      if (changed) onUiUpdated?.call();
+    } catch (_) {}
   }
 
   // ---------- actualizare automată a datelor (fără APK nou) ----------

@@ -49,6 +49,7 @@ class _AtlasScreenState extends State<AtlasScreen> {
 
   Future<void> _boot() async {
     await _server.start();
+    _server.onUiUpdated = () => _web?.reload();
     final c = WebViewController();
     await c.clearCache(); // codul atlasului vine din APK; nu păstra versiuni vechi
     c
