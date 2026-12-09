@@ -292,7 +292,12 @@ const OVR=[
 [/^(Tümed|Four Oirats|Oirat Confederation)$/,y=>y>=1578?"bud":null],
 [/^(Yadava Dynasty|Kannauj-Varman Dynasty|British Raj)$/,y=>"hin"],
 [/^Nguyễn lords$/,y=>"bud"],[/^Korean Empire$/,y=>"con"],
-[/^Kamakura Shogunate$/,y=>"shi2"]];
+[/^Kamakura Shogunate$/,y=>"shi2"],
+[/^(Lower Burgundy|Upper Burgundy|Kingdoms? of Burgundy|Burgundians|Kingdom of the Gepids|Gepids|Visigothic Kingdom|Kingdom of the Suebi)$/,y=>y>=500?"chr":null],
+[/^(Kingdoms of the Lombards|Lombards)$/,y=>y>=580?"chr":null],
+[/^(Gothia|Goths)$/,y=>y>=350?"chr":null],
+[/^Magyars$/,y=>y>=1000?"cat":null],
+[/^(Principality of Transylvania)$/,y=>"pro"],[/^Eastern Hungarian Kingdom$/,y=>"cat"]];
 function relOvr(n,y){for(const [re,f] of OVR)if(re.test(n)){let r=f(y);if(y<313&&(r==="chr"||r==="cat"||r==="ort"||r==="pro"))r=null;return relV(r,y)}return undefined}
 function relOf(p){if(S.layer==="scr")return null;const y0=yKey();{const ov=relOvr(p.NAME||"",y0);if(ov!==undefined)return ov}const r=RELP&&RELP[p.qid];if(r){if(y0<313&&(r==="chr"||r==="cat"||r==="ort"||r==="pro")){for(const k in MYREL)if(y0<=MYEND[k]&&y0>=MYERA[k][0]&&MYREL[k].test(p.NAME||""))return relV("m_"+k,y0);return null}return relV(r,y0)}const y=yKey(),key=p.qid+"|"+(y<0?Math.floor(y/100):Math.floor(y/50));if(RELC_CACHE.has(key))return RELC_CACHE.get(key);
  let res=null;const n=p.NAME||"";res=relRule(n,y);if(res){}else if(y<651&&/Achaemenid|Parthia|Sasan|Persi/i.test(n))res="zor";else for(const k in MYREL){if(y<=MYEND[k]&&y>=MYERA[k][0]&&MYREL[k].test(n)){res="m_"+k;break}}res=relV(res,y);RELC_CACHE.set(key,res);return res}
@@ -316,7 +321,8 @@ const RBG=[
 ["zor",-1000,650,["Iran","Afghanistan","Tajikistan","Uzbekistan","Turkmenistan"]],
 ["m_celtic",-800,500,["France","Belgium","Switzerland","Luxembourg","United Kingdom","Ireland"]],
 ["m_norse",500,1100,["Norway","Sweden","Denmark","Iceland"]],["m_egypt",-3000,390,["Egypt"]],["m_roman",-750,390,["Italy"]],
-["m_slavic",500,1000,["Poland","Ukraine","Belarus","Czechia","Czech Republic","Slovakia","Serbia","Croatia","Slovenia","Bosnia and Herzegovina","Montenegro","North Macedonia","Macedonia"]],
+["m_slavic",500,966,["Poland"]],["m_slavic",500,988,["Ukraine","Belarus"]],["m_slavic",500,900,["Czechia","Czech Republic","Slovakia"]],["m_slavic",500,880,["Serbia"]],["m_slavic",500,850,["Croatia"]],["m_slavic",500,800,["Slovenia"]],["m_slavic",500,900,["Bosnia and Herzegovina","Montenegro"]],["m_slavic",500,864,["North Macedonia","Macedonia"]],
+["chr",380,1313,["Romania"]],
 ["m_aztec",1300,1521,["Mexico"]],["shi2",-300,2100,["Japan"]],["sik",1500,2100,["Pakistan"]],
 ["bud",-250,2100,["Sri Lanka"]],["bud",-200,700,["Afghanistan","Pakistan"]],["bud",500,2100,["Myanmar","Thailand"]],["bud",700,2100,["Bhutan"]],["bud",1200,2100,["Cambodia","Laos"]],["con",-500,-100,["China"]],["con",372,1900,["South Korea","North Korea"]],["m_mesop",-3000,250,["Iraq"]]];
 let RBF=null;
