@@ -71,7 +71,24 @@ def main(online=True):
                         y[1] = None
         if keep:
             out[pol] = keep
+    # completări manuale pentru goluri din Wikidata (Evul Mediu): tool/rulers_manual.json
+    man = json.load(open(P.replace("atlas/data/rulers.json", "tool/rulers_manual.json"), encoding="utf-8"))
+    for pol, names in man.get("drop", {}).items():
+        out[pol] = [x for x in out.get(pol, []) if x[3] not in names]
+    for pol, L in man["add"].items():
+        if L:
+            have = {x[3] for x in out.get(pol, [])}
+            out[pol] = sorted(out.get(pol, []) + [x for x in L if x[3] not in have or pol == "Q12548"], key=lambda x: (x[0], x[2]))
     json.dump(out, open(P, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    MP = P.replace("rulers.json", "rulers_meta.json")
+    try:
+        meta = json.load(open(MP, encoding="utf-8"))
+        for pol, ll in man.get("cap", {}).items():
+            if not meta["cap"].get(pol):
+                meta["cap"][pol] = [[ll[0], ll[1], None, None]]
+        json.dump(meta, open(MP, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    except Exception as e:
+        print("meta:", e)
     print("curățare conducători:", n0, "→", sum(len(v) for v in out.values()))
 
 
