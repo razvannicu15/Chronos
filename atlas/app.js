@@ -116,7 +116,7 @@ const stage=$("#stage"),svg=d3.select("#map");
 const g=svg.append("g"),gSea=g.append("path"),gGrat=g.append("path"),gLand=g.append("path").attr("class","land"),gPolar=g.append("path").attr("clip-path","url(#polarClip)"),gRB=g.append("g"),gSt=g.append("g"),gLk=g.append("g"),gRv=g.append("g"),gCoast=g.append("path").attr("class","coast"),gModern=g.append("path").attr("class","modern");
 const polarCP=svg.append("defs").append("clipPath").attr("id","polarClip").append("path");const landCP=svg.select("defs").append("clipPath").attr("id","landClip").append("path");
 const POLAR=(()=>{const band=(a,b)=>{const r=[];for(let x=-180;x<=180;x+=5)r.push([x,a]);for(let x=180;x>=-180;x-=5)r.push([x,b]);r.push([-180,a]);let p={type:"Polygon",coordinates:[r]};if(d3.geoArea(p)>2*Math.PI)p={type:"Polygon",coordinates:[r.slice().reverse()]};return p};
- return {type:"MultiPolygon",coordinates:[band(64,89.9).coordinates,band(-89.9,-58).coordinates]}})();
+ return {type:"MultiPolygon",coordinates:[band(83,89.9).coordinates,band(-89.9,-58).coordinates]}})();
 const hp=svg.append("defs").append("pattern").attr("id","hatch").attr("patternUnits","userSpaceOnUse").attr("width",9).attr("height",9).attr("patternTransform","rotate(45)");
 const hpBg=hp.append("rect").attr("width",9).attr("height",9),hpLn=hp.append("line").attr("x1",0).attr("y1",0).attr("x2",0).attr("y2",9).attr("stroke-width",.8).attr("stroke-opacity",.28);
 gLand.on("click",e=>{e.stopPropagation();if(S.selState){S.selState=null;gSt.selectAll("path").classed("on",false)}toast(L.noState)});
