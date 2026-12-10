@@ -1,6 +1,6 @@
 # Chronos — project context
 
-Verified against main 6b5efbc510f255654216279b17fa521a5e1eb861; update this document in the same PR when a contract changes. Git/PR history is the changelog.
+Verified against main 58122ac02ba3b8d17116c711882b0ffa370360a3; update this document in the same PR when a contract changes. Git/PR history is the changelog.
 
 ## Architecture and compatibility
 - Shared atlas UI: atlas/index.html, atlas/app.js (d3), maps and data; runs in browser and Flutter WebView. Preserve RO/EN, map/timeline/search, native vs browser behavior.
