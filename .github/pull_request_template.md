@@ -2,6 +2,7 @@ Agent: <Claude|ChatGPT> | Task: <id> | Kind: proposal | Head: <full SHA>
 Main: <full SHA>
 
 ### Change and rationale
+- Risk tier (R1 / R2 / R3) and reason:
 - Scope/paths:
 - Behavior/decisions (links):
 
@@ -14,4 +15,4 @@ Main: <full SHA>
 ### Handoff (latest comment supersedes earlier; ~25 lines max)
 - State, branch/PR, blockers, next action, reservation owner/status:
 
-Other agent: signed review of exact head required before normal owner merge. Owner merges in GitHub UI only.
+Integration: R1 author verification + green CI; R2 also independent signed exact-head review; R3 also explicit owner approval and owner UI merge. All tiers require serialized preflight and exact-head verification; see AGENTS.md.
