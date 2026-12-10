@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 24,
+  "revision": 25,
   "active": [
     {
       "id": "continuity-test",
@@ -27,9 +27,9 @@
         "atlas/data/trasee/alexander.json",
         "pubspec.yaml"
       ],
-      "goal": "Implement reviewed Alexander route historical zones and reference corrections",
-      "status": "working",
-      "updated_at": "2026-12-10T21:41:47.342Z",
+      "goal": "Revised Alexander zones and reference fixes; exact-head review, browser smoke and CI pending",
+      "status": "review",
+      "updated_at": "2026-12-10T21:45:32.562Z",
       "pr": 4
     },
     {
