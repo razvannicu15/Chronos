@@ -1,18 +1,24 @@
 {
   "schema": 1,
-  "revision": 11,
+  "revision": 12,
   "active": [
     {
       "id": "release-hardening",
       "agent": "chatgpt",
       "branch": "agent/chatgpt/release-hardening",
-      "base_sha": "6b5efbc510f255654216279b17fa521a5e1eb861",
+      "base_sha": "f02d6fcf4fb29dc77700aac4354b6e8555577695",
       "scope": [
-        "*"
+        ".github/workflows/build.yml",
+        ".github/workflows/data.yml",
+        ".github/workflows/explore.yml",
+        ".github/workflows/names.yml",
+        ".github/workflows/rulers.yml",
+        ".github/workflows/web.yml",
+        "docs/CONTEXT.md"
       ],
-      "goal": "Synchronize PR #2 with owner-merged protocol; document release contract",
-      "status": "working",
-      "updated_at": "2026-12-10T17:25:18.663Z",
+      "goal": "Synchronized release hardening and context; renewed exact-head review and CI needed",
+      "status": "review",
+      "updated_at": "2026-12-10T17:26:09.067Z",
       "pr": 2
     }
   ],
