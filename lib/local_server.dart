@@ -54,7 +54,7 @@ class LocalServer {
 
   HttpServer? _server;
   int port = 0;
-  late Directory _packs, _cache, _data, _ui;
+  late Directory _packs, _cache, _data, _ui, _stg;
   /// Apelat când interfața a fost actualizată de pe site (se reîncarcă pagina).
   void Function()? onUiUpdated;
   String _dataState = '';
@@ -158,6 +158,7 @@ class LocalServer {
     _cache = Directory('${dir.path}/cache')..createSync(recursive: true);
     _data = Directory('${dir.path}/data')..createSync(recursive: true);
     _ui = Directory('${dir.path}/ui')..createSync(recursive: true);
+    _stg = Directory('${dir.path}/ui_stage')..createSync(recursive: true);
     _settings = File('${dir.path}/settings.json');
     if (_settings.existsSync()) {
       try {
@@ -394,6 +395,15 @@ class LocalServer {
 
   /// Un APK mai nou decât fișierele descărcate: le ștergem pe cele vechi.
   Future<void> _uiInit() async {
+    // o activare întreruptă la mijloc ar lăsa fișiere din două versiuni: le ștergem, rămân cele din APK
+    if (File('${_ui.path}/.committing').existsSync()) {
+      for (final e in _ui.listSync()) {
+        try {
+          e.deleteSync(recursive: true);
+        } catch (_) {}
+      }
+      return;
+    }
     final u = _readUi();
     if (u == null) return;
     final b = await _bundledFiles();
@@ -430,17 +440,28 @@ class LocalServer {
         }
       }
       final cur = <String, dynamic>{...Map<String, dynamic>.from(b['files'] as Map), ...mine};
-      final todo = [for (final e in rf.entries) if (cur[e.key] != e.value && !e.key.contains('..')) e.key];
+      // Fișierele noi se descarcă într-o zonă de pregătire, nu în interfața activă. Ce a rămas
+      // dintr-o rulare întreruptă se păstrează dacă are încă amprenta corectă.
+      final staged = <String, dynamic>{};
+      final sf = File('${_stg.path}/state.json');
+      if (sf.existsSync()) {
+        try {
+          final sj = jsonDecode(sf.readAsStringSync()) as Map;
+          if (sj['files'] is Map) {
+            for (final e in Map<String, dynamic>.from(sj['files'] as Map).entries) {
+              if (rf[e.key] == e.value && File('${_stg.path}/${e.key}').existsSync()) staged[e.key] = e.value;
+            }
+          }
+        } catch (_) {}
+      }
+      void saveStage() => sf.writeAsStringSync(jsonEncode({'t': rt, 'files': staged}), flush: true);
+      final todo = [for (final e in rf.entries) if (cur[e.key] != e.value && staged[e.key] != e.value && !e.key.contains('..')) e.key];
       void save(bool done) => File('${_ui.path}/state.json').writeAsStringSync(jsonEncode({'t': rt, 'files': mine, 'done': done}), flush: true);
-      if (todo.isEmpty) {
+      if (todo.isEmpty && staged.isEmpty) {
         save(true);
         return;
       }
-      save(false);
-      todo.sort((a, b) => (a.startsWith('maps/') ? 1 : 0).compareTo(b.startsWith('maps/') ? 1 : 0));
-      final small = todo.where((p) => !p.startsWith('maps/')).length;
-      var done = 0, fail = 0, i = 0;
-      var reloaded = small == 0;
+      var fail = 0, i = 0;
       Future<void> worker() async {
         while (true) {
           if (i >= todo.length) return;
@@ -448,26 +469,42 @@ class LocalServer {
           try {
             final r = await _client.get(Uri.parse('$_web/$p'), headers: {'User-Agent': userAgent}).timeout(const Duration(seconds: 120));
             if (r.statusCode != 200 || md5.convert(r.bodyBytes).toString() != rf[p]) throw 'bad';
-            final f = File('${_ui.path}/$p');
+            final f = File('${_stg.path}/$p');
             f.parent.createSync(recursive: true);
             await File('${f.path}.part').writeAsBytes(r.bodyBytes, flush: true);
             await File('${f.path}.part').rename(f.path);
-            mine[p] = rf[p];
-            save(false);
+            staged[p] = rf[p];
+            saveStage();
           } catch (_) {
             fail++;
-          }
-          done++;
-          if (!reloaded && done >= small) {
-            reloaded = true;
-            onUiUpdated?.call();
           }
         }
       }
 
       await Future.wait([for (var k = 0; k < 3; k++) worker()]);
-      save(fail == 0);
-      if (mine.isNotEmpty) onUiUpdated?.call();
+      // Dacă ceva a lipsit, interfața activă rămâne neatinsă; data viitoare continuăm de unde a rămas.
+      if (fail > 0) {
+        saveStage();
+        return;
+      }
+      // Activare dintr-o singură trecere: copiem totul, apoi scriem starea și reîncărcăm o singură dată.
+      final marker = File('${_ui.path}/.committing');
+      marker.writeAsStringSync('1', flush: true);
+      for (final e in staged.entries) {
+        final src = File('${_stg.path}/${e.key}');
+        final dst = File('${_ui.path}/${e.key}');
+        dst.parent.createSync(recursive: true);
+        await src.copy('${dst.path}.part');
+        await File('${dst.path}.part').rename(dst.path);
+        mine[e.key] = e.value;
+      }
+      save(true);
+      marker.deleteSync();
+      try {
+        _stg.deleteSync(recursive: true);
+        _stg.createSync(recursive: true);
+      } catch (_) {}
+      onUiUpdated?.call();
     } catch (_) {
     } finally {
       _uiBusy = false;

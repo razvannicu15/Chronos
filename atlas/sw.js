@@ -46,7 +46,13 @@ async function swr(name, req, trim) {
 // rețea întâi, cu cache ca rezervă (cod și pagină: mereu versiunea nouă când ești online)
 async function netFirst(req) {
   try { return await put(SHELL, req, await fetch(req)) }
-  catch (e) { return (await caches.match(req, { cacheName: SHELL })) || (await caches.match("index.html", { cacheName: SHELL })) || Response.error() }
+  catch (e) {
+    const hit = await caches.match(req, { cacheName: SHELL });
+    if (hit) return hit;
+    // pagina de rezervă doar pentru navigare; un script/JSON lipsă trebuie să dea eroare, nu HTML cu 200
+    if (req.mode === "navigate") { const idx = await caches.match("index.html", { cacheName: SHELL }); if (idx) return idx }
+    return Response.error();
+  }
 }
 async function trimCache(name, max) {
   const c = await caches.open(name), ks = await c.keys();
