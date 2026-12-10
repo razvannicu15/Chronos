@@ -1,91 +1,142 @@
-# PROPOSAL ONLY: this file is outside .github/workflows and is not executable.
-# Install only with owner approval; validate check/head association before requiring it.
+# PROPOSAL ONLY: outside .github/workflows; not executable.
 name: Agent scope (proposal)
 on:
   pull_request_target:
-    types: [opened, reopened, synchronize, ready_for_review]
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
 permissions:
   contents: read
   pull-requests: read
+  statuses: write
+concurrency:
+  group: agent-scope-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
 jobs:
   scope:
-    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     steps:
-      # Trusted base workflow only. Never check out or execute PR head code.
-      - uses: actions/github-script@v7
+      # Trusted base workflow; no checkout or execution of PR code.
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7, verified upstream
         with:
           script: |
             const {owner, repo} = context.repo;
-            const pull_number = context.payload.pull_request.number;
+            const eventPR = context.payload.pull_request;
+            const pull_number = eventPR.number;
+            const sha = eventPR.head.sha;
             const getPR = async () => (await github.rest.pulls.get({owner, repo, pull_number})).data;
             const getState = async () => (await github.rest.repos.getContent({
               owner, repo, path: 'AGENT_STATE.json', ref: 'agent-coordination'
             })).data;
+            const status = (state, description) => github.rest.repos.createCommitStatus({
+              owner, repo, sha, state, description, context: 'chronos/agent-scope',
+              target_url: context.serverUrl + '/' + owner + '/' + repo + '/actions/runs/' + context.runId
+            });
             const fail = msg => { throw new Error(msg); };
             const valid = (p, directoryAllowed) => {
               if (typeof p !== 'string' || !p || p.startsWith('/') ||
                   /[\\\x00-\x1f\x7f*?\[\]]/.test(p)) return false;
               if (p.endsWith('/') && !directoryAllowed) return false;
-              const parts = (p.endsWith('/') ? p.slice(0, -1) : p).split('/');
-              return parts.every(x => x && x !== '.' && x !== '..');
+              return (p.endsWith('/') ? p.slice(0, -1) : p).split('/')
+                .every(x => x && x !== '.' && x !== '..');
             };
             const contains = (s, p) => s === '*' || s === p ||
               (s.endsWith('/') && p.startsWith(s));
             const overlaps = (a, b) => contains(a,b) || contains(b,a);
-            const pr = await getPR();
-            if (pr.state !== 'open' || pr.base.ref !== 'main' ||
-                pr.head.repo?.full_name !== pr.base.repo.full_name ||
-                pr.head.sha !== context.payload.pull_request.head.sha)
-              fail('Unexpected PR base, head or repository');
-            const blob = await getState();
-            if (blob.type !== 'file' || blob.encoding !== 'base64') fail('Missing state');
-            const state = JSON.parse(Buffer.from(blob.content,'base64').toString('utf8'));
-            if (![1,2].includes(state.schema) || !Array.isArray(state.active) ||
-                !Number.isSafeInteger(state.revision)) fail('Invalid coordination state');
-            const ids = new Set(), branches = new Set();
-            for (const a of state.active) {
-              if (!a || typeof a.id !== 'string' || !a.id || ids.has(a.id) ||
-                  typeof a.branch !== 'string' || branches.has(a.branch) ||
-                  !['working','paused','review'].includes(a.status) ||
-                  !Array.isArray(a.scope) || !a.scope.length ||
-                  (a.scope.includes('*') && a.scope.length !== 1) ||
-                  !a.scope.every(p => p === '*' || valid(p,true)))
-                fail('Invalid or duplicate reservation');
-              ids.add(a.id); branches.add(a.branch);
-            }
-            const matches = state.active.filter(a => a.branch === pr.head.ref && a.pr === pull_number);
-            if (matches.length !== 1) fail('No unique reservation bound to PR');
-            const own = matches[0];
-            if (own.status === 'paused') fail('Reservation paused');
-            const stale = Date.parse(own.stale_after ?? '');
-            if (Number.isFinite(stale) && Date.now() >= stale)
-              core.warning('Reservation is stale; owner review required, no automatic release');
-            for (const a of state.active) {
-              if (a !== own && own.scope.some(x => a.scope.some(y => overlaps(x,y))))
-                fail('Overlapping active reservations');
-            }
-            const files = await github.paginate(github.rest.pulls.listFiles, {
-              owner, repo, pull_number, per_page: 100
-            });
-            if (files.length !== pr.changed_files || files.length >= 3000)
-              fail('Incomplete or oversized file list');
-            const blocked = new Set([
-              'atlas/files.json', 'atlas/data/myth.json', 'atlas/data/religions.json',
-              'atlas/data/rulers_names.json', 'atlas/data/offices.json',
-              'atlas/data/polity_rel.json', 'atlas/data/rulers_meta.json',
-              'atlas/data/polity_ro.json', 'atlas/data/rulers.json'
-            ]);
-            for (const f of files) {
-              if (['renamed','copied'].includes(f.status) && !f.previous_filename)
-                fail('Missing rename/copy source');
-              for (const p of [f.filename, f.previous_filename].filter(Boolean)) {
-                if (!valid(p,false) || !own.scope.some(s => contains(s,p)))
-                  fail('File outside reserved scope or invalid path');
-                if (blocked.has(p)) fail('Generated or bot-owned file: owner intervention required');
+            const utc = p => typeof p === 'string' &&
+              /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/.test(p) &&
+              Number.isFinite(Date.parse(p));
+            const day = 86400000;
+            const deadline = (a, schema, waiting) => {
+              if (!utc(a.updated_at)) fail('Invalid updated_at');
+              if (schema === 1) return waiting ? null : Date.parse(a.updated_at) + day;
+              if (waiting) {
+                if (a.stale_after !== null) fail('Waiting reservation requires null stale_after');
+                return null;
               }
+              if (!utc(a.stale_after) || Date.parse(a.stale_after) !== Date.parse(a.updated_at) + day)
+                fail('Invalid stale_after');
+              return Date.parse(a.stale_after);
+            };
+            // Same-repo main-target PRs only; never post status to an untrusted fork.
+            if (eventPR.head.repo?.full_name !== eventPR.base.repo.full_name ||
+                eventPR.base.ref !== 'main' || !/^[a-f0-9]{40}$/.test(sha))
+              fail('Unexpected event repository, base or SHA');
+            await status('pending', 'Scope verification pending');
+            try {
+              const pr = await getPR();
+              if (pr.state !== 'open' || pr.base.ref !== 'main' ||
+                  pr.head.repo?.full_name !== pr.base.repo.full_name || pr.head.sha !== sha)
+                fail('PR changed; rerun for current head');
+              if (pr.draft) {
+                core.info('Draft: status stays pending until ready for review.');
+                return;
+              }
+              const blob = await getState();
+              if (blob.type !== 'file' || blob.encoding !== 'base64') fail('Missing state');
+              const state = JSON.parse(Buffer.from(blob.content,'base64').toString('utf8'));
+              if (![1,2].includes(state.schema) || !Array.isArray(state.active) ||
+                  !Number.isSafeInteger(state.revision) || state.revision < 0 ||
+                  !Object.hasOwn(state,'integration')) fail('Invalid coordination state');
+              const ids = new Set(), branches = new Set();
+              for (const a of state.active) {
+                if (!a || typeof a.id !== 'string' || !a.id || ids.has(a.id) ||
+                    typeof a.agent !== 'string' || !a.agent ||
+                    typeof a.branch !== 'string' || !a.branch || branches.has(a.branch) ||
+                    !/^[a-f0-9]{40}$/.test(a.base_sha ?? '') ||
+                    !(a.pr === null || (Number.isSafeInteger(a.pr) && a.pr > 0)) ||
+                    !['working','paused','review'].includes(a.status) ||
+                    !Array.isArray(a.scope) || !a.scope.length ||
+                    (a.scope.includes('*') && a.scope.length !== 1) ||
+                    !a.scope.every(p => p === '*' || valid(p,true)))
+                  fail('Invalid or duplicate reservation');
+                ids.add(a.id); branches.add(a.branch);
+                const stale = deadline(a,state.schema,a.status !== 'working');
+                if (stale !== null && Date.now() >= stale)
+                  core.warning('Working reservation stale; still blocking.');
+              }
+              if (state.integration !== null) {
+                const slot = state.integration;
+                if (!slot || !state.active.some(a => a.id === slot.id && a.agent === slot.agent &&
+                    a.pr === slot.pr && Number.isSafeInteger(slot.pr) && slot.pr > 0))
+                  fail('Invalid integration slot');
+                if (Date.now() >= deadline(slot,state.schema,false))
+                  core.warning('Integration slot stale; still blocking.');
+              }
+              const matches = state.active.filter(a => a.branch === pr.head.ref && a.pr === pull_number);
+              if (matches.length !== 1) fail('No unique reservation bound to PR');
+              const own = matches[0];
+              if (own.status === 'paused') fail('Reservation paused');
+              for (let i=0; i<state.active.length; i++) {
+                for (let j=i+1; j<state.active.length; j++) {
+                  if (state.active[i].scope.some(x => state.active[j].scope.some(y => overlaps(x,y))))
+                    fail('Overlapping active reservations');
+                }
+              }
+              const files = await github.paginate(github.rest.pulls.listFiles, {
+                owner, repo, pull_number, per_page: 100
+              });
+              if (files.length !== pr.changed_files || files.length >= 3000)
+                fail('Incomplete or oversized file list');
+              const blocked = new Set([
+                'atlas/files.json', 'atlas/data/myth.json', 'atlas/data/religions.json',
+                'atlas/data/rulers_names.json', 'atlas/data/offices.json',
+                'atlas/data/polity_rel.json', 'atlas/data/rulers_meta.json',
+                'atlas/data/polity_ro.json', 'atlas/data/rulers.json'
+              ]);
+              for (const f of files) {
+                if (['renamed','copied'].includes(f.status) && !f.previous_filename)
+                  fail('Missing rename/copy source');
+                for (const p of [f.filename, f.previous_filename].filter(Boolean)) {
+                  if (!valid(p,false) || !own.scope.some(s => contains(s,p)))
+                    fail('File outside reserved scope or invalid path');
+                  if (blocked.has(p)) fail('Generated or bot-owned file: owner intervention required');
+                }
+              }
+              const current = await getPR();
+              if ((await getState()).sha !== blob.sha || current.head.sha !== sha ||
+                  current.base.sha !== pr.base.sha || current.draft || current.state !== 'open')
+                fail('State, base or PR changed; rerun');
+              await status('success','Scope validated for current snapshot');
+            } catch (error) {
+              await status('failure','Scope verification failed; see workflow log');
+              throw error;
             }
-            if ((await getState()).sha !== blob.sha ||
-                (await getPR()).head.sha !== pr.head.sha)
-              fail('State or PR changed during validation; rerun');
-            core.info('Scope validated for current PR snapshot.');
