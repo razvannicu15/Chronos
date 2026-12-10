@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 8,
+  "revision": 9,
   "active": [
     {
       "id": "coordination-v2",
@@ -18,7 +18,7 @@
       ],
       "goal": "v3.1 documentation proposal; exact-head review; no merge/activation",
       "status": "review",
-      "updated_at": "2026-12-10T16:57:53.717Z",
+      "updated_at": "2026-12-10T17:11:14.193Z",
       "pr": 1
     },
     {
@@ -40,5 +40,10 @@
       "pr": 2
     }
   ],
-  "integration": null
+  "integration": {
+    "id": "coordination-v2",
+    "agent": "chatgpt",
+    "pr": 1,
+    "updated_at": "2026-12-10T17:11:14.193Z"
+  }
 }
