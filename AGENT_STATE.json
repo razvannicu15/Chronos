@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 17,
+  "revision": 18,
   "active": [
     {
       "id": "continuity-test",
@@ -14,6 +14,23 @@
       "status": "review",
       "updated_at": "2026-12-10T18:01:16.000Z",
       "pr": 3
+    },
+    {
+      "id": "routes-chronology-alexander",
+      "agent": "chatgpt",
+      "branch": "agent/chatgpt/routes-chronology-alexander",
+      "base_sha": "58122ac02ba3b8d17116c711882b0ffa370360a3",
+      "scope": [
+        "atlas/app.js",
+        "atlas/index.html",
+        "atlas/data/trasee/index.json",
+        "atlas/data/trasee/alexander.json",
+        "pubspec.yaml"
+      ],
+      "goal": "Chronological route cards with year ranges and Alexander campaign; ensure bundled route assets",
+      "status": "working",
+      "updated_at": "2026-12-10T21:14:52.072Z",
+      "pr": null
     }
   ],
   "integration": null
