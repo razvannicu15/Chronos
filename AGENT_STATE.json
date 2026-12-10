@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 19,
+  "revision": 20,
   "active": [
     {
       "id": "continuity-test",
@@ -31,6 +31,21 @@
       "status": "review",
       "updated_at": "2026-12-10T21:18:23.431Z",
       "pr": 4
+    },
+    {
+      "id": "delegated-integration",
+      "agent": "chatgpt",
+      "branch": "agent/chatgpt/delegated-integration",
+      "base_sha": "58122ac02ba3b8d17116c711882b0ffa370360a3",
+      "scope": [
+        "AGENTS.md",
+        "docs/agents/PROTOCOL.md",
+        ".github/pull_request_template.md"
+      ],
+      "goal": "Owner requested delegation for routine changes; propose governance v3.2, no merge or activation",
+      "status": "working",
+      "updated_at": "2026-12-10T21:21:35.819Z",
+      "pr": null
     }
   ],
   "integration": null
