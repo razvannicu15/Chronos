@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 14,
+  "revision": 15,
   "active": [
     {
       "id": "continuity-test",
@@ -8,12 +8,12 @@
       "branch": "agent/chatgpt/continuity-test",
       "base_sha": "58122ac02ba3b8d17116c711882b0ffa370360a3",
       "scope": [
-        "*"
+        "docs/CONTEXT.md"
       ],
-      "goal": "Continuity dry run: update context verification baseline; hand off manual tag rerun documentation check to Claude",
-      "status": "working",
-      "updated_at": "2026-12-10T17:57:36.852Z",
-      "pr": null
+      "goal": "Continuity dry run: phase A done; phase B awaiting owner-authorized handoff to Claude",
+      "status": "paused",
+      "updated_at": "2026-12-10T17:58:16.874Z",
+      "pr": 3
     }
   ],
   "integration": null
