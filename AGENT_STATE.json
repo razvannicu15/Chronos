@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "revision": 15,
+  "revision": 16,
   "active": [
     {
       "id": "continuity-test",
-      "agent": "chatgpt",
+      "agent": "claude",
       "branch": "agent/chatgpt/continuity-test",
       "base_sha": "58122ac02ba3b8d17116c711882b0ffa370360a3",
       "scope": [
         "docs/CONTEXT.md"
       ],
-      "goal": "Continuity dry run: phase A done; phase B awaiting owner-authorized handoff to Claude",
-      "status": "paused",
-      "updated_at": "2026-12-10T17:58:16.874Z",
+      "goal": "Continuity dry run: phase A done (ChatGPT); phase B in progress (Claude) after owner continuation request",
+      "status": "working",
+      "updated_at": "2026-12-10T18:00:43.000Z",
       "pr": 3
     }
   ],
