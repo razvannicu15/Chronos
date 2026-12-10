@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 18,
+  "revision": 19,
   "active": [
     {
       "id": "continuity-test",
@@ -27,10 +27,10 @@
         "atlas/data/trasee/alexander.json",
         "pubspec.yaml"
       ],
-      "goal": "Chronological route cards with year ranges and Alexander campaign; ensure bundled route assets",
-      "status": "working",
-      "updated_at": "2026-12-10T21:14:52.072Z",
-      "pr": null
+      "goal": "Chronological route cards and Alexander implemented; exact-head review and CI pending",
+      "status": "review",
+      "updated_at": "2026-12-10T21:18:23.431Z",
+      "pr": 4
     }
   ],
   "integration": null
