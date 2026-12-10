@@ -1,0 +1,7 @@
+# Proposal; not enforced until a compatible owner-approved ruleset exists.
+/AGENTS.md @razvannicu15
+/CLAUDE.md @razvannicu15
+/.github/CODEOWNERS @razvannicu15
+/docs/agents/ @razvannicu15
+/docs/agent-scope-check.yml @razvannicu15
+/.github/workflows/agent-scope-check.yml @razvannicu15
