@@ -607,7 +607,9 @@ let SCRD=null,SSP=[],SCRF=null;async function loadScr(){if(SCRD)return;let D=awa
 const RTX={ro:{t:"Trasee istorice",s:"Povești pe hartă, pas cu pas",b:"‹ Înapoi",n:"Înainte ›",d:"Gata",steps:n=>n+" pași",of:(i,n)=>`${i} din ${n}`,wiki:"Wikipedia",appr:"Zonele, liniile frontului și săgețile sunt orientative: arată direcția și amploarea, nu granițe exacte.",err:"Nu s-a putut încărca traseul – reîncearcă"},en:{t:"Historical routes",s:"Stories on the map, step by step",b:"‹ Back",n:"Next ›",d:"Done",steps:n=>n+" steps",of:(i,n)=>`${i} of ${n}`,wiki:"Wikipedia",appr:"Zones, front lines and arrows are approximate: they show direction and scale, not exact borders.",err:"Could not load the route – try again"}};
 const RX=()=>RTX[S.lang]||RTX.ro;
 let RT=null;
-const yLab=y=>{const f=Math.floor(y);return f<0?`${-f} î.Hr.`:`${f}`};
+const yLab=y=>{const f=Math.floor(y);return f<0?`${-f} ${S.lang==="ro"?"î.Hr.":"BCE"}`:`${f}`};
+const rtPeriod=(a,b)=>{if(!Number.isFinite(a)||!Number.isFinite(b))return "—";const x=Math.floor(a),y=Math.floor(b);if(x===y)return yLab(x);return x<0&&y<0?`${-x}–${-y} ${S.lang==="ro"?"î.Hr.":"BCE"}`:x>=0&&y>=0?`${x}–${y}`:`${yLab(x)}–${yLab(y)}`};
+const rtOrder=(a,b)=>(Number.isFinite(a.y0)?a.y0:Infinity)-(Number.isFinite(b.y0)?b.y0:Infinity)||(Number.isFinite(a.y1)?a.y1:Infinity)-(Number.isFinite(b.y1)?b.y1:Infinity);
 const RTC={r:"#B3261E",b:"#1F5FA8",g:"#4F7A2E",o:"#B26A00"};
 const rtEll=(e,n=40)=>{const [x,y,rx,ry,rot]=e,t=(rot||0)*Math.PI/180,c=Math.cos(t),s=Math.sin(t),k=Math.cos(y*Math.PI/180)||1,o=[];for(let i=0;i<n;i++){const a=i/n*2*Math.PI,u=rx*Math.cos(a),v=ry*Math.sin(a);o.push([x+(u*c-v*s)/k,y+(u*s+v*c)])}return o};
 const RTFC={};
@@ -633,10 +635,10 @@ function drawRT(){const g=$("#rtg");if(!g)return;if(!RT){if(g.firstChild)g.textC
   const hd=[[0,0],[-hs,-hs*.55],[-hs*.7,0],[-hs,hs*.55]].map(q=>[p2_[0]+q[0]*Math.cos(ang)-q[1]*Math.sin(ang),p2_[1]+q[0]*Math.sin(ang)+q[1]*Math.cos(ang)].join(",")).join(" ");
   h+=`<path d="${d}" pathLength="1" class="rtg" style="stroke:#fff;stroke-width:9;stroke-opacity:.8;animation-delay:${dl}s"/><path d="${d}" pathLength="1" class="rtg" style="stroke:${col};stroke-width:5;animation-delay:${dl}s"/><polygon points="${hd}" class="rth" fill="${col}" stroke="#fff" stroke-width="1.5" style="animation-delay:${dl+1.35}s"/>`;
   if(a[2]){const m=pts[n>>1],q=n%2?m:[(m[0]+pts[(n>>1)-1][0])/2,(m[1]+pts[(n>>1)-1][1])/2];h2+=`<text class="rtt rth" x="${q[0]+8}" y="${q[1]-10}" style="fill:${col};animation-delay:${dl+.9}s">${esc(a[2])}</text>`}}}
- for(const m of st.mk||[]){const p=scr([m[0],m[1]]);if(!p)continue;h+=`<circle class="rtring" cx="${p[0]}" cy="${p[1]}" r="7"/><circle class="rtd" cx="${p[0]}" cy="${p[1]}" r="6"/><text class="rtt" x="${p[0]+10}" y="${p[1]+4}">${esc(m[2]||"")}</text>`}
+ for(const m of st.mk||[]){const p=scr([m[0],m[1]]);if(!p)continue;const left=m[3]==="left";h+=`<circle class="rtring" cx="${p[0]}" cy="${p[1]}" r="7"/><circle class="rtd" cx="${p[0]}" cy="${p[1]}" r="6"/><text class="rtt" x="${p[0]+(left?-10:10)}" y="${p[1]+4}" text-anchor="${left?"end":"start"}">${esc(m[2]||"")}</text>`}
  g.innerHTML=h+h2}
 async function openRtList(){const R=RX(),idx=await jget("data/trasee/index.json");$("#rtHT").textContent=R.t;
- $("#rtB").innerHTML=idx&&idx.length?idx.map(r=>`<button class="xc" data-rt="${esc(r.id)}"><i class="rtic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:22px;height:22px"><path d="${r.ic}"/></svg></i><span><b>${esc(S.lang==="ro"?r.ro:r.en)}</b><small>${esc(S.lang==="ro"?r.dro:r.den)} · ${esc(R.steps(r.n))}</small></span></button>`).join(""):`<p class="note">${esc(R.err)}</p>`;openOv("ovRt")}
+ $("#rtB").innerHTML=idx&&idx.length?[...idx].sort(rtOrder).map(r=>`<button class="xc rtc" data-rt="${esc(r.id)}"><span class="rtyears">${esc(rtPeriod(r.y0,r.y1))}</span><span class="rtname"><b>${esc(S.lang==="ro"?r.ro:r.en)}</b><small>${esc(S.lang==="ro"?r.dro:r.den)} · ${esc(R.steps(r.n))}</small></span></button>`).join(""):`<p class="note">${esc(R.err)}</p>`;openOv("ovRt")}
 async function startRoute(id){const R=RX(),r=await jget("data/trasee/"+id+".json");if(!r){toast(R.err);return}
  if(S.layer!=="state")await setLayer("state");
  RT={r,i:0};document.body.classList.add("rt-on");$("#rtbar").hidden=false;rtStep(0)}
