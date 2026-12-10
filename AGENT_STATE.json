@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 20,
+  "revision": 21,
   "active": [
     {
       "id": "continuity-test",
@@ -42,10 +42,10 @@
         "docs/agents/PROTOCOL.md",
         ".github/pull_request_template.md"
       ],
-      "goal": "Owner requested delegation for routine changes; propose governance v3.2, no merge or activation",
-      "status": "working",
-      "updated_at": "2026-12-10T21:21:35.819Z",
-      "pr": null
+      "goal": "v3.2 risk-based delegation proposal; independent review and owner merge required",
+      "status": "review",
+      "updated_at": "2026-12-10T21:24:52.241Z",
+      "pr": 5
     }
   ],
   "integration": null
