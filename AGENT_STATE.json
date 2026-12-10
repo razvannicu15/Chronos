@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2,
+  "revision": 3,
   "active": [
     {
       "id": "coordination-v2",
@@ -8,13 +8,11 @@
       "branch": "agent/chatgpt/coordination-v2",
       "base_sha": "6b5efbc510f255654216279b17fa521a5e1eb861",
       "scope": [
-        "AGENTS.md",
-        ".github/CODEOWNERS",
-        "docs/agent-scope-check.yml"
+        "*"
       ],
-      "goal": "Draft PR proposing Claude's eight coordination corrections; no merge or activation",
-      "status": "review",
-      "updated_at": "2026-12-10T16:29:50.366Z",
+      "goal": "Owner-authorized v3 proposal on PR #1; no merge/activation",
+      "status": "working",
+      "updated_at": "2026-12-10T16:41:05.006Z",
       "pr": 1
     }
   ],
