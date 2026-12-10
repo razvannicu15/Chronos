@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 26,
+  "revision": 27,
   "active": [
     {
       "id": "continuity-test",
@@ -14,6 +14,25 @@
       "status": "review",
       "updated_at": "2026-12-10T18:01:16.000Z",
       "pr": 3
+    },
+    {
+      "id": "routes-epochs-four",
+      "agent": "chatgpt",
+      "branch": "agent/chatgpt/routes-epochs-four",
+      "base_sha": "e4439b92349b1ab0a452fca1b562f598ef296790",
+      "scope": [
+        "atlas/app.js",
+        "atlas/index.html",
+        "atlas/data/trasee/index.json",
+        "atlas/data/trasee/napoleon.json",
+        "atlas/data/trasee/genghis.json",
+        "atlas/data/trasee/crusades.json",
+        "atlas/data/trasee/ottoman.json"
+      ],
+      "goal": "Four bilingual historical routes and collapsible chronological epoch groups; R2 UI plus content",
+      "status": "working",
+      "updated_at": "2026-12-10T22:14:09.466Z",
+      "pr": null
     }
   ],
   "integration": null
