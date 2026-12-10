@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 27,
+  "revision": 28,
   "active": [
     {
       "id": "continuity-test",
@@ -29,10 +29,10 @@
         "atlas/data/trasee/crusades.json",
         "atlas/data/trasee/ottoman.json"
       ],
-      "goal": "Four bilingual historical routes and collapsible chronological epoch groups; R2 UI plus content",
-      "status": "working",
-      "updated_at": "2026-12-10T22:14:09.466Z",
-      "pr": null
+      "goal": "Four new routes and epoch groups implemented; independent browser review and exact-head CI pending",
+      "status": "review",
+      "updated_at": "2026-12-10T22:21:40.982Z",
+      "pr": 6
     }
   ],
   "integration": null
