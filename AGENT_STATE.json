@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 22,
+  "revision": 23,
   "active": [
     {
       "id": "continuity-test",
@@ -42,9 +42,9 @@
         "docs/agents/PROTOCOL.md",
         ".github/pull_request_template.md"
       ],
-      "goal": "Implement agreed v3.2 review refinements",
-      "status": "working",
-      "updated_at": "2026-12-10T21:40:26.132Z",
+      "goal": "Revised v3.2 consensus implemented; exact-head review and CI pending",
+      "status": "review",
+      "updated_at": "2026-12-10T21:41:33.126Z",
       "pr": 5
     }
   ],
