@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 7,
+  "revision": 8,
   "active": [
     {
       "id": "coordination-v2",
@@ -16,9 +16,9 @@
         "docs/agents/BOOTSTRAP.md",
         "docs/agents/PROTOCOL.md"
       ],
-      "goal": "Owner-authorized v3.1 documentation corrections; no merge/activation",
-      "status": "working",
-      "updated_at": "2026-12-10T16:57:13.531Z",
+      "goal": "v3.1 documentation proposal; exact-head review; no merge/activation",
+      "status": "review",
+      "updated_at": "2026-12-10T16:57:53.717Z",
       "pr": 1
     },
     {
