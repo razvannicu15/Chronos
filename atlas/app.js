@@ -637,8 +637,13 @@ function drawRT(){const g=$("#rtg");if(!g)return;if(!RT){if(g.firstChild)g.textC
   if(a[2]){const m=pts[n>>1],q=n%2?m:[(m[0]+pts[(n>>1)-1][0])/2,(m[1]+pts[(n>>1)-1][1])/2];h2+=`<text class="rtt rth" x="${q[0]+8}" y="${q[1]-10}" style="fill:${col};animation-delay:${dl+.9}s">${esc(a[2])}</text>`}}}
  for(const m of st.mk||[]){const p=scr([m[0],m[1]]);if(!p)continue;const left=m[3]==="left";h+=`<circle class="rtring" cx="${p[0]}" cy="${p[1]}" r="7"/><circle class="rtd" cx="${p[0]}" cy="${p[1]}" r="6"/><text class="rtt" x="${p[0]+(left?-10:10)}" y="${p[1]+4}" text-anchor="${left?"end":"start"}">${esc(m[2]||"")}</text>`}
  g.innerHTML=h+h2}
-async function openRtList(){const R=RX(),idx=await jget("data/trasee/index.json");$("#rtHT").textContent=R.t;
- $("#rtB").innerHTML=idx&&idx.length?[...idx].sort(rtOrder).map(r=>`<button class="xc rtc" data-rt="${esc(r.id)}"><span class="rtyears">${esc(rtPeriod(r.y0,r.y1))}</span><span class="rtname"><b>${esc(S.lang==="ro"?r.ro:r.en)}</b><small>${esc(S.lang==="ro"?r.dro:r.den)} · ${esc(R.steps(r.n))}</small></span></button>`).join(""):`<p class="note">${esc(R.err)}</p>`;openOv("ovRt")}
+const RTeras=[["ancient","Antichitate","Antiquity"],["medieval","Evul Mediu","Middle Ages"],["early","Epoca modernă timpurie","Early modern period"],["modern","Epoca modernă","Modern period"],["contemporary","Epoca contemporană","Contemporary period"],["other","Alte trasee","Other routes"]];
+const rtEra=y=>!Number.isFinite(y)?"other":y<476?"ancient":y<1500?"medieval":y<1789?"early":y<1914?"modern":"contemporary";
+const rtFold=new Map();
+const rtCard=(r,R)=>`<button class="xc rtc" data-rt="${esc(r.id)}"><span class="rtyears">${esc(rtPeriod(r.y0,r.y1))}</span><span class="rtname"><b>${esc(S.lang==="ro"?r.ro:r.en)}</b><small>${esc(S.lang==="ro"?r.dro:r.den)} · ${esc(R.steps(r.n))}</small></span></button>`;
+function rtCatalog(idx,R){const groups=new Map(RTeras.map(([k])=>[k,[]]));for(const r of [...idx].sort(rtOrder))groups.get(rtEra(r.y0)).push(r);
+ return RTeras.filter(([k])=>groups.get(k).length).map(([k,ro,en])=>{const rows=groups.get(k),opened=rtFold.has(k)?rtFold.get(k):k==="ancient";return `<details class="rtera" data-era="${k}"${opened?" open":""}><summary><span>${esc(S.lang==="ro"?ro:en)}</span><span class="rtcount">${rows.length}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary><div class="rtitems">${rows.map(r=>rtCard(r,R)).join("")}</div></details>`}).join("")}
+async function openRtList(){const R=RX(),idx=await jget("data/trasee/index.json"),body=$("#rtB");$("#rtHT").textContent=R.t;body.querySelectorAll("details[data-era]").forEach(d=>rtFold.set(d.dataset.era,d.open));body.innerHTML=Array.isArray(idx)&&idx.length?rtCatalog(idx,R):`<p class="note">${esc(R.err)}</p>`;openOv("ovRt")}
 async function startRoute(id){const R=RX(),r=await jget("data/trasee/"+id+".json");if(!r){toast(R.err);return}
  if(S.layer!=="state")await setLayer("state");
  RT={r,i:0};document.body.classList.add("rt-on");$("#rtbar").hidden=false;rtStep(0)}
