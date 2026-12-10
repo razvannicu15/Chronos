@@ -610,10 +610,19 @@ let RT=null;
 const yLab=y=>{const f=Math.floor(y);return f<0?`${-f} î.Hr.`:`${f}`};
 const RTC={r:"#B3261E",b:"#1F5FA8",g:"#4F7A2E",o:"#B26A00"};
 const rtEll=(e,n=40)=>{const [x,y,rx,ry,rot]=e,t=(rot||0)*Math.PI/180,c=Math.cos(t),s=Math.sin(t),k=Math.cos(y*Math.PI/180)||1,o=[];for(let i=0;i<n;i++){const a=i/n*2*Math.PI,u=rx*Math.cos(a),v=ry*Math.sin(a);o.push([x+(u*c-v*s)/k,y+(u*s+v*c)])}return o};
-const rtZPts=z=>z[1]==="e"?rtEll(z[2]):z[2];
+const RTFC={};
+function rtFeat(spec){const [n,y]=spec.split("|"),yy=+y,k=n+"|"+yy;if(k in RTFC)return RTFC[k];return null}
+async function rtLoad(st){const need=[];for(const z of st.zn||[])if(z[1]==="f"||z[1]==="fo")need.push(z[2]);
+ await Promise.all(need.map(async sp=>{const [n,y]=sp.split("|"),yy=+y,k=n+"|"+yy;if(k in RTFC)return;const fs=await loadMap(Math.floor(yy/100));RTFC[k]=fs&&fs.find(f=>f.properties.NAME===n&&f.properties.from<=yy&&yy<=f.properties.to)||null}));schedule()}
+const rtZPts=z=>z[1]==="e"?rtEll(z[2]):z[1]==="p"?z[2]:[];
 function drawRT(){const g=$("#rtg");if(!g)return;if(!RT){if(g.firstChild)g.textContent="";return}
- const st=RT.r.steps[RT.i];let h="";const ln=d3.line().curve(d3.curveCatmullRom.alpha(.5)),lz=d3.line().curve(d3.curveCatmullRomClosed.alpha(.5)),lp=d3.line();
- for(const z of st.zn||[]){const pts=rtZPts(z).map(scr);if(pts.some(q=>!q))continue;const col=RTC[z[0]]||RTC.r;
+ const st=RT.r.steps[RT.i];let h="",h2="";const ln=d3.line().curve(d3.curveCatmullRom.alpha(.5)),lz=d3.line().curve(d3.curveCatmullRomClosed.alpha(.5)),lp=d3.line();
+ const gp=d3.geoPath(proj()),tf=S.mode==="2d"?zt.toString():"";let fz="";
+ for(const z of st.zn||[]){if(z[1]!=="f"&&z[1]!=="fo")continue;const f=rtFeat(z[2]);if(!f)continue;const col=RTC[z[0]]||RTC.r,d=gp(f);if(!d)continue;
+  fz+=z[1]==="f"?`<path d="${d}" fill="${col}" fill-opacity=".24" stroke="${col}" stroke-width="2" stroke-opacity=".85" vector-effect="non-scaling-stroke"/>`:`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/>`;
+  if(z[3]){const c=d3.geoCentroid(f),q=scr(c);if(q)h2+=`<text class="rtt rtz" x="${q[0]}" y="${q[1]}" text-anchor="middle" style="fill:${col}">${esc(z[3])}</text>`}}
+ if(fz)h+=`<g transform="${tf}">${fz}</g>`;
+ for(const z of st.zn||[]){if(z[1]==="f"||z[1]==="fo")continue;const pts=rtZPts(z).map(scr);if(pts.some(q=>!q))continue;const col=RTC[z[0]]||RTC.r;
   h+=`<path d="${lp(pts)}Z" fill="${col}" fill-opacity=".2" stroke="${col}" stroke-width="2" stroke-opacity=".8"/>`;
   if(z[3]){const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);h+=`<text class="rtt rtz" x="${(Math.min(...xs)+Math.max(...xs))/2}" y="${(Math.min(...ys)+Math.max(...ys))/2}" text-anchor="middle" style="fill:${col}">${esc(z[3])}</text>`}}
  for(const f of st.fr||[]){const pts=f[1].map(scr);if(pts.some(q=>!q))continue;const col=RTC[f[0]]||RTC.r,d=ln(pts);
@@ -623,13 +632,13 @@ function drawRT(){const g=$("#rtg");if(!g)return;if(!RT){if(g.firstChild)g.textC
   const col=RTC[a[0]]||RTC.r;h+=`<path class="rta" d="${ln(pts)}" stroke="${col}" marker-end="url(#ah${a[0]})"/>`;
   if(a[2]){const m=pts[pts.length>>1],q=pts.length%2?m:[(m[0]+pts[(pts.length>>1)-1][0])/2,(m[1]+pts[(pts.length>>1)-1][1])/2];h+=`<text class="rtt" x="${q[0]+8}" y="${q[1]-8}" style="fill:${col}">${esc(a[2])}</text>`}}
  for(const m of st.mk||[]){const p=scr([m[0],m[1]]);if(!p)continue;h+=`<circle class="rtd" cx="${p[0]}" cy="${p[1]}" r="6"/><text class="rtt" x="${p[0]+10}" y="${p[1]+4}">${esc(m[2]||"")}</text>`}
- g.innerHTML=h}
+ g.innerHTML=h+h2}
 async function openRtList(){const R=RX(),idx=await jget("data/trasee/index.json");$("#rtHT").textContent=R.t;
  $("#rtB").innerHTML=idx&&idx.length?idx.map(r=>`<button class="xc" data-rt="${esc(r.id)}"><i class="rtic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:22px;height:22px"><path d="${r.ic}"/></svg></i><span><b>${esc(S.lang==="ro"?r.ro:r.en)}</b><small>${esc(S.lang==="ro"?r.dro:r.den)} · ${esc(R.steps(r.n))}</small></span></button>`).join(""):`<p class="note">${esc(R.err)}</p>`;openOv("ovRt")}
 async function startRoute(id){const R=RX(),r=await jget("data/trasee/"+id+".json");if(!r){toast(R.err);return}
  if(S.layer!=="state")await setLayer("state");
  RT={r,i:0};document.body.classList.add("rt-on");$("#rtbar").hidden=false;rtStep(0)}
-function rtFit(st){const pts=[];(st.mk||[]).forEach(m=>pts.push([m[0],m[1]]));(st.ar||[]).forEach(a=>a[1].forEach(q=>pts.push(q)));(st.zn||[]).forEach(z=>rtZPts(z).forEach(q=>pts.push(q)));(st.fr||[]).forEach(f=>f[1].forEach(q=>pts.push(q)));if(!pts.length||S.mode!=="2d")return null;
+function rtFit(st){if(st.fit&&S.mode==="2d"){const a=p2(st.fit[0]),b=p2(st.fit[1]),x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]),mob=window.innerWidth<900,aw=mob?W:W*.55,ah=mob?H*.42:H*.8,k=clamp(Math.min(aw*.85/Math.max(x1-x0,1),ah*.85/Math.max(y1-y0,1)),1.2,30),c=p2.invert([(x0+x1)/2,(y0+y1)/2]);return [c[0],c[1],k]}const pts=[];(st.mk||[]).forEach(m=>pts.push([m[0],m[1]]));(st.ar||[]).forEach(a=>a[1].forEach(q=>pts.push(q)));(st.zn||[]).forEach(z=>rtZPts(z).forEach(q=>pts.push(q)));(st.fr||[]).forEach(f=>f[1].forEach(q=>pts.push(q)));if(!pts.length||S.mode!=="2d")return null;
  const ps=pts.map(q=>p2(q)),xs=ps.map(q=>q[0]),ys=ps.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
  if(x1-x0<1.5&&y1-y0<1.5)return null;const mob=window.innerWidth<900,aw=mob?W:W*.55,ah=mob?H*.42:H*.8;
  const k=clamp(Math.min(aw*.7/Math.max(x1-x0,1),ah*.7/Math.max(y1-y0,1)),2,30),c=p2.invert([(x0+x1)/2,(y0+y1)/2]);return [c[0],c[1],k]}
@@ -638,7 +647,7 @@ function rtStep(i){if(!RT)return;const R=RX(),r=RT.r,n=r.steps.length;i=clamp(i,
  $("#rtP").textContent=R.b;$("#rtP").disabled=i===0;$("#rtF").textContent=i===n-1?R.d:R.n;
  showSheet(`<span style="color:var(--acc)">${esc(S.lang==="ro"?r.ro:r.en)}</span><span style="color:var(--mut)">· ${esc(yLab(st.y))}</span>`,tx.t,
   `<p class="rtx">${esc(tx.x)}</p><div class="acts"><a class="act" data-ext href="${esc(wikiLink({ten:st.w},st.w))}">${ICO(IC.ext)}${R.wiki}</a></div>${(st.zn||st.fr||st.ar)?`<p class="note">${esc(R.appr)}</p>`:""}`);
- tweenT(st.y);const f=rtFit(st);if(f)flyTo(f[0],f[1],f[2]);else flyTo(st.ll[0],st.ll[1],st.k*2.4);schedule()}
+ tweenT(st.y);rtLoad(st);const f=rtFit(st);if(f)flyTo(f[0],f[1],f[2]);else flyTo(st.ll[0],st.ll[1],st.k*2.4);schedule()}
 function exitRoute(){RT=null;schedule();document.body.classList.remove("rt-on");$("#rtbar").hidden=true;closeSheet()}
 $("#bRt").onclick=openRtList;$("#bRt").setAttribute("aria-label",RX().t);$("#rtX").setAttribute("aria-label",S.lang==="ro"?"Ieși din traseu":"Exit route");
 $("#rtP").onclick=()=>rtStep(RT.i-1);
