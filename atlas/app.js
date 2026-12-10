@@ -603,16 +603,40 @@ let shH=0,shT=0;
 new ResizeObserver(()=>{const h=sheet.offsetHeight;if(!S.fitF||sheet.hidden||Math.abs(h-shH)<40){shH=h;return}shH=h;clearTimeout(shT);shT=setTimeout(()=>{if(S.fitF&&!sheet.hidden)fitFeature(S.fitF)},250)}).observe(sheet);
 async function setRelMap(on){if(on&&!RELP){const [a,b]=await Promise.all([jget("data/rel_modern.json"),jget("data/polity_rel.json")]);RELP={...(a||{}),...(b||{})}}if(on)await loadRBF();S.relMap=on;relHi=null;paint()}
 let SCRD=null,SSP=[],SCRF=null;async function loadScr(){if(SCRD)return;let D=await jget("data/scripts.json"),m=await jget("maps/scr.json");if(D&&(!m||m.features.length!==D.g.length)){delete XD["maps/scr.json"];m=await jget("maps/scr.json")}if(!D||!m||m.features.length!==D.g.length){toast(S.lang==="ro"?"Nu s-au putut încărca alfabetele – reîncearcă":"Could not load alphabets – try again");throw new Error("scr")}SCRD=D;{SCRF=m.features}{const st=document.createElement("style");st.textContent=SCRD.s.filter(x=>x.f).map(x=>`@font-face{font-family:${x.f};src:url(fonts/${x.f}.woff) format("woff");font-display:swap}`).join("");document.head.appendChild(st)}for(const x of SCRD.s){RELC[x.id]=x.c;SSP.push({id:"rs:"+x.id,k:"rs",g:"rel",s:x.s,e:x.e,alive:x.e>=2026,ro:x.ro,en:x.en,c:x.c,links:5})}}
+/* ---------- TRASEE ---------- */
+const RTX={ro:{t:"Trasee istorice",s:"Povești pe hartă, pas cu pas",b:"‹ Înapoi",n:"Înainte ›",d:"Gata",steps:n=>n+" pași",of:(i,n)=>`${i} din ${n}`,wiki:"Wikipedia",err:"Nu s-a putut încărca traseul – reîncearcă"},en:{t:"Historical routes",s:"Stories on the map, step by step",b:"‹ Back",n:"Next ›",d:"Done",steps:n=>n+" steps",of:(i,n)=>`${i} of ${n}`,wiki:"Wikipedia",err:"Could not load the route – try again"}};
+const RX=()=>RTX[S.lang]||RTX.ro;
+let RT=null;
+const yLab=y=>{const f=Math.floor(y);return f<0?`${-f} î.Hr.`:`${f}`};
+async function openRtList(){const R=RX(),idx=await jget("data/trasee/index.json");$("#rtHT").textContent=R.t;
+ $("#rtB").innerHTML=idx&&idx.length?idx.map(r=>`<button class="xc" data-rt="${esc(r.id)}"><i class="rtic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:22px;height:22px"><path d="${r.ic}"/></svg></i><span><b>${esc(S.lang==="ro"?r.ro:r.en)}</b><small>${esc(S.lang==="ro"?r.dro:r.den)} · ${esc(R.steps(r.n))}</small></span></button>`).join(""):`<p class="note">${esc(R.err)}</p>`;openOv("ovRt")}
+async function startRoute(id){const R=RX(),r=await jget("data/trasee/"+id+".json");if(!r){toast(R.err);return}
+ if(S.layer!=="state")await setLayer("state");
+ RT={r,i:0};document.body.classList.add("rt-on");$("#rtbar").hidden=false;rtStep(0)}
+function rtStep(i){if(!RT)return;const R=RX(),r=RT.r,n=r.steps.length;i=clamp(i,0,n-1);RT.i=i;const st=r.steps[i],tx=st[S.lang]||st.ro;
+ $("#rtT").textContent=tx.t;$("#rtN").textContent=`${yLab(st.y)} · ${R.of(i+1,n)}`;$("#rtPg").style.width=((i+1)/n*100)+"%";
+ $("#rtP").textContent=R.b;$("#rtP").disabled=i===0;$("#rtF").textContent=i===n-1?R.d:R.n;
+ showSheet(`<span style="color:var(--acc)">${esc(S.lang==="ro"?r.ro:r.en)}</span><span style="color:var(--mut)">· ${esc(yLab(st.y))}</span>`,tx.t,
+  `<p class="rtx">${esc(tx.x)}</p><div class="acts"><a class="act" data-ext href="${esc(wikiLink({ten:st.w},st.w))}">${ICO(IC.ext)}${R.wiki}</a></div>`);
+ tweenT(st.y);flyTo(st.ll[0],st.ll[1],st.k*2.4)}
+function exitRoute(){RT=null;document.body.classList.remove("rt-on");$("#rtbar").hidden=true;closeSheet()}
+$("#bRt").onclick=openRtList;$("#bRt").setAttribute("aria-label",RX().t);$("#rtX").setAttribute("aria-label",S.lang==="ro"?"Ieși din traseu":"Exit route");
+$("#rtP").onclick=()=>rtStep(RT.i-1);
+$("#rtF").onclick=()=>{if(RT.i>=RT.r.steps.length-1)exitRoute();else rtStep(RT.i+1)};
+$("#rtX").onclick=exitRoute;
+$("#rtB").addEventListener("click",e=>{const b=e.target.closest("[data-rt]");if(!b)return;closeOv();startRoute(b.dataset.rt)});
 const mapView=()=>S.evOn&&S.layer==="state"?"events":"atlas";
 const LAYI={scr:'<path d="M5 19l5-14 5 14M7 14h6M17 9h3M18.5 9v9"/>',state:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',rel:'<path d="M12 3v18M7 8h10"/>',myth:'<circle cx="12" cy="7" r="3"/><circle cx="5.5" cy="18" r="2.5"/><circle cx="18.5" cy="18" r="2.5"/><path d="M12 10v3M12 13l-6 2.5M12 13l6 2.5"/>'};
 function renderLay(){$("#layT").textContent=L.layT;const st=S.layer==="state";
  $("#layB").innerHTML=`<div class="lay3">${["state","rel",...(S.scrTab?["scr"]:[])].map(k=>`<button data-ly="${k}" aria-pressed="${S.layer===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LAYI[k]}</svg>${esc(L.lay[k])}</button>`).join("")}</div>`+
  (st?sw("evOn",S.evOn,L.layEv,L.layEvS):"")+sw("modern",S.modern,L.layMod,L.layModS)+
+ `<button class="xc" data-lyr="1" style="margin-top:6px"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19a2 2 0 100-4 2 2 0 000 4zM19 9a2 2 0 100-4 2 2 0 000 4zM7 17c6 0 2-10 8-10h2"/></svg></i><span><b>${esc(RX().t)}</b><small>${esc(RX().s)}</small></span></button>`+
  `<button class="xc" data-lyl="1" style="margin-top:6px"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l2-9 4 4 2-6 2 6 4-4 2 9zM4 20h16"/></svg></i><span><b>${esc(L.layList)}</b><small>${esc(L.layListS)}</small></span></button>`}
 async function setLayer(l){if(l==="scr"){try{await loadScr()}catch(e){if(S.layer==="scr"){S.layer="state";ls.set("layer","state");await setRelMap(false);setView(mapView())}return}}S.layer=l;tlw.scrollTop=0;ls.set("layer",l);await setRelMap(l!=="state");if(l==="rel")toast(L.xp.relHint);setView(mapView());schedule()}
 $("#layB").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.ly){setLayer(b.dataset.ly).then(renderLay)}
  else if(b.dataset.sw){const k=b.dataset.sw;if(k==="modern"){toggleModern();b.setAttribute("aria-checked",S.modern);return}S[k]=!S[k];ls.set(k,S[k]?1:0);b.setAttribute("aria-checked",S[k]);if(k==="rulOn"&&S.rulOn)rulers();if(k==="evOn")setView(mapView());schedule()}
+ else if(b.dataset.lyr){openRtList()}
  else if(b.dataset.lyl){closeOv();XS.page="rul";XS.from="map";setView("explore")}});
 function closeSheet(){S.fitF=null;sheet.hidden=true;S.sel=null;S.selState=null;gSt.selectAll("path").classed("on",false);schedule()}
 $("#shClose").onclick=closeSheet;
