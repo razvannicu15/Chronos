@@ -604,24 +604,32 @@ new ResizeObserver(()=>{const h=sheet.offsetHeight;if(!S.fitF||sheet.hidden||Mat
 async function setRelMap(on){if(on&&!RELP){const [a,b]=await Promise.all([jget("data/rel_modern.json"),jget("data/polity_rel.json")]);RELP={...(a||{}),...(b||{})}}if(on)await loadRBF();S.relMap=on;relHi=null;paint()}
 let SCRD=null,SSP=[],SCRF=null;async function loadScr(){if(SCRD)return;let D=await jget("data/scripts.json"),m=await jget("maps/scr.json");if(D&&(!m||m.features.length!==D.g.length)){delete XD["maps/scr.json"];m=await jget("maps/scr.json")}if(!D||!m||m.features.length!==D.g.length){toast(S.lang==="ro"?"Nu s-au putut încărca alfabetele – reîncearcă":"Could not load alphabets – try again");throw new Error("scr")}SCRD=D;{SCRF=m.features}{const st=document.createElement("style");st.textContent=SCRD.s.filter(x=>x.f).map(x=>`@font-face{font-family:${x.f};src:url(fonts/${x.f}.woff) format("woff");font-display:swap}`).join("");document.head.appendChild(st)}for(const x of SCRD.s){RELC[x.id]=x.c;SSP.push({id:"rs:"+x.id,k:"rs",g:"rel",s:x.s,e:x.e,alive:x.e>=2026,ro:x.ro,en:x.en,c:x.c,links:5})}}
 /* ---------- TRASEE ---------- */
-const RTX={ro:{t:"Trasee istorice",s:"Povești pe hartă, pas cu pas",b:"‹ Înapoi",n:"Înainte ›",d:"Gata",steps:n=>n+" pași",of:(i,n)=>`${i} din ${n}`,wiki:"Wikipedia",err:"Nu s-a putut încărca traseul – reîncearcă"},en:{t:"Historical routes",s:"Stories on the map, step by step",b:"‹ Back",n:"Next ›",d:"Done",steps:n=>n+" steps",of:(i,n)=>`${i} of ${n}`,wiki:"Wikipedia",err:"Could not load the route – try again"}};
+const RTX={ro:{t:"Trasee istorice",s:"Povești pe hartă, pas cu pas",b:"‹ Înapoi",n:"Înainte ›",d:"Gata",steps:n=>n+" pași",of:(i,n)=>`${i} din ${n}`,wiki:"Wikipedia",appr:"Zonele, liniile frontului și săgețile sunt orientative: arată direcția și amploarea, nu granițe exacte.",err:"Nu s-a putut încărca traseul – reîncearcă"},en:{t:"Historical routes",s:"Stories on the map, step by step",b:"‹ Back",n:"Next ›",d:"Done",steps:n=>n+" steps",of:(i,n)=>`${i} of ${n}`,wiki:"Wikipedia",appr:"Zones, front lines and arrows are approximate: they show direction and scale, not exact borders.",err:"Could not load the route – try again"}};
 const RX=()=>RTX[S.lang]||RTX.ro;
 let RT=null;
-const RTC={r:"#B3261E",b:"#1F5FA8",g:"#4F7A2E"};
+const yLab=y=>{const f=Math.floor(y);return f<0?`${-f} î.Hr.`:`${f}`};
+const RTC={r:"#B3261E",b:"#1F5FA8",g:"#4F7A2E",o:"#B26A00"};
+const rtEll=(e,n=40)=>{const [x,y,rx,ry,rot]=e,t=(rot||0)*Math.PI/180,c=Math.cos(t),s=Math.sin(t),k=Math.cos(y*Math.PI/180)||1,o=[];for(let i=0;i<n;i++){const a=i/n*2*Math.PI,u=rx*Math.cos(a),v=ry*Math.sin(a);o.push([x+(u*c-v*s)/k,y+(u*s+v*c)])}return o};
+const rtZPts=z=>z[1]==="e"?rtEll(z[2]):z[2];
 function drawRT(){const g=$("#rtg");if(!g)return;if(!RT){if(g.firstChild)g.textContent="";return}
- const st=RT.r.steps[RT.i];let h="";const ln=d3.line().curve(d3.curveCatmullRom.alpha(.5));
+ const st=RT.r.steps[RT.i];let h="";const ln=d3.line().curve(d3.curveCatmullRom.alpha(.5)),lz=d3.line().curve(d3.curveCatmullRomClosed.alpha(.5)),lp=d3.line();
+ for(const z of st.zn||[]){const pts=rtZPts(z).map(scr);if(pts.some(q=>!q))continue;const col=RTC[z[0]]||RTC.r;
+  h+=`<path d="${lp(pts)}Z" fill="${col}" fill-opacity=".2" stroke="${col}" stroke-width="2" stroke-opacity=".8"/>`;
+  if(z[3]){const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);h+=`<text class="rtt rtz" x="${(Math.min(...xs)+Math.max(...xs))/2}" y="${(Math.min(...ys)+Math.max(...ys))/2}" text-anchor="middle" style="fill:${col}">${esc(z[3])}</text>`}}
+ for(const f of st.fr||[]){const pts=f[1].map(scr);if(pts.some(q=>!q))continue;const col=RTC[f[0]]||RTC.r,d=ln(pts);
+  h+=`<path d="${d}" fill="none" stroke="#fff" stroke-width="7" stroke-opacity=".85" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 6"/>`;
+  if(f[2]){const m=pts[pts.length>>1];h+=`<text class="rtt" x="${m[0]+8}" y="${m[1]-8}" style="fill:${col}">${esc(f[2])}</text>`}}
  for(const a of st.ar||[]){const pts=a[1].map(scr);if(pts.some(p=>!p))continue;
   const col=RTC[a[0]]||RTC.r;h+=`<path class="rta" d="${ln(pts)}" stroke="${col}" marker-end="url(#ah${a[0]})"/>`;
   if(a[2]){const m=pts[pts.length>>1],q=pts.length%2?m:[(m[0]+pts[(pts.length>>1)-1][0])/2,(m[1]+pts[(pts.length>>1)-1][1])/2];h+=`<text class="rtt" x="${q[0]+8}" y="${q[1]-8}" style="fill:${col}">${esc(a[2])}</text>`}}
  for(const m of st.mk||[]){const p=scr([m[0],m[1]]);if(!p)continue;h+=`<circle class="rtd" cx="${p[0]}" cy="${p[1]}" r="6"/><text class="rtt" x="${p[0]+10}" y="${p[1]+4}">${esc(m[2]||"")}</text>`}
  g.innerHTML=h}
-const yLab=y=>{const f=Math.floor(y);return f<0?`${-f} î.Hr.`:`${f}`};
 async function openRtList(){const R=RX(),idx=await jget("data/trasee/index.json");$("#rtHT").textContent=R.t;
  $("#rtB").innerHTML=idx&&idx.length?idx.map(r=>`<button class="xc" data-rt="${esc(r.id)}"><i class="rtic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:22px;height:22px"><path d="${r.ic}"/></svg></i><span><b>${esc(S.lang==="ro"?r.ro:r.en)}</b><small>${esc(S.lang==="ro"?r.dro:r.den)} · ${esc(R.steps(r.n))}</small></span></button>`).join(""):`<p class="note">${esc(R.err)}</p>`;openOv("ovRt")}
 async function startRoute(id){const R=RX(),r=await jget("data/trasee/"+id+".json");if(!r){toast(R.err);return}
  if(S.layer!=="state")await setLayer("state");
  RT={r,i:0};document.body.classList.add("rt-on");$("#rtbar").hidden=false;rtStep(0)}
-function rtFit(st){const pts=[];(st.mk||[]).forEach(m=>pts.push([m[0],m[1]]));(st.ar||[]).forEach(a=>a[1].forEach(q=>pts.push(q)));if(!pts.length||S.mode!=="2d")return null;
+function rtFit(st){const pts=[];(st.mk||[]).forEach(m=>pts.push([m[0],m[1]]));(st.ar||[]).forEach(a=>a[1].forEach(q=>pts.push(q)));(st.zn||[]).forEach(z=>rtZPts(z).forEach(q=>pts.push(q)));(st.fr||[]).forEach(f=>f[1].forEach(q=>pts.push(q)));if(!pts.length||S.mode!=="2d")return null;
  const ps=pts.map(q=>p2(q)),xs=ps.map(q=>q[0]),ys=ps.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
  if(x1-x0<1.5&&y1-y0<1.5)return null;const mob=window.innerWidth<900,aw=mob?W:W*.55,ah=mob?H*.42:H*.8;
  const k=clamp(Math.min(aw*.7/Math.max(x1-x0,1),ah*.7/Math.max(y1-y0,1)),2,30),c=p2.invert([(x0+x1)/2,(y0+y1)/2]);return [c[0],c[1],k]}
@@ -629,7 +637,7 @@ function rtStep(i){if(!RT)return;const R=RX(),r=RT.r,n=r.steps.length;i=clamp(i,
  $("#rtT").textContent=tx.t;$("#rtN").textContent=`${yLab(st.y)} · ${R.of(i+1,n)}`;$("#rtPg").style.width=((i+1)/n*100)+"%";
  $("#rtP").textContent=R.b;$("#rtP").disabled=i===0;$("#rtF").textContent=i===n-1?R.d:R.n;
  showSheet(`<span style="color:var(--acc)">${esc(S.lang==="ro"?r.ro:r.en)}</span><span style="color:var(--mut)">· ${esc(yLab(st.y))}</span>`,tx.t,
-  `<p class="rtx">${esc(tx.x)}</p><div class="acts"><a class="act" data-ext href="${esc(wikiLink({ten:st.w},st.w))}">${ICO(IC.ext)}${R.wiki}</a></div>`);
+  `<p class="rtx">${esc(tx.x)}</p><div class="acts"><a class="act" data-ext href="${esc(wikiLink({ten:st.w},st.w))}">${ICO(IC.ext)}${R.wiki}</a></div>${(st.zn||st.fr||st.ar)?`<p class="note">${esc(R.appr)}</p>`:""}`);
  tweenT(st.y);const f=rtFit(st);if(f)flyTo(f[0],f[1],f[2]);else flyTo(st.ll[0],st.ll[1],st.k*2.4);schedule()}
 function exitRoute(){RT=null;schedule();document.body.classList.remove("rt-on");$("#rtbar").hidden=true;closeSheet()}
 $("#bRt").onclick=openRtList;$("#bRt").setAttribute("aria-label",RX().t);$("#rtX").setAttribute("aria-label",S.lang==="ro"?"Ieși din traseu":"Exit route");

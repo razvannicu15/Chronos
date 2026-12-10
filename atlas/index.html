@@ -79,6 +79,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .rta{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:10 7;animation:rtf 1s linear infinite}
 @keyframes rtf{to{stroke-dashoffset:-17}}
 .rtt{font:650 13px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.rtz{font-style:italic;font-size:12.5px}
 .rtd{fill:var(--acc);stroke:var(--panel);stroke-width:2.5}
 #cards{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .card{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;max-width:210px;padding:6px 10px 6px 6px;border-radius:12px;background:var(--panel);box-shadow:var(--shadow);pointer-events:auto;cursor:pointer;text-align:left;border:1px solid var(--line);transition:opacity .2s}
@@ -105,7 +106,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 </style>
 <main class="stage" id="stage">
   <svg id="map" role="img" aria-label="Harta lumii în anul selectat"></svg>
-  <svg id="rtsvg" aria-hidden="true"><defs><marker id="ahr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1F5FA8"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4F7A2E"/></marker></defs><g id="rtg"></g></svg>
+  <svg id="rtsvg" aria-hidden="true"><defs><marker id="ahr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1F5FA8"/></marker><marker id="aho" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B26A00"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4F7A2E"/></marker></defs><g id="rtg"></g></svg>
   <div id="cards"></div>
   <div class="chips" id="chips" aria-label="Filtre"></div>
   <div class="mctl">
