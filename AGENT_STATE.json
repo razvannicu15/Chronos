@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 3,
+  "revision": 4,
   "active": [
     {
       "id": "coordination-v2",
@@ -8,11 +8,17 @@
       "branch": "agent/chatgpt/coordination-v2",
       "base_sha": "6b5efbc510f255654216279b17fa521a5e1eb861",
       "scope": [
-        "*"
+        ".github/CODEOWNERS",
+        ".github/pull_request_template.md",
+        "AGENTS.md",
+        "docs/CONTEXT.md",
+        "docs/agent-scope-check.yml",
+        "docs/agents/BOOTSTRAP.md",
+        "docs/agents/PROTOCOL.md"
       ],
-      "goal": "Owner-authorized v3 proposal on PR #1; no merge/activation",
-      "status": "working",
-      "updated_at": "2026-12-10T16:41:05.006Z",
+      "goal": "v3 governance proposal; review exact head, owner-only merge; no activation",
+      "status": "review",
+      "updated_at": "2026-12-10T16:44:55.682Z",
       "pr": 1
     }
   ],
