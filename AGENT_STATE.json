@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 25,
+  "revision": 26,
   "active": [
     {
       "id": "continuity-test",
@@ -14,38 +14,6 @@
       "status": "review",
       "updated_at": "2026-12-10T18:01:16.000Z",
       "pr": 3
-    },
-    {
-      "id": "routes-chronology-alexander",
-      "agent": "chatgpt",
-      "branch": "agent/chatgpt/routes-chronology-alexander",
-      "base_sha": "58122ac02ba3b8d17116c711882b0ffa370360a3",
-      "scope": [
-        "atlas/app.js",
-        "atlas/index.html",
-        "atlas/data/trasee/index.json",
-        "atlas/data/trasee/alexander.json",
-        "pubspec.yaml"
-      ],
-      "goal": "Revised Alexander zones and reference fixes; exact-head review, browser smoke and CI pending",
-      "status": "review",
-      "updated_at": "2026-12-10T21:45:32.562Z",
-      "pr": 4
-    },
-    {
-      "id": "delegated-integration",
-      "agent": "chatgpt",
-      "branch": "agent/chatgpt/delegated-integration",
-      "base_sha": "58122ac02ba3b8d17116c711882b0ffa370360a3",
-      "scope": [
-        "AGENTS.md",
-        "docs/agents/PROTOCOL.md",
-        ".github/pull_request_template.md"
-      ],
-      "goal": "Revised v3.2 consensus implemented; exact-head review and CI pending",
-      "status": "review",
-      "updated_at": "2026-12-10T21:41:33.126Z",
-      "pr": 5
     }
   ],
   "integration": null
