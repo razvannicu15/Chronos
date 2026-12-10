@@ -15,7 +15,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: data
+  group: data-${{ github.ref }}
   cancel-in-progress: false
 
 env:
@@ -24,9 +24,13 @@ env:
 
 jobs:
   data:
+    # Manual dispatches on task refs must not publish or push.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 100
     steps:
+      - name: Require production ref
+        run: test "$GITHUB_REF" = refs/heads/main
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
         with:
