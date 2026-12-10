@@ -435,7 +435,7 @@ function placeUI(){if(!W)return;
   if(!el){el=document.createElement("button");el.className="card rcard";const im=RMETA.img[c.r[2]];const nmR=S.lang==="ro"&&c.r[4]?c.r[4]:c.r[3];
    el.innerHTML=`${im?`<img alt="" loading="lazy" src="${esc("https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(im)+"?width=120")}">`:`<div class="ph"><i></i></div>`}<div><b>♔ ${esc(fmtY(c.r[0])+(c.r[1]!=null&&c.r[1]!==c.r[0]?" – "+fmtY(c.r[1]):""))}</b><span>${esc(nmR)}</span></div><em class="rpin"></em>`;
    const img=el.querySelector("img");if(img)img.onerror=()=>{img.outerHTML=`<div class="ph"><i></i></div>`};
-   const f=c.Lb.f,cp=[c.p0[0],c.p0[1]];el.onclick=()=>openState(f,cp);rbox.appendChild(el);cardEls.set(id,el)}
+   const f=c.Lb.f,cp=[c.p0[0],c.p0[1]];el.onclick=()=>openRulCard(c.r,f,cp);rbox.appendChild(el);cardEls.set(id,el)}
   el.style.width=(phone?132:156)+"px";el.style.transform=`translate(${c.l}px,${c.t}px)`;const pin=el.querySelector(".rpin");pin.style.left=(c.p[0]-c.l-5)+"px";pin.style.top=(c.p[1]-c.t-5)+"px"}
  for(const [id,el] of cardEls)if(id.startsWith("rc:")&&!rkeep.has(id)){el.remove();cardEls.delete(id)}
  /* carduri mitologii (strat Mitologii) */
@@ -684,7 +684,7 @@ function openState(d,ll){const pr=d.properties,n=pr.NAME;if(!n)return;if(S.layer
  S.sel=fake;wikiSummary(fake).then(w=>{const b=document.getElementById("wk");if(!b||S.sel!==fake)return;const en=w&&w.lang==="en"&&S.lang==="ro";b.innerHTML=w&&w.text?`${w.img?`<img class="hero" alt="" src="${esc(imgURL(w.img))}" onerror="this.remove()">`:""}<p class="desc" id="wkT">${esc(w.text)}</p><p class="src" id="wkS">${en?(canTr()?L.translating:L.fromWikiEn+" · EN"):"Wikipedia "+w.lang.toUpperCase()}</p>`:"";if(en&&w.text&&canTr())trText(w.text).then(t=>{if(S.sel!==fake||!document.getElementById("wkT"))return;if(t){$("#wkT").textContent=t;$("#wkS").textContent=L.translated+" · Wikipedia EN"}else $("#wkS").textContent=L.trWait.replace(/:$/,"")+"."})});schedule()}
 $("#shBody").onclick=e=>{const ry=e.target.closest(".ri[data-y]");if(ry&&!e.target.closest("a")){tweenT(+ry.dataset.y+.5);return}const r=e.target.closest(".ri");if(r){const o=BYID.get(r.dataset.id);if(o)openItem(o,true);return}
  const a=e.target.closest("[data-a]");if(!a)return;const A=a.dataset.a,o=S.sel;
- if(A==="who"){whoRuled(WHO_LL);return}if(A==="fly"&&o)flyTo(o.lon,o.lat,Math.max(zt.k,5));if(A==="start"&&o)tweenT(o.s+.5);if(A==="close")closeSheet();
+ if(A==="who"){whoRuled(WHO_LL);return}if(A==="rst"&&RULF){openState(RULF,RULL);return}if(A==="fly"&&o)flyTo(o.lon,o.lat,Math.max(zt.k,5));if(A==="start"&&o)tweenT(o.s+.5);if(A==="close")closeSheet();
  if(A==="save"&&o){S.saved.has(o.id)?S.saved.delete(o.id):S.saved.add(o.id);ls.set("saved",[...S.saved]);a.classList.toggle("on");a.innerHTML=ICO(IC.bm)+(S.saved.has(o.id)?L.saved:L.save)}};
 
 
@@ -703,6 +703,16 @@ async function loadRulers(pr){S.selRul=null;let R=(await rulers())[pr.qid];if((!
  S.selRul={n:key,list};drawTL();const box=document.getElementById("rl");if(!box)return;const y=yKey();
  box.innerHTML=`<div class="secT">${L.rulT}</div><div class="rls">${list.map(r=>`<div class="ri rl${y>=r.s&&y<=r.e?" on":""}" data-y="${r.s}"><span>${esc(nm(r))}</span><em>${esc(rulLine(r))}</em><a class="rx" data-ext href="${esc(r.a?"https://"+(S.lang==="ro"&&r.ro?"ro":"en")+".wikipedia.org/wiki/"+encodeURIComponent(r.a.replace(/ /g,"_")):"https://www.wikidata.org/wiki/"+r.q)}" aria-label="Wikipedia">${ICO(IC.ext)}</a></div>`).join("")}</div>`;
  const on=box.querySelector(".ri.on");if(on){const c=on.parentElement;c.scrollTop=on.offsetTop-c.offsetTop-c.clientHeight/2+on.offsetHeight/2}}
+let RULF=null,RULL=null;
+function openRulCard(r,f,cp){if(!PPQ)PPQ=new Map(PP.map(p=>[p.q,p]));const pp=PPQ.get(+String(r[2]).slice(1));if(pp){openItem(pp,true);return}
+ const ro=S.lang==="ro",name=ro&&r[4]?r[4]:r[3],yrs=fmtY(r[0])+(r[1]!=null&&r[1]!==r[0]?" – "+fmtY(r[1]):""),art=r[5]||r[3],fake={ten:art,tro:null,en:r[3],ro:name},im=RMETA&&RMETA.img[r[2]];
+ RULF=f;RULL=cp;S.selState=null;S.sel=fake;gSt.selectAll("path").classed("on",false);
+ const enL=`https://en.wikipedia.org/wiki/${encodeURIComponent(art.replace(/ /g,"_"))}`,roL=`https://ro.wikipedia.org/w/index.php?search=${encodeURIComponent(name)}`;
+ showSheet(`<i style="background:${css("--acc")}"></i><span>♔ ${ro?"Conducător":"Ruler"}</span><span style="color:var(--mut)">· ${esc(yrs)}</span>`,name,
+  `<div id="wk"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
+  <div class="acts"><a class="act" data-ext href="${esc(enL)}">${ICO(IC.ext)}Wikipedia</a><a class="act" data-ext href="${esc(roL)}">${ICO(IC.ext)}Wiki RO</a><button class="act" data-a="close">${ICO(IC.x)}OK</button></div>
+  <div class="secT">${ro?"Stat":"State"}</div><button class="btn2" data-a="rst" style="width:100%">${esc(pName(f.properties))}</button>`);
+ wikiSummary(fake).then(w=>{const b=document.getElementById("wk");if(!b||S.sel!==fake)return;const pic=(w&&w.img)||(im?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(im)+"?width=640":"");b.innerHTML=`${pic?`<img class="hero" alt="" src="${esc(imgURL(pic))}" onerror="this.remove()">`:""}${w&&w.text?`<p class="desc">${esc(w.text)}</p><p class="src">Wikipedia ${w.lang.toUpperCase()}</p>`:""}`})}
 function openRuler(r){if(!PPQ)PPQ=new Map(PP.map(p=>[p.q,p]));const p=PPQ.get(+String(r.q).slice(1));if(p)openItem(p,true);else tweenT(r.s+.5)}
 
 /* ---------- cine a stăpânit acest loc ---------- */
