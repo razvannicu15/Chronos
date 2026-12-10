@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 16,
+  "revision": 17,
   "active": [
     {
       "id": "continuity-test",
@@ -10,9 +10,9 @@
       "scope": [
         "docs/CONTEXT.md"
       ],
-      "goal": "Continuity dry run: phase A done (ChatGPT); phase B in progress (Claude) after owner continuation request",
-      "status": "working",
-      "updated_at": "2026-12-10T18:00:43.000Z",
+      "goal": "Continuity dry run: phase B done by Claude; awaiting ChatGPT exact-head review",
+      "status": "review",
+      "updated_at": "2026-12-10T18:01:16.000Z",
       "pr": 3
     }
   ],
