@@ -10,7 +10,9 @@ Main: <full SHA>
 - APK / Web / data / offline-cache / manifest / build-release impact (N/A with reason):
 - Regression risk, KISS, UX/DX/AX:
 - Tests run (command/result/CI link):
+- Real-browser smoke (exact head, viewport, affected feature; N/A with reason):
 - Tests not run:
+- Post-merge production evidence (applicable run IDs, live version, latest SHA; pending if not yet merged):
 
 ### Handoff (latest comment supersedes earlier; ~25 lines max)
 - State, branch/PR, blockers, next action, reservation owner/status:
