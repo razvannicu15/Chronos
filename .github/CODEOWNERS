@@ -1,0 +1,6 @@
+# Proposal: human owner approval for governance files; not enforced until a ruleset is configured.
+/AGENTS.md @razvannicu15
+/CLAUDE.md @razvannicu15
+/.github/CODEOWNERS @razvannicu15
+/docs/agent-scope-check.yml @razvannicu15
+/.github/workflows/agent-scope-check.yml @razvannicu15
