@@ -78,17 +78,32 @@ jobs:
           ls -la Chronos-android.apk
 
       - name: Publish release
-        if: github.event_name != 'pull_request'
+        # PR and non-production dispatches may build, but never publish.
+        if: >-
+          github.event.deleted != true &&
+          ((github.ref == 'refs/heads/main' &&
+            (github.event_name == 'push' || github.event_name == 'workflow_dispatch')) ||
+           (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')))
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+          # Shell comparison is case-sensitive; Actions expressions are not.
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/tags/v* ]]; then
             TAG="$GITHUB_REF_NAME"
+            # A version tag must point to a commit already in main's history.
+            STATUS="$(gh api "repos/$REPO/compare/$(git rev-parse HEAD)...main" --jq '.status')"
+            if [[ "$STATUS" != ahead && "$STATUS" != identical ]]; then
+              echo "::error::Version tag is not on main's history."
+              exit 1
+            fi
             gh release view "$TAG" -R "$REPO" >/dev/null 2>&1 || \
               gh release create "$TAG" -R "$REPO" --title "World History $TAG" --generate-notes
-          else
+          elif [[ "$GITHUB_REF" == refs/heads/main && ( "$GITHUB_EVENT_NAME" == push || "$GITHUB_EVENT_NAME" == workflow_dispatch ) ]]; then
             TAG=latest
             gh release view latest -R "$REPO" >/dev/null 2>&1 || \
               gh release create latest -R "$REPO" --target "$GITHUB_SHA" --latest \
                 --title "World History - ultima versiune" --notes "Build automat."
             gh release edit latest -R "$REPO" --notes "Versiunea 0.1.$((100 + GITHUB_RUN_NUMBER)) din $(TZ=Europe/Bucharest date +'%d.%m.%Y %H:%M') (commit ${GITHUB_SHA::7}). Versiunea apare în Setări › Despre."
+          else
+            echo "::error::Ref/event not authorized for publication."
+            exit 1
           fi
           gh release upload "$TAG" Chronos-android.apk -R "$REPO" --clobber

@@ -9,8 +9,12 @@ permissions:
 
 jobs:
   names:
+    # Manual dispatches on task refs must not publish or push.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
+      - name: Require production ref
+        run: test "$GITHUB_REF" = refs/heads/main
       - uses: actions/checkout@v5
       - run: python3 tool/polity_ro.py
       - run: |
