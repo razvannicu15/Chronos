@@ -1,6 +1,20 @@
 {
   "schema": 1,
-  "revision": 0,
-  "active": [],
+  "revision": 1,
+  "active": [
+    {
+      "id": "coordination-v2",
+      "agent": "chatgpt",
+      "branch": "agent/chatgpt/coordination-v2",
+      "base_sha": "6b5efbc510f255654216279b17fa521a5e1eb861",
+      "scope": [
+        "*"
+      ],
+      "goal": "Draft PR proposing Claude's eight coordination corrections; no merge or activation",
+      "status": "working",
+      "updated_at": "2026-12-10T16:27:33.262Z",
+      "pr": null
+    }
+  ],
   "integration": null
 }
