@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 5,
+  "revision": 6,
   "active": [
     {
       "id": "coordination-v2",
@@ -35,9 +35,9 @@
         ".github/workflows/rulers.yml"
       ],
       "goal": "Owner-authorized separate release-ref guard proposal; no merge or activation",
-      "status": "working",
-      "updated_at": "2026-12-10T16:45:30.539Z",
-      "pr": null
+      "status": "review",
+      "updated_at": "2026-12-10T16:47:25.190Z",
+      "pr": 2
     }
   ],
   "integration": null
