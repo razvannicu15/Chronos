@@ -1,4 +1,4 @@
-# Chronos — agent rules (v3)
+# Chronos — agent rules (v3.1)
 
 GitHub is the shared memory. These rules apply to Claude, ChatGPT and every coding agent. Read them from current main at every start/resume. Details: [protocol](docs/agents/PROTOCOL.md), [project context](docs/CONTEXT.md), [client setup](docs/agents/BOOTSTRAP.md).
 
