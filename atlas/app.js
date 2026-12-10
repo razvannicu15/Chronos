@@ -623,15 +623,17 @@ function drawRT(){const g=$("#rtg");if(!g)return;if(!RT){if(g.firstChild)g.textC
   if(z[3]){const c=d3.geoCentroid(f),q=scr(c);if(q)h2+=`<text class="rtt rtz" x="${q[0]}" y="${q[1]}" text-anchor="middle" style="fill:${col}">${esc(z[3])}</text>`}}
  if(fz)h+=`<g transform="${tf}">${fz}</g>`;
  for(const z of st.zn||[]){if(z[1]==="f"||z[1]==="fo")continue;const pts=rtZPts(z).map(scr);if(pts.some(q=>!q))continue;const col=RTC[z[0]]||RTC.r;
-  h+=`<path d="${lp(pts)}Z" fill="${col}" fill-opacity=".2" stroke="${col}" stroke-width="2" stroke-opacity=".8"/>`;
+  h+=`<path d="${lp(pts)}Z" class="${z[4]?"rtpz":""}" fill="${col}" fill-opacity="${z[4]?".3":".2"}" stroke="${col}" stroke-width="${z[4]?3:2}" stroke-opacity=".9"/>`;
   if(z[3]){const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);h+=`<text class="rtt rtz" x="${(Math.min(...xs)+Math.max(...xs))/2}" y="${(Math.min(...ys)+Math.max(...ys))/2}" text-anchor="middle" style="fill:${col}">${esc(z[3])}</text>`}}
  for(const f of st.fr||[]){const pts=f[1].map(scr);if(pts.some(q=>!q))continue;const col=RTC[f[0]]||RTC.r,d=ln(pts);
   h+=`<path d="${d}" fill="none" stroke="#fff" stroke-width="7" stroke-opacity=".85" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 6"/>`;
   if(f[2]){const m=pts[pts.length>>1];h+=`<text class="rtt" x="${m[0]+8}" y="${m[1]-8}" style="fill:${col}">${esc(f[2])}</text>`}}
- for(const a of st.ar||[]){const pts=a[1].map(scr);if(pts.some(p=>!p))continue;
-  const col=RTC[a[0]]||RTC.r;h+=`<path class="rta" d="${ln(pts)}" stroke="${col}" marker-end="url(#ah${a[0]})"/>`;
-  if(a[2]){const m=pts[pts.length>>1],q=pts.length%2?m:[(m[0]+pts[(pts.length>>1)-1][0])/2,(m[1]+pts[(pts.length>>1)-1][1])/2];h+=`<text class="rtt" x="${q[0]+8}" y="${q[1]-8}" style="fill:${col}">${esc(a[2])}</text>`}}
- for(const m of st.mk||[]){const p=scr([m[0],m[1]]);if(!p)continue;h+=`<circle class="rtd" cx="${p[0]}" cy="${p[1]}" r="6"/><text class="rtt" x="${p[0]+10}" y="${p[1]+4}">${esc(m[2]||"")}</text>`}
+ if(RT.go){const el=(performance.now()-RT.t0)/1000;let ai=0;for(const a of st.ar||[]){const pts=a[1].map(scr);if(pts.some(p=>!p))continue;
+  const col=RTC[a[0]]||RTC.r,d=ln(pts),dl=ai*.35-el,n=pts.length,p1=pts[n-2],p2_=pts[n-1],ang=Math.atan2(p2_[1]-p1[1],p2_[0]-p1[0]),hs=15;ai++;
+  const hd=[[0,0],[-hs,-hs*.55],[-hs*.7,0],[-hs,hs*.55]].map(q=>[p2_[0]+q[0]*Math.cos(ang)-q[1]*Math.sin(ang),p2_[1]+q[0]*Math.sin(ang)+q[1]*Math.cos(ang)].join(",")).join(" ");
+  h+=`<path d="${d}" pathLength="1" class="rtg" style="stroke:#fff;stroke-width:9;stroke-opacity:.8;animation-delay:${dl}s"/><path d="${d}" pathLength="1" class="rtg" style="stroke:${col};stroke-width:5;animation-delay:${dl}s"/><polygon points="${hd}" class="rth" fill="${col}" stroke="#fff" stroke-width="1.5" style="animation-delay:${dl+1.35}s"/>`;
+  if(a[2]){const m=pts[n>>1],q=n%2?m:[(m[0]+pts[(n>>1)-1][0])/2,(m[1]+pts[(n>>1)-1][1])/2];h2+=`<text class="rtt rth" x="${q[0]+8}" y="${q[1]-10}" style="fill:${col};animation-delay:${dl+.9}s">${esc(a[2])}</text>`}}}
+ for(const m of st.mk||[]){const p=scr([m[0],m[1]]);if(!p)continue;h+=`<circle class="rtring" cx="${p[0]}" cy="${p[1]}" r="7"/><circle class="rtd" cx="${p[0]}" cy="${p[1]}" r="6"/><text class="rtt" x="${p[0]+10}" y="${p[1]+4}">${esc(m[2]||"")}</text>`}
  g.innerHTML=h+h2}
 async function openRtList(){const R=RX(),idx=await jget("data/trasee/index.json");$("#rtHT").textContent=R.t;
  $("#rtB").innerHTML=idx&&idx.length?idx.map(r=>`<button class="xc" data-rt="${esc(r.id)}"><i class="rtic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:22px;height:22px"><path d="${r.ic}"/></svg></i><span><b>${esc(S.lang==="ro"?r.ro:r.en)}</b><small>${esc(S.lang==="ro"?r.dro:r.den)} · ${esc(R.steps(r.n))}</small></span></button>`).join(""):`<p class="note">${esc(R.err)}</p>`;openOv("ovRt")}
@@ -647,7 +649,7 @@ function rtStep(i){if(!RT)return;const R=RX(),r=RT.r,n=r.steps.length;i=clamp(i,
  $("#rtP").textContent=R.b;$("#rtP").disabled=i===0;$("#rtF").textContent=i===n-1?R.d:R.n;
  showSheet(`<span style="color:var(--acc)">${esc(S.lang==="ro"?r.ro:r.en)}</span><span style="color:var(--mut)">· ${esc(yLab(st.y))}</span>`,tx.t,
   `<p class="rtx">${esc(tx.x)}</p><div class="acts"><a class="act" data-ext href="${esc(wikiLink({ten:st.w},st.w))}">${ICO(IC.ext)}${R.wiki}</a></div>${(st.zn||st.fr||st.ar)?`<p class="note">${esc(R.appr)}</p>`:""}`);
- tweenT(st.y);rtLoad(st);const f=rtFit(st);if(f)flyTo(f[0],f[1],f[2]);else flyTo(st.ll[0],st.ll[1],st.k*2.4);schedule()}
+ tweenT(st.y);RT.go=false;rtLoad(st);setTimeout(()=>{if(RT&&RT.i===i){RT.go=true;RT.t0=performance.now();schedule()}},1000);const f=rtFit(st);if(f)flyTo(f[0],f[1],f[2]);else flyTo(st.ll[0],st.ll[1],st.k*2.4);schedule()}
 function exitRoute(){RT=null;schedule();document.body.classList.remove("rt-on");$("#rtbar").hidden=true;closeSheet()}
 $("#bRt").onclick=openRtList;$("#bRt").setAttribute("aria-label",RX().t);$("#rtX").setAttribute("aria-label",S.lang==="ro"?"Ieși din traseu":"Exit route");
 $("#rtP").onclick=()=>rtStep(RT.i-1);
