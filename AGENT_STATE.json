@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33,
+  "revision": 34,
   "active": [
     {
       "id": "continuity-test",
@@ -14,31 +14,7 @@
       "status": "review",
       "updated_at": "2026-12-10T18:01:16.000Z",
       "pr": 3
-    },
-    {
-      "id": "route-stories",
-      "agent": "chatgpt",
-      "branch": "agent/chatgpt/route-stories",
-      "base_sha": "41b7d7f61a31d8b3dcbbe041df32faf442a14fad",
-      "scope": [
-        "atlas/data/trasee/alexander.json",
-        "atlas/data/trasee/napoleon.json",
-        "atlas/data/trasee/genghis.json",
-        "atlas/data/trasee/crusades.json",
-        "atlas/data/trasee/ottoman.json",
-        "atlas/index.html",
-        "atlas/app.js"
-      ],
-      "goal": "Revise historical narrative and cartographic context in five recent routes",
-      "status": "working",
-      "updated_at": "2026-12-12T06:40:49.537Z",
-      "pr": 7
     }
   ],
-  "integration": {
-    "id": "route-stories",
-    "agent": "chatgpt",
-    "pr": 7,
-    "updated_at": "2026-12-12T06:53:08.237Z"
-  }
+  "integration": null
 }
