@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 44,
+  "revision": 45,
   "active": [
     {
       "id": "continuity-test",
@@ -24,10 +24,15 @@
         "atlas/index.html"
       ],
       "goal": "Restore explicit head end for production HTML standards mode",
-      "status": "working",
-      "updated_at": "2026-12-12T19:35:44.032Z",
+      "status": "review",
+      "updated_at": "2026-12-12T19:40:55.047Z",
       "pr": 10
     }
   ],
-  "integration": null
+  "integration": {
+    "id": "atlas-head",
+    "agent": "chatgpt",
+    "pr": 10,
+    "updated_at": "2026-12-12T19:40:55.047Z"
+  }
 }
