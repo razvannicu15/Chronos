@@ -79,6 +79,13 @@ def smoke(browser, url, width, height):
         page.evaluate("document.getElementById('retryMap')?.click()")
         expect(loc("#snap b")).to_contain_text("2560", timeout=12000)
 
+    if width == 412:
+        # Simulate the unversioned offline download plus a failing versioned request.
+        page.evaluate("""async()=>{
+          const cache=await caches.open("browser-test");
+          await cache.addAll(["data/trasee/index.json","data/trasee/napoleon.json"]);
+        }""")
+        page.route("**/data/trasee/*.json?*", lambda r: r.fulfill(status=503))
     search("Napoleon")
     loc("#res [data-route=napoleon]").click()
     expect(loc("#rtN")).to_contain_text("1 din 17")

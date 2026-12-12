@@ -1108,8 +1108,13 @@ document.addEventListener("click",e=>{const b=e.target.closest("#relLeg button")
    EXPLOREAZĂ: mitologie, religii, conducători
    ===================================================================== */
 const xp=$("#xp"),XD={},XS={page:"home",arg:null};
-const DV="?v="+encodeURIComponent(document.lastModified);async function fetchResource(u){
- try{const r=await fetch(u+DV);return r.ok?await r.json():null}
+const DV="?v="+encodeURIComponent(document.lastModified);
+async function fetchResource(u){
+ try{
+  const r=await fetch(u+DV);
+  if(r.status>=500)throw Error("Server unavailable");
+  return r.ok?await r.json():null;
+ }
  catch{
   try{const cached=await caches.match(u);return cached?await cached.json():null}catch{return null}
  }
