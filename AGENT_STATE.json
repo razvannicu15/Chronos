@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32,
+  "revision": 33,
   "active": [
     {
       "id": "continuity-test",
@@ -35,5 +35,10 @@
       "pr": 7
     }
   ],
-  "integration": null
+  "integration": {
+    "id": "route-stories",
+    "agent": "chatgpt",
+    "pr": 7,
+    "updated_at": "2026-12-12T06:53:08.237Z"
+  }
 }
