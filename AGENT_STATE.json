@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39,
+  "revision": 40,
   "active": [
     {
       "id": "continuity-test",
@@ -25,8 +25,8 @@
       ],
       "goal": "Correct server-rendered metadata mismatch observed on 4b7b1049",
       "status": "working",
-      "updated_at": "2026-12-12T19:28:10.479Z",
-      "pr": null
+      "updated_at": "2026-12-12T19:28:37.253Z",
+      "pr": 9
     }
   ],
   "integration": null
