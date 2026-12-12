@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34,
+  "revision": 35,
   "active": [
     {
       "id": "continuity-test",
@@ -14,6 +14,22 @@
       "status": "review",
       "updated_at": "2026-12-10T18:01:16.000Z",
       "pr": 3
+    },
+    {
+      "id": "atlas-upgrade",
+      "agent": "chatgpt",
+      "branch": "agent/chatgpt/atlas-upgrade",
+      "base_sha": "1c1c189f8eb7abc25c7f8ff1bfca20cde8202823",
+      "scope": [
+        "atlas/app.js",
+        "atlas/index.html",
+        "atlas/data/trasee/",
+        "test/atlas_browser.py"
+      ],
+      "goal": "Atlas reliability, search and route reader",
+      "status": "working",
+      "updated_at": "2026-12-12T19:07:19.566Z",
+      "pr": null
     }
   ],
   "integration": null
