@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45,
+  "revision": 46,
   "active": [
     {
       "id": "continuity-test",
@@ -14,25 +14,7 @@
       "status": "review",
       "updated_at": "2026-12-10T18:01:16.000Z",
       "pr": 3
-    },
-    {
-      "id": "atlas-head",
-      "agent": "chatgpt",
-      "branch": "agent/chatgpt/atlas-head",
-      "base_sha": "d57e64c5167d06785a0c5fc41c191f0ea5035c5b",
-      "scope": [
-        "atlas/index.html"
-      ],
-      "goal": "Restore explicit head end for production HTML standards mode",
-      "status": "review",
-      "updated_at": "2026-12-12T19:40:55.047Z",
-      "pr": 10
     }
   ],
-  "integration": {
-    "id": "atlas-head",
-    "agent": "chatgpt",
-    "pr": 10,
-    "updated_at": "2026-12-12T19:40:55.047Z"
-  }
+  "integration": null
 }
