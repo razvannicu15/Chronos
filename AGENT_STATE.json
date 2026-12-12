@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 41,
+  "revision": 42,
   "active": [
     {
       "id": "continuity-test",
@@ -14,25 +14,7 @@
       "status": "review",
       "updated_at": "2026-12-10T18:01:16.000Z",
       "pr": 3
-    },
-    {
-      "id": "atlas-metadata",
-      "agent": "chatgpt",
-      "branch": "agent/chatgpt/atlas-metadata",
-      "base_sha": "4b7b104992a2bc4f1b3177d5849fdb7bb3c3194e",
-      "scope": [
-        "atlas/index.html"
-      ],
-      "goal": "Correct server-rendered metadata mismatch observed on 4b7b1049",
-      "status": "review",
-      "updated_at": "2026-12-12T19:33:29.111Z",
-      "pr": 9
     }
   ],
-  "integration": {
-    "id": "atlas-metadata",
-    "agent": "chatgpt",
-    "pr": 9,
-    "updated_at": "2026-12-12T19:33:29.111Z"
-  }
+  "integration": null
 }
