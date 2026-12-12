@@ -55,7 +55,7 @@ function roman(n){const m=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],
 let L=T.ro;
 const CATC={war:"#C24A44",pol:"#3C78C3",sci:"#23968A",cult:"#9558C2",expl:"#D97E26",rel:"#AE8726",nat:"#687890"};
 let CHG=[];/* anii în care se schimbă harta politică (Cliopatria) */
-const MINT=-3000,MAXT=2026.99;
+const MINT=-3000,MAXT=2027-1e-7;
 const PAL={light:["#E8D6B3","#C9DEBE","#D4CAE6","#F0C6B4","#E9D3E2","#E3DDAB","#D7C0D7","#C4DFD3","#E8CBA0","#D0D6BB","#DCCFA0","#E7C1C8"],
  dark:["#4C412F","#2F4735","#3E3652","#58372B","#2C4454","#504B2B","#4C3448","#2D4B43","#5C4527","#404534","#2F3B57","#57313C"],
  sepia:["#DCC59A","#C9A27A","#D9B4A0","#B8A07A","#E6D3A0","#C4AE8C","#D3A78A","#BFAE90","#E0BE86","#CDB79E","#B49A84","#D9C1A8"]};
@@ -70,7 +70,12 @@ L=T[S.lang]||T.ro;document.documentElement.lang=S.lang;ls.set("v",2);
 /* ---------- date ---------- */
 let EV=[],SP=[],PP=[],CT=[],BYID=new Map(),QSEEN=new Set(),GEN="";
 const nm=o=>S.lang==="ro"?(o.ro||o.en):(o.en||o.ro);
-const fracT=(y,m,d)=>y+(m?(m-1+(d?(d-1)/31:.5))/12:.5);
+// Gregorian calendar, astronomical numbering for leap years before 1 CE.
+function monthDays(y,m){
+ const a=y<0?y+1:y;
+ return m===2?28+Number(a%4===0&&(a%100!==0||a%400===0)):[4,6,9,11].includes(m)?30:31;
+}
+const fracT=(y,m,d)=>y+(m?(m-1+(d?(Math.min(d,monthDays(y,m))-1)/monthDays(y,m):.5))/12:.5);
 const roFix=(ro,en)=>(!ro||ro===en)&&window.roTitle?window.roTitle(en||ro):ro;
 const roIsEn=(ro,en)=>(!ro||ro===en)&&(!window.roTitle||window.roTitle(en||ro)===(en||ro));
 function mkEv(a,src){return{roIsEn:roIsEn(a[7],a[8]),win:a[16]||null,id:"e"+a[0],q:a[0],y:a[1],m:a[2],d:a[3],t:fracT(a[1],a[2],a[3]),cat:a[4],lat:a[5],lon:a[6],ro:roFix(a[7],a[8]),en:a[8],dro:a[9],den:a[10],tro:a[11],ten:a[12],img:a[13],links:a[14],ey:a[15],k:"ev",src}}
@@ -83,7 +88,7 @@ function lowerT(t){let lo=0,hi=EV.length;while(lo<hi){const m=(lo+hi)>>1;if(EV[m
 /* ---------- formatare ---------- */
 const yOf=t=>{let y=Math.floor(t);return y===0?1:y};
 const fmtY=y=>{y=Math.round(y);return y<0?`${-y} ${L.bc}`:String(y)};
-function partsOf(t){const y=yOf(t);const f=t-Math.floor(t);const mi=clamp(Math.floor(f*12),0,11);const d=clamp(Math.floor((f*12-mi)*31)+1,1,31);return{y,mi,d}}
+function partsOf(t){const y=yOf(t);const f=t-Math.floor(t);const mi=clamp(Math.floor(f*12+1e-9),0,11),days=monthDays(y,mi+1);const d=clamp(Math.floor((f*12-mi)*days+1e-8)+1,1,days);return{y,mi,d}}
 function fmtWhen(o){if(o.k!=="ev")return `${fmtY(o.s)} – ${o.alive?"…":fmtY(o.e)}`;let s=fmtY(o.y);if(o.m)s=(o.d?o.d+" ":"")+L.monF[o.m-1]+" "+s;return s}
 function fmtShort(o){if(o.k!=="ev")return `${fmtY(o.s)}–${o.alive?"":fmtY(o.e)}`;if(o.m&&o.d)return `${o.d} ${L.mon[o.m-1]} ${fmtY(o.y)}`;if(o.m)return `${L.mon[o.m-1]} ${fmtY(o.y)}`;return fmtY(o.y)}
 const eraOf=y=>L.eras[y<-800?0:y<476?1:y<1453?2:y<1789?3:y<1914?4:5];
@@ -181,16 +186,33 @@ let CLIO=null,curSig="",lastDraw=0,drawTimer=0,PRO={};const loadedC=new Set();
 fetch("data/polity_ro.json").then(r=>r.json()).then(j=>{PRO=j||{};if(feats.length&&S.lang==="ro"){buildLabels();schedule()}}).catch(()=>{});
 function clioIdx(){return CLIO||(CLIO=fetch("maps/clio/index.json").then(r=>r.json()).then(j=>{j.set=new Set(j.chunks);CHG=j.changes;return j}))}
 const chunkOf=y=>Math.floor(y/100),yKey=()=>Math.floor(S.t);
-function loadMap(c){if(mapCache[c])return mapCache[c];
- return mapCache[c]=fetch("maps/clio/c"+c+".json").then(r=>r.json()).then(t=>{loadedC.add(c);return topojson.feature(t,Object.values(t.objects)[0]).features.filter(f=>f.geometry).map(f=>{const p=f.properties;p.NAME=p.Name;p.from=p.FromYear;p.to=p.ToYear>=2024?9999:p.ToYear;p.wp=p.Wikipedia||p.Name;p.qid=p.Wikidata;return f})}).catch(()=>{delete mapCache[c];return null})}
+function loadMap(c){if(mapCache[c]){if(loadedC.delete(c))loadedC.add(c);return mapCache[c]}
+ return mapCache[c]=fetch("maps/clio/c"+c+".json").then(r=>r.json()).then(t=>{return topojson.feature(t,Object.values(t.objects)[0]).features.filter(f=>f.geometry).map(f=>{const p=f.properties;p.NAME=p.Name;p.from=p.FromYear;p.to=p.ToYear>=2024?9999:p.ToYear;p.wp=p.Wikipedia||p.Name;p.qid=p.Wikidata;return f})}).then(fs=>{
+  loadedC.add(c);
+  while(loadedC.size>7){
+   const old=[...loadedC].find(k=>k!==chunkOf(yKey()));
+   loadedC.delete(old);delete mapCache[old];
+  }
+  return fs;
+ }).catch(()=>{delete mapCache[c];return null})}
 /* numele unei entități: eticheta RO din Wikidata (când articolul e chiar entitatea), altfel regulile proprii */
 function pName(pr){const n=pr.NAME;if(S.lang!=="ro")return n;const D=window.RO_STATES||{},w=PRO[pr.qid];if(D[n])return D[n];
  if(w&&w[0]&&!pr.Wikipedia)return w[0];const P=window.RO_POL||{};if(P[n])return P[n];const r=window.roState?window.roState(n):n;if(r!==n)return r;return w&&w[0]&&!/^\w+ \(|perioad|period/i.test(w[0])?w[0]:n}
 let snapTimer=0;
-async function doSnap(){const ix=await clioIdx();const y=yKey(),c=chunkOf(y);
+function unavailable(){
+ clearTimeout(drawTimer);
+ gSt.selectAll("g.lay").interrupt("fade").remove();
+ feats=[];labC=[];curSig="";snapY=null;S.selState=null;
+ OFF.ok=0;ls.set("offline",0);schedule();
+ $("#snap").innerHTML=esc(fmtY(yKey()))+" · "+(S.lang==="ro"?"Granițe indisponibile":"Borders unavailable")+' <button id="retryMap">'+(S.lang==="ro"?"Reîncearcă":"Retry")+"</button>";
+ $("#retryMap").onclick=()=>{doSnap();if(RT)rtLoad(RT.r.steps[RT.i])};
+}
+window.addEventListener("online",()=>$("#retryMap")?.click());
+async function doSnap(){let ix;
+ try{ix=await clioIdx()}catch{CLIO=null;unavailable();return}const y=yKey(),c=chunkOf(y);
  if(!ix.set.has(c)){apply([],y);return}
  if(!loadedC.has(c))$("#snap").innerHTML=`<span class="spin"></span>${L.loading} · ${esc(fmtY(y))}`;
- const fs=await loadMap(c);if(!fs)return;if(chunkOf(yKey())!==c){ensureSnap();return}
+ const fs=await loadMap(c);if(chunkOf(yKey())!==c)return;if(!fs){unavailable();return}
  const y2=yKey();apply(fs.filter(f=>f.properties.from<=y2&&y2<=f.properties.to),y2);
  [c+1,c-1,c+2].forEach(k=>ix.set.has(k)&&loadMap(k))}
 function apply(act,y){snapY=y;gModern.style("display",S.modern&&!(S.view==="atlas"&&y>=2024)?null:"none");const sig=act.map(f=>f.properties.qid+":"+f.properties.from).join(",");if(sig===curSig){snapLabel();return}
@@ -504,7 +526,7 @@ function play(){S.playing=!S.playing;$("#spd").hidden=!S.playing;$("#playIco").i
  if(S.playing){if(S.t>=MAXT-.1)setT(MINT);let last=performance.now();const step=now=>{if(!S.playing)return;const dt=Math.min(.05,(now-last)/1000);last=now;setT(S.t+dt*S.speed*17.5/S.ppy);if(S.t>=MAXT){play();return}requestAnimationFrame(step)};requestAnimationFrame(step)}}
 $("#bPlay").onclick=play;
 $("#spd").onclick=()=>{S.speed=S.speed===1?2:S.speed===2?4:S.speed===4?.5:1;$("#spd").textContent=(S.speed===.5?"½":S.speed)+"×"};
-$("#bToday").onclick=()=>{const d=new Date();tweenT(d.getFullYear()+(d.getMonth()+(d.getDate()-1)/31)/12)};
+$("#bToday").onclick=()=>{const d=new Date();tweenT(fracT(d.getFullYear(),d.getMonth()+1,d.getDate()))};
 function minLinks(){return S.ppy<1.5?45:S.ppy<6?28:S.ppy<30?14:0}
 function stepEvent(dir){if(S.view==="atlas"){const y=yKey(),cur=curChange();const m=dir>0?CHG.find(v=>v>y):[...CHG].reverse().find(v=>cur==null?v<y:v<cur);if(m!=null)tweenT(m+.5);return}const ml=minLinks();let i=dir>0?lowerT(S.t+1e-6):lowerT(S.t-1e-6)-1;
  while(i>=0&&i<EV.length){const e=EV[i];if(S.filt.has(e.cat)&&e.links>=ml&&e!==S.sel){openItem(e,true);return}i+=dir}}
@@ -513,7 +535,7 @@ $("#bPrev").onclick=()=>stepEvent(-1);$("#bNext").onclick=()=>stepEvent(1);
 /* ---------- timeline ---------- */
 const tl=$("#tl"),tlw=$("#tlw");
 function ticks(t0,t1){const out=[];const ppy=S.ppy;
- if(ppy>=365*20){const dStep=ppy/372>=60?1:ppy/372>=28?2:5;for(let m=Math.floor(t0*12)-1;m<=Math.ceil(t1*12);m++){const y=Math.floor(m/12),mo=m-y*12;for(let d=1;d<=31;d+=dStep){const t=y+(mo+(d-1)/31)/12;if(t<t0||t>t1)continue;out.push({t,l:d===1?`${d} ${L.mon[mo]} ${y!==yOf(S.t)?fmtY(y):""}`.trim():String(d),maj:d===1})}}return out}
+ if(ppy>=365*20){const dStep=ppy/372>=60?1:ppy/372>=28?2:5;for(let m=Math.floor(t0*12)-1;m<=Math.ceil(t1*12);m++){const y=Math.floor(m/12),mo=m-y*12;for(let d=1;d<=monthDays(y,mo+1);d+=dStep){const t=fracT(y,mo+1,d);if(t<t0||t>t1)continue;out.push({t,l:d===1?`${d} ${L.mon[mo]} ${y!==yOf(S.t)?fmtY(y):""}`.trim():String(d),maj:d===1})}}return out}
  if(ppy>=12*42){const ms=ppy/12>=60?1:3;for(let m=Math.floor(t0*12);m<=Math.ceil(t1*12);m++){const y=Math.floor(m/12),mo=m-y*12;if(mo%ms)continue;const t=y+mo/12;if(t===0)continue;out.push({t,l:mo===0?fmtY(yOf(t+.01)):L.mon[mo],maj:mo===0})}return out}
  const st=[1,2,5,10,20,50,100,200,500,1000].find(s=>s*ppy>=74)||1000;for(let t=Math.ceil(t0/st)*st;t<=t1;t+=st){if(t===0||t<MINT)continue;out.push({t,l:fmtY(t),maj:t%(st*5)===0})}return out}
 function packRows(items,x,Wt,maxR,labelOut){const rows=[];const out=[];
@@ -615,7 +637,7 @@ const rtEll=(e,n=40)=>{const [x,y,rx,ry,rot]=e,t=(rot||0)*Math.PI/180,c=Math.cos
 const RTFC={};
 function rtFeat(spec){const [n,y]=spec.split("|"),yy=+y,k=n+"|"+yy;if(k in RTFC)return RTFC[k];return null}
 async function rtLoad(st){const need=[];for(const z of st.zn||[])if(z[1]==="f"||z[1]==="fo")need.push(z[2]);
- await Promise.all(need.map(async sp=>{const [n,y]=sp.split("|"),yy=+y,k=n+"|"+yy;if(k in RTFC)return;const fs=await loadMap(Math.floor(yy/100));RTFC[k]=fs&&fs.find(f=>f.properties.NAME===n&&f.properties.from<=yy&&yy<=f.properties.to)||null}));schedule()}
+ await Promise.all(need.map(async sp=>{const [n,y]=sp.split("|"),yy=+y,k=n+"|"+yy;if(k in RTFC)return;const fs=await loadMap(Math.floor(yy/100));if(fs)RTFC[k]=fs.find(f=>f.properties.NAME===n&&f.properties.from<=yy&&yy<=f.properties.to)||null}));schedule()}
 const rtZPts=z=>z[1]==="e"?rtEll(z[2]):z[1]==="p"?z[2]:[];
 function drawRT(){const g=$("#rtg");if(!g)return;if(!RT){if(g.firstChild)g.textContent="";return}
  const st=RT.r.steps[RT.i];let h="",h2="";const ln=d3.line().curve(d3.curveCatmullRom.alpha(.5)),lz=d3.line().curve(d3.curveCatmullRomClosed.alpha(.5)),lp=d3.line();
@@ -830,19 +852,22 @@ $("#res").addEventListener("click",e=>{const r=e.target.closest(".ri");if(!r)ret
    ===================================================================== */
 const WH={y:1656,m:0,d:0};
 function wheelCol(min,max,get,set,fmt){const col=document.createElement("div");col.className="col";const RH=46;let off=0,vel=0,dragY=null,lastY=0,lt=0;
- const draw=()=>{const v=get();let h="";for(let i=-3;i<=3;i++){const val=v+i;if(val<min||val>max)continue;h+=`<div class="${i===0?"c":""}" style="top:${102+i*RH+off}px">${esc(fmt(val))}</div>`}col.innerHTML=h};
- const settle=()=>{if(Math.abs(off)>RH/2){const s=-Math.sign(off)*Math.round(Math.abs(off)/RH);set(clamp(get()+s,min,max));off+=s*RH}};
+ const upper=()=>typeof max==="function"?max():max;
+ const draw=()=>{const v=get();let h="";for(let i=-3;i<=3;i++){const val=v+i;if(val<min||val>upper())continue;h+=`<div class="${i===0?"c":""}" style="top:${102+i*RH+off}px">${esc(fmt(val))}</div>`}col.innerHTML=h};
+ const settle=()=>{if(Math.abs(off)>RH/2){const s=-Math.sign(off)*Math.round(Math.abs(off)/RH);set(clamp(get()+s,min,upper()));off+=s*RH}};
  col.addEventListener("pointerdown",e=>{dragY=e.clientY;lastY=e.clientY;lt=performance.now();vel=0;col.setPointerCapture(e.pointerId)});
  col.addEventListener("pointermove",e=>{if(dragY==null)return;const dy=e.clientY-lastY;const now=performance.now();vel=dy/Math.max(1,now-lt);lt=now;lastY=e.clientY;off+=dy;settle();draw()});
  const up=()=>{if(dragY==null)return;dragY=null;let v=vel*16;const run=()=>{v*=.92;off+=v;settle();if(Math.abs(v)>.6){draw();requestAnimationFrame(run)}else{off=0;draw()}};requestAnimationFrame(run)};
  col.addEventListener("pointerup",up);col.addEventListener("pointercancel",up);
- col.addEventListener("wheel",e=>{e.preventDefault();set(clamp(get()+Math.sign(e.deltaY)*(e.shiftKey?10:1),min,max));draw()},{passive:false});
+ col.addEventListener("wheel",e=>{e.preventDefault();set(clamp(get()+Math.sign(e.deltaY)*(e.shiftKey?10:1),min,upper()));draw()},{passive:false});
  col.draw=draw;return col}
 function openDate(){const p=partsOf(S.t);WH.y=p.y;WH.m=S.ppy>=12*40?p.mi+1:0;WH.d=S.ppy>=365*22?p.d:0;
  const w=$("#wheel");w.innerHTML="";
- const cy=wheelCol(MINT,2026,()=>WH.y,v=>{WH.y=v===0?(WH.y>0?-1:1):v},v=>fmtY(v));
- const cm=wheelCol(0,12,()=>WH.m,v=>{WH.m=v;if(!v)WH.d=0;cd.draw()},v=>v?L.mon[v-1]:"—");
- const cd=wheelCol(0,31,()=>WH.d,v=>{WH.d=WH.m?v:0},v=>v?String(v):"—");
+ const limit=()=>WH.m?monthDays(WH.y,WH.m):0;
+ const adjust=()=>{WH.d=Math.min(WH.d,limit());cd.draw()};
+ const cy=wheelCol(MINT,2025,()=>WH.y>0?WH.y-1:WH.y,v=>{WH.y=v>=0?v+1:v;adjust()},v=>fmtY(v>=0?v+1:v));
+ const cm=wheelCol(0,12,()=>WH.m,v=>{WH.m=v;adjust()},v=>v?L.mon[v-1]:"—");
+ const cd=wheelCol(0,limit,()=>WH.d,v=>{WH.d=WH.m?v:0},v=>v?String(v):"—");
  [cy,cm,cd].forEach(c=>{w.appendChild(c);c.draw()});
  $("#dT").textContent=L.goTo;$("#dGo").textContent=L.go;
  $("#quick").innerHTML=L.quick.map(q=>`<button data-y="${q[1]}">${esc(q[0])}</button>`).join("");
@@ -1116,8 +1141,8 @@ if("serviceWorker" in navigator&&location.protocol==="https:"||location.hostname
 if(!S.native&&location.protocol.startsWith("http")){let V0=null;const chk=()=>fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v)return;if(V0==null)V0=v;else if(v!==V0&&!S.playing){toast(S.lang==="ro"?"Versiune nouă – se reîncarcă":"New version – reloading");setTimeout(()=>location.reload(),900)}}).catch(()=>{});
  chk();setInterval(chk,10*60e3);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")chk()})}
 const OFF={busy:false,done:0,total:0,ok:ls.get("offline",0)};
-async function offlineAll(){if(OFF.busy)return;const idx=await clioIdx();let urls=idx.chunks.map(c=>"maps/clio/c"+c+".json").concat(["maps/2010.json","maps/modern_borders.json","maps/north_borders.json","maps/scr.json","maps/land.json","data/core.json","data/manifest.json","data/physical.json","data/polity_ro.json","data/polity_rel.json","data/rulers.json","data/rulers_meta.json","data/rulers_names.json","data/offices.json","data/myth.json","data/religions.json","data/rel_info.json","data/rel_branches.json","data/rel_modern.json","data/scripts.json"],(PK.man?PK.man.packs:[]).map(p=>"packs/"+p.id+".json"));
- try{const F=await (await fetch("files.json",{cache:"no-store"})).json();for(const k in F.files)if(/^(data|maps|fonts|lib|trasee)\//.test(k))urls.push(k)}catch(e){}
+async function offlineAll(){if(OFF.busy)return;OFF.ok=0;ls.set("offline",0);let idx;try{idx=await clioIdx()}catch{CLIO=null;toast(L.offFail);renderSet();return}let urls=idx.chunks.map(c=>"maps/clio/c"+c+".json").concat(["maps/2010.json","maps/modern_borders.json","maps/north_borders.json","maps/scr.json","maps/land.json","data/core.json","data/manifest.json","data/physical.json","data/polity_ro.json","data/polity_rel.json","data/rulers.json","data/rulers_meta.json","data/rulers_names.json","data/offices.json","data/myth.json","data/religions.json","data/rel_info.json","data/rel_branches.json","data/rel_modern.json","data/scripts.json"],(PK.man?PK.man.packs:[]).map(p=>"packs/"+p.id+".json"));
+ try{const F=await (await fetch("files.json",{cache:"no-store"})).json();for(const k in F.files)if(/^(data|maps|fonts|lib|trasee)\//.test(k))urls.push(k);if(!F.files?.["index.html"])throw Error()}catch(e){toast(L.offFail);renderSet();return}
  urls=[...new Set(urls)];OFF.busy=true;OFF.done=0;OFF.total=urls.length;renderSet();let fail=0;
  for(let i=0;i<urls.length;i+=6){await Promise.all(urls.slice(i,i+6).map(async u=>{try{const r=await fetch(u);if(!r.ok)throw 0;await r.arrayBuffer()}catch(e){fail++}OFF.done++}));if(!$("#ovSet").hidden)renderSet()}
  /* verificare reală: fișierul chiar e în cache-ul din care va fi servit offline */
