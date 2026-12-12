@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36,
+  "revision": 37,
   "active": [
     {
       "id": "continuity-test",
@@ -27,10 +27,15 @@
         "test/atlas_browser.py"
       ],
       "goal": "Atlas reliability, search and route reader",
-      "status": "working",
-      "updated_at": "2026-12-12T19:09:08.527Z",
+      "status": "review",
+      "updated_at": "2026-12-12T19:26:34.916Z",
       "pr": 8
     }
   ],
-  "integration": null
+  "integration": {
+    "id": "atlas-upgrade",
+    "agent": "chatgpt",
+    "pr": 8,
+    "updated_at": "2026-12-12T19:26:34.916Z"
+  }
 }
