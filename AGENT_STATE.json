@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 31,
+  "revision": 32,
   "active": [
     {
       "id": "continuity-test",
@@ -31,8 +31,8 @@
       ],
       "goal": "Revise historical narrative and cartographic context in five recent routes",
       "status": "working",
-      "updated_at": "2026-12-12T06:33:47.493Z",
-      "pr": null
+      "updated_at": "2026-12-12T06:40:49.537Z",
+      "pr": 7
     }
   ],
   "integration": null
