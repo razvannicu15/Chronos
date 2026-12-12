@@ -1,0 +1,121 @@
+"""Run with python test/atlas_browser.py after installing Playwright and Chromium."""
+import os
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+
+from playwright.sync_api import expect, sync_playwright
+
+
+class Static(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def smoke(browser, url, width, height):
+    context = browser.new_context(viewport={"width": width, "height": height},
+                                  locale="ro-RO", is_mobile=width < 900,
+                                  has_touch=width < 900, service_workers="block")
+    page = context.new_page()
+    page.set_default_timeout(12000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.add_init_script("localStorage.setItem('ch_intro','1')")
+    page.goto(url)
+    loc = page.locator
+    expect(loc("#map path.st").first).to_be_attached(timeout=20000)
+
+    def search(text):
+        loc("#bSearch").click()
+        loc("#q").fill(text)
+
+    if width == 344:
+        search("Cluj")
+        loc("#res [data-city]").filter(has_text="Cluj-Napoca").first.click()
+        expect(loc("#shTitle")).to_have_text("Cluj-Napoca")
+        expect(loc("#map .pin")).to_be_visible()
+        loc("#shClose").click()
+        search("Bucuresti")
+        expect(loc("#res [data-city]").first).to_contain_text("București")
+        loc("#q").fill("Kolozsvar")
+        expect(loc("#res [data-city]").first).to_contain_text("Cluj-Napoca")
+        loc("#q").fill("Ginghis")
+        expect(loc("#res [data-route=genghis]")).to_be_visible()
+        expect(loc("#res [data-id=p720]")).to_have_count(1)
+        expect(loc("#res [data-rl$=Q720]")).to_have_count(0)
+        loc("#q").fill("44 î.Hr.")
+        expect(loc("[data-year='-44']")).to_be_visible()
+        loc("#q").fill("1812")
+        loc("[data-year='1812']").click()
+        expect(loc("#snap b")).to_have_text("1812")
+        search("1900")
+        loc("[data-year='1900']").click()
+        expect(loc("#snap b")).to_have_text("1900")
+        loc("#bWhen").click()
+        columns = loc("#wheel .col")
+
+        def roll(col, clicks):
+            columns.nth(col).evaluate("""(el,n)=>{
+              for(let i=0;i<n;i++) el.dispatchEvent(new WheelEvent('wheel',{deltaY:1}))
+            }""", clicks)
+
+        roll(1, 2)
+        roll(2, 31)
+        expect(columns.nth(2).locator(".c")).to_have_text("28")
+        roll(0, 4)
+        roll(2, 1)
+        expect(columns.nth(2).locator(".c")).to_have_text("29")
+        loc("#dGo").click()
+        expect(loc("#snap b")).to_have_text("1904")
+        context.set_offline(True)
+        loc("#bWhen").click()
+        loc("#quick button").first.click()
+        loc("#dGo").click()
+        expect(loc("#retryMap")).to_be_visible()
+        expect(loc("#map path.st")).to_have_count(0)
+        expect(loc("#map .sl")).to_have_count(0)
+        context.set_offline(False)
+        page.evaluate("document.getElementById('retryMap')?.click()")
+        expect(loc("#snap b")).to_contain_text("2560", timeout=12000)
+
+    search("Napoleon")
+    loc("#res [data-route=napoleon]").click()
+    expect(loc("#rtN")).to_contain_text("1 din 17")
+    loc("#rtF").click()
+    expect(loc("#rtN")).to_contain_text("2 din 17")
+    expect(loc(".refs a").first).to_be_attached()
+    expect(loc(".tl")).to_be_hidden()
+    page.reload()
+    expect(loc("#snap b")).to_be_visible(timeout=20000)
+    loc("#bRt").click()
+    loc(".resume").click()
+    expect(loc("#rtN")).to_contain_text("2 din 17")
+    expect(loc("#shTitle")).to_contain_text("Campo Formio")
+    page.wait_for_timeout(1500)
+    assert page.evaluate("""()=>{
+      const map=document.querySelector('#map').getBoundingClientRect();
+      const labels=[...document.querySelectorAll('#rtg text')];
+      return labels.length>=2 && labels.every(el=>{
+        const b=el.getBoundingClientRect();
+        return b.left>=0 && b.right<=map.right && b.top>=0 && b.bottom<=map.bottom
+      }) && document.documentElement.scrollWidth<=innerWidth
+    }""")
+    assert page.evaluate("window.chronosBack()")
+    expect(loc("#rtbar")).to_be_hidden()
+    expect(loc(".tl")).to_be_visible()
+    assert not errors, errors
+    context.close()
+    print(width, height, "OK")
+
+
+if __name__ == "__main__":
+    root = Path(__file__).resolve().parents[1]
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(Static, directory=str(root))) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+            for viewport in [(344, 760), (412, 915), (820, 850), (1366, 768)]:
+                smoke(browser, f"http://127.0.0.1:{server.server_port}/atlas/", *viewport)
+            browser.close()
+        server.shutdown()
