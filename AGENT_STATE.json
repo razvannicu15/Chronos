@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 30,
+  "revision": 31,
   "active": [
     {
       "id": "continuity-test",
@@ -25,7 +25,9 @@
         "atlas/data/trasee/napoleon.json",
         "atlas/data/trasee/genghis.json",
         "atlas/data/trasee/crusades.json",
-        "atlas/data/trasee/ottoman.json"
+        "atlas/data/trasee/ottoman.json",
+        "atlas/index.html",
+        "atlas/app.js"
       ],
       "goal": "Revise historical narrative and cartographic context in five recent routes",
       "status": "working",
