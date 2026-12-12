@@ -8,31 +8,28 @@
   "sources": [
     "https://www.livius.org/articles/person/alexander-the-great/alexander-the-great-5/",
     "https://www.ebsco.com/research-starters/history/alexanders-wars-conquest/",
-    "https://www.cambridge.org/core/books/soldiers-wages-and-the-hellenistic-economies/chronology/AA5F32E13E20CAFF2ACE09749527E515"
+    "https://www.cambridge.org/core/books/soldiers-wages-and-the-hellenistic-economies/chronology/AA5F32E13E20CAFF2ACE09749527E515",
+    "https://www.livius.org/sources/content/arrian/anabasis/alexander-in-the-gedrosian-desert/",
+    "https://www.livius.org/sources/content/oriental-varia/a-contemporary-account-of-the-battle-of-gaugamela/"
   ],
   "steps": [
     {
       "y": -335.2,
       "ll": [
-        22.52,
-        40.76
+        22.32,
+        40.48
       ],
       "k": 4,
       "ro": {
-        "t": "Moștenirea lui Filip al II-lea",
-        "x": "După asasinarea tatălui său, Alexandru devine rege al Macedoniei la aproximativ 20 de ani. Moștenește o armată reorganizată și planul unei expediții împotriva Persiei. Albastru: Macedonia; contur ocru: Persia. Poligoanele atlasului sunt instantanee aproximative."
+        "t": "Rege la 20 de ani",
+        "x": "La Aigai, Filip al II-lea este asasinat în timpul festivităților de nuntă ale fiicei sale. Fiul lui, Alexandru, are doar 20 de ani. Odată cu tronul, moștenește și planul tatălui său de a invada Persia."
       },
       "en": {
         "t": "Philip II's legacy",
-        "x": "After his father's assassination, Alexander becomes king of Macedon at about twenty. He inherits a reorganised army and a planned expedition against Persia. Blue: Macedon; ochre outline: Persia. The atlas polygons are approximate snapshots."
+        "x": "Philip II is assassinated at Aigai during his daughter’s wedding celebrations. At twenty, Alexander inherits the throne of Macedon and his father’s plan to invade Persia."
       },
       "w": "Alexander the Great",
       "mk": [
-        [
-          22.52,
-          40.76,
-          "Pella"
-        ],
         [
           22.32,
           40.48,
@@ -41,12 +38,12 @@
       ],
       "fit": [
         [
-          17,
-          22
+          20.32,
+          38.48
         ],
         [
-          75,
-          46
+          24.32,
+          42.48
         ]
       ],
       "zn": [
@@ -54,12 +51,6 @@
           "b",
           "f",
           "Macedonian Empire|-336",
-          ""
-        ],
-        [
-          "o",
-          "fo",
-          "Achaemenid Empire|-336",
           ""
         ]
       ]
@@ -73,7 +64,7 @@
       "k": 4,
       "ro": {
         "t": "Consolidarea puterii în Grecia",
-        "x": "După campaniile din Balcani, Alexandru înăbușă revolta Tebei. Distrugerea cetății descurajează alte revolte înaintea plecării spre Asia."
+        "x": "Cât timp Alexandru luptă în Balcani, la Teba circulă vestea că ar fi murit. Cetatea se răscoală. Regele se întoarce, cucerește Teba și o distruge aproape în întregime."
       },
       "en": {
         "t": "Consolidating power in Greece",
@@ -89,7 +80,8 @@
         [
           23.32,
           38.32,
-          "Teba / Thebes"
+          "Teba",
+          "left"
         ]
       ],
       "ar": [
@@ -114,12 +106,12 @@
       ],
       "fit": [
         [
-          20,
-          36
+          20.5,
+          36.32
         ],
         [
-          26,
-          43
+          25.32,
+          42.76
         ]
       ],
       "zn": [
@@ -127,12 +119,6 @@
           "b",
           "f",
           "Macedonian Empire|-335",
-          ""
-        ],
-        [
-          "o",
-          "fo",
-          "Achaemenid Empire|-335",
           ""
         ]
       ]
@@ -146,7 +132,7 @@
       "k": 4,
       "ro": {
         "t": "Trecerea Helespontului",
-        "x": "În primăvara anului 334 î.Hr., armata macedoneană trece din Europa în Asia Mică. Începe confruntarea cu Imperiul Ahemenid al lui Darius al III-lea."
+        "x": "În primăvara anului 334 î.Hr., Alexandru traversează Helespontul, strâmtoarea cunoscută astăzi drept Dardanele. Pe țărmul asiatic, înainte de prima mare bătălie, vizitează locul vechii Troii."
       },
       "en": {
         "t": "Crossing the Hellespont",
@@ -162,7 +148,8 @@
         [
           26.4,
           40.2,
-          "Helespont / Hellespont"
+          "Helespont",
+          "left"
         ]
       ],
       "ar": [
@@ -187,12 +174,12 @@
       ],
       "fit": [
         [
-          20,
-          37
+          20.52,
+          38.2
         ],
         [
-          30,
-          44
+          28.4,
+          42.85
         ]
       ],
       "zn": [
@@ -200,12 +187,6 @@
           "b",
           "f",
           "Macedonian Empire|-334",
-          ""
-        ],
-        [
-          "o",
-          "fo",
-          "Achaemenid Empire|-334",
           ""
         ]
       ]
@@ -219,7 +200,7 @@
       "k": 5,
       "ro": {
         "t": "Victoria de la Granicos",
-        "x": "Alexandru învinge forțele satrapilor persani în apropierea râului Granicos. Drumul către orașele din vestul Anatoliei se deschide."
+        "x": "La Granicos, guvernatorii persani ai Asiei Mici încearcă să oprească înaintarea macedonenilor. După victoria lui Alexandru, comandantul cetății Sardes îi predă orașul și tezaurul."
       },
       "en": {
         "t": "Victory at the Granicus",
@@ -230,12 +211,14 @@
         [
           27.3,
           40.3,
-          "Granicos / Granicus"
+          "Granicos",
+          "left"
         ],
         [
           28.04,
           38.49,
-          "Sardes / Sardis"
+          "Sardes",
+          "left"
         ]
       ],
       "ar": [
@@ -256,12 +239,12 @@
       ],
       "fit": [
         [
-          25,
-          37
+          24.4,
+          36.49
         ],
         [
-          30,
-          42
+          30.04,
+          42.3
         ]
       ],
       "zn": [
@@ -269,12 +252,6 @@
           "b",
           "f",
           "Macedonian Empire|-334",
-          ""
-        ],
-        [
-          "o",
-          "fo",
-          "Achaemenid Empire|-334",
           ""
         ]
       ]
@@ -288,7 +265,7 @@
       "k": 4,
       "ro": {
         "t": "Coasta Asiei Mici",
-        "x": "Sardes și Milet intră sub controlul macedonean, iar Halicarnas este asediat. Controlul porturilor reduce sprijinul disponibil flotei persane."
+        "x": "Pe mare, perșii au avantajul. Alexandru încearcă să le ia porturile de pe coastă, unul câte unul. Miletul cade, dar la Halicarnas apărarea îi încetinește înaintarea."
       },
       "en": {
         "t": "The coast of Asia Minor",
@@ -299,7 +276,8 @@
         [
           28.04,
           38.49,
-          "Sardes"
+          "Sardes",
+          "left"
         ],
         [
           27.28,
@@ -338,12 +316,12 @@
       ],
       "fit": [
         [
-          25,
-          35
+          25.28,
+          35.04
         ],
         [
-          31,
-          42
+          30.04,
+          42.3
         ]
       ],
       "zn": [
@@ -351,12 +329,6 @@
           "b",
           "f",
           "Macedonian Empire|-334",
-          ""
-        ],
-        [
-          "o",
-          "fo",
-          "Achaemenid Empire|-334",
           ""
         ]
       ]
@@ -370,7 +342,7 @@
       "k": 4,
       "ro": {
         "t": "Nodul gordian",
-        "x": "Alexandru ajunge la Gordion, în Frigia. Tradiția spune că a rezolvat enigma nodului asociat cu stăpânirea Asiei; relatările antice diferă asupra modului în care a făcut-o."
+        "x": "La Gordion, o profeție promite stăpânirea Asiei celui care va desface nodul unui car. Potrivit unei versiuni, Alexandru îl taie cu sabia. O alta spune că a scos cuiul care ținea jugul."
       },
       "en": {
         "t": "The Gordian knot",
@@ -381,7 +353,8 @@
         [
           31.99,
           39.65,
-          "Gordion"
+          "Gordion",
+          "left"
         ]
       ],
       "ar": [
@@ -406,12 +379,12 @@
       ],
       "fit": [
         [
-          25,
-          35
+          25.43,
+          35.04
         ],
         [
-          36,
-          42
+          33.99,
+          41.65
         ]
       ],
       "zn": [
@@ -419,12 +392,6 @@
           "b",
           "f",
           "Macedonian Empire|-333",
-          ""
-        ],
-        [
-          "o",
-          "fo",
-          "Achaemenid Empire|-333",
           ""
         ]
       ]
@@ -438,7 +405,7 @@
       "k": 4,
       "ro": {
         "t": "Bătălia de la Issos",
-        "x": "Darius al III-lea conduce personal armata persană, dar pierde lupta din Cilicia. Familia sa cade în mâinile lui Alexandru, iar regele persan se retrage."
+        "x": "La Issos, Alexandru îl înfruntă pentru prima dată pe Darius al III-lea. Regele persan scapă de pe câmpul de luptă, dar mama, soția și copiii lui cad în mâinile învingătorului."
       },
       "en": {
         "t": "Battle of Issus",
@@ -460,7 +427,7 @@
         [
           36.2,
           36.85,
-          "Issos / Issus"
+          "Issos"
         ]
       ],
       "ar": [
@@ -485,12 +452,12 @@
       ],
       "fit": [
         [
-          30,
-          34
+          29.99,
+          34.85
         ],
         [
-          39,
-          42
+          38.2,
+          41.65
         ]
       ],
       "zn": [
@@ -498,12 +465,6 @@
           "b",
           "f",
           "Macedonian Empire|-333",
-          ""
-        ],
-        [
-          "o",
-          "fo",
-          "Achaemenid Empire|-333",
           ""
         ]
       ]
@@ -516,19 +477,19 @@
       ],
       "k": 5,
       "ro": {
-        "t": "Asediul Tirului și Gaza",
-        "x": "În 332 î.Hr., Tirul este cucerit după un asediu îndelungat, apoi Gaza. Victoriile deschid accesul către Egipt, dar au un cost uman sever pentru populațiile orașelor. Zona roșie pulsatorie indică aproximativ locul asediului, nu întinderea exactă a luptei."
+        "t": "Șapte luni în fața Tirului",
+        "x": "Tirul se afla pe o insulă. Pentru a ajunge la ziduri, oamenii lui Alexandru ridică un dig de la țărm. După șapte luni, orașul cade. Mii de locuitori sunt vânduți ca sclavi. Urmează asediul Gazei."
       },
       "en": {
         "t": "Tyre and Gaza",
-        "x": "In 332 BCE Tyre falls after a prolonged siege, followed by Gaza. The victories open the way to Egypt, at a severe human cost to the cities' inhabitants. The pulsing red area indicates the approximate siege location, not the precise battlefield."
+        "x": "Tyre stood on an island. Alexander’s men built a causeway from the mainland. After a seven-month siege the city fell and thousands were sold into slavery. Gaza was next."
       },
       "w": "Siege of Tyre (332 BC)",
       "mk": [
         [
           35.2,
           33.27,
-          "Tir / Tyre"
+          "Tir"
         ],
         [
           34.47,
@@ -562,12 +523,12 @@
       ],
       "fit": [
         [
-          31,
-          29
+          32.47,
+          29.5
         ],
         [
-          39,
-          38
+          38.2,
+          38.85
         ]
       ],
       "zn": [
@@ -576,25 +537,6 @@
           "f",
           "Macedonian Empire|-332",
           ""
-        ],
-        [
-          "o",
-          "fo",
-          "Achaemenid Empire|-332",
-          ""
-        ],
-        [
-          "r",
-          "e",
-          [
-            35.2,
-            33.27,
-            0.33,
-            0.23,
-            0
-          ],
-          "",
-          true
         ]
       ]
     },
@@ -607,18 +549,19 @@
       "k": 4,
       "ro": {
         "t": "Egiptul și Alexandria",
-        "x": "Intrat în Egipt la sfârșitul lui 332 î.Hr., Alexandru vizitează sanctuarul lui Amon de la Siwa și întemeiază Alexandria în 331 î.Hr. Orașul va deveni un mare centru al lumii elenistice. Elipsa albastră indică regiunea Deltei Nilului, nu o graniță; conturul datat 333 păstrează reperul teritorial anterior din atlas."
+        "x": "Pe țărmul Mediteranei, între mare și lacul Mareotis, Alexandru alege locul unui nou oraș. Alexandria va deveni unul dintre marile porturi ale lumii antice. În aceeași perioadă, regele vizitează oracolul lui Amon din oaza Siwa."
       },
       "en": {
         "t": "Egypt and Alexandria",
-        "x": "Entering Egypt late in 332 BCE, Alexander visits the oracle of Amun at Siwa and founds Alexandria in 331 BCE. The city will become a major centre of the Hellenistic world. The blue ellipse marks the Nile Delta region, not a border; the outline marked 333 preserves the earlier territorial snapshot from the atlas."
+        "x": "Between the Mediterranean and Lake Mareotis, Alexander chose the site of a new city. Alexandria would become one of the great ports of antiquity. In Egypt he also visited the oracle of Amun at Siwa."
       },
       "w": "Alexandria",
       "mk": [
         [
           31.25,
           29.85,
-          "Memphis"
+          "Memphis",
+          "left"
         ],
         [
           25.52,
@@ -628,41 +571,18 @@
         [
           29.9,
           31.2,
-          "Alexandria"
-        ]
-      ],
-      "ar": [
-        [
-          "b",
-          [
-            [
-              34.47,
-              31.5
-            ],
-            [
-              31.25,
-              29.85
-            ],
-            [
-              25.52,
-              29.2
-            ],
-            [
-              29.9,
-              31.2
-            ]
-          ],
-          ""
+          "Alexandria",
+          "left"
         ]
       ],
       "fit": [
         [
-          23,
-          26
+          23.343,
+          27.2
         ],
         [
-          36,
-          34
+          33.427,
+          33.2
         ]
       ],
       "zn": [
@@ -670,30 +590,6 @@
           "b",
           "f",
           "Macedonian Empire|-331",
-          ""
-        ],
-        [
-          "o",
-          "fo",
-          "Achaemenid Empire|-331",
-          ""
-        ],
-        [
-          "b",
-          "fo",
-          "Macedonian Empire|-333",
-          "333"
-        ],
-        [
-          "b",
-          "e",
-          [
-            30.35,
-            30.6,
-            1.3,
-            0.8,
-            0
-          ],
           ""
         ]
       ]
@@ -707,23 +603,24 @@
       "k": 3,
       "ro": {
         "t": "Gaugamela și Babilonul",
-        "x": "Victoria din 331 î.Hr. la Gaugamela înfrânge din nou armata lui Darius. Babilonul și apoi Susa se predau; centrul politic și financiar al imperiului persan devine accesibil. Conturul din 333 î.Hr. este un reper anterior; cercul pulsatoriu marchează aproximativ zona Gaugamelei."
+        "x": "La 1 octombrie 331 î.Hr., Alexandru îl învinge din nou pe Darius, la Gaugamela. Câteva săptămâni mai târziu, porțile Babilonului i se deschid fără luptă. La Susa îl așteaptă tezaurul regal."
       },
       "en": {
         "t": "Gaugamela and Babylon",
-        "x": "Victory at Gaugamela in 331 BCE defeats Darius's army again. Babylon and then Susa surrender, opening the Persian empire's political and financial heartland. The outline dated 333 BCE is an earlier reference; the pulsing area marks the approximate Gaugamela region."
+        "x": "On 1 October 331 BCE Alexander defeated Darius at Gaugamela. Within weeks Babylon opened its gates without a fight. Susa and its royal treasury followed."
       },
       "w": "Battle of Gaugamela",
       "mk": [
         [
           43.43,
           36.56,
-          "Gaugamela (≈)"
+          "Gaugamela (≈)",
+          "left"
         ],
         [
           44.42,
           32.54,
-          "Babilon / Babylon",
+          "Babilon",
           "left"
         ],
         [
@@ -762,12 +659,12 @@
       ],
       "fit": [
         [
-          32,
-          28
+          30.237,
+          30.19
         ],
         [
-          53,
-          40
+          53.223,
+          38.56
         ]
       ],
       "zn": [
@@ -776,31 +673,6 @@
           "f",
           "Macedonian Empire|-331",
           ""
-        ],
-        [
-          "o",
-          "fo",
-          "Achaemenid Empire|-331",
-          ""
-        ],
-        [
-          "b",
-          "fo",
-          "Macedonian Empire|-333",
-          "333"
-        ],
-        [
-          "r",
-          "e",
-          [
-            43.43,
-            36.56,
-            0.7,
-            0.45,
-            0
-          ],
-          "",
-          true
         ]
       ]
     },
@@ -813,7 +685,7 @@
       "k": 4,
       "ro": {
         "t": "Persepolis",
-        "x": "În 330 î.Hr., Alexandru ajunge la Persepolis, centrul ceremonial al Ahemenizilor. Palatele regale sunt incendiate; motivația incendiului rămâne discutată de istorici."
+        "x": "La Persepolis, Alexandru ia în stăpânire unul dintre marile centre ale regilor persani. Câteva luni mai târziu, palatele ard. Autorii antici dau explicații diferite pentru incendiu."
       },
       "en": {
         "t": "Persepolis",
@@ -829,7 +701,8 @@
         [
           52.89,
           29.94,
-          "Persepolis"
+          "Persepolis",
+          "left"
         ]
       ],
       "ar": [
@@ -854,12 +727,12 @@
       ],
       "fit": [
         [
-          45,
-          27
+          46.26,
+          27.94
         ],
         [
-          56,
-          36
+          54.89,
+          34.19
         ]
       ],
       "zn": [
@@ -868,18 +741,6 @@
           "f",
           "Macedonian Empire|-330",
           ""
-        ],
-        [
-          "o",
-          "fo",
-          "Achaemenid Empire|-330",
-          ""
-        ],
-        [
-          "b",
-          "fo",
-          "Macedonian Empire|-333",
-          "333"
         ]
       ]
     },
@@ -892,11 +753,11 @@
       "k": 3,
       "ro": {
         "t": "Sfârșitul lui Darius",
-        "x": "Darius fuge spre est și este ucis de oamenii lui Bessus. Alexandru își revendică succesiunea la puterea persană, dar campaniile din provinciile orientale continuă. După moartea lui Darius, conturul persan este retras din traseu; atlasul simplifică tranziția teritorială."
+        "x": "În timp ce Alexandru îl urmărește spre răsărit, Darius este luat prizonier și ucis de oameni din propria tabără. Bessos își asumă titlul de rege. Alexandru are acum un nou rival."
       },
       "en": {
         "t": "The end of Darius",
-        "x": "Darius flees east and is killed by Bessus's supporters. Alexander claims succession to Persian rule, but campaigns in the eastern provinces continue. After Darius's death, the Persian outline is removed from the route; the atlas simplifies the territorial transition."
+        "x": "As Alexander pursued Darius eastwards, men in the Persian king’s own camp seized and killed him. Bessus claimed the royal title, giving Alexander a new rival."
       },
       "w": "Darius III",
       "mk": [
@@ -908,7 +769,7 @@
         [
           51.44,
           35.6,
-          "Rhagae / Rayy"
+          "Rhagae"
         ]
       ],
       "ar": [
@@ -937,12 +798,12 @@
       ],
       "fit": [
         [
-          44,
-          28
+          46.234,
+          27.94
         ],
         [
-          59,
-          40
+          56.776,
+          38
         ]
       ],
       "zn": [
@@ -951,12 +812,6 @@
           "f",
           "Macedonian Empire|-330",
           ""
-        ],
-        [
-          "b",
-          "fo",
-          "Macedonian Empire|-333",
-          "333"
         ]
       ]
     },
@@ -969,28 +824,31 @@
       "k": 3,
       "ro": {
         "t": "Bactria și Sogdiana",
-        "x": "În anii 329–327 î.Hr., rezistența din Asia Centrală prelungește războiul. Alexandru traversează Hindu Kush și Oxusul; în Sogdiana se confruntă cu revolta lui Spitamenes. Harta pentru 331–327 î.Hr. surprinde incomplet cuceririle; conturul albastru datat 333 este un reper anterior, nu limita imperiului din 329."
+        "x": "Dincolo de fluviul Oxus, astăzi Amu-Daria, Alexandru întemeiază Alexandria Eschate, „cea mai îndepărtată”. În Sogdiana, revolta condusă de Spitamenes îl obligă să revină în ținuturi deja cucerite."
       },
       "en": {
         "t": "Bactria and Sogdiana",
-        "x": "In 329–327 BCE resistance in Central Asia prolongs the war. Alexander crosses the Hindu Kush and Oxus; in Sogdiana he faces the revolt led by Spitamenes. The atlas snapshot for 331–327 BCE incompletely depicts the conquests; the blue outline dated 333 is an earlier reference, not the empire's boundary in 329."
+        "x": "Beyond the Oxus, today’s Amu Darya, Spitamenes led a revolt in Sogdiana. Alexander’s troops had to return to places they thought they had already conquered."
       },
       "w": "Spitamenes",
       "mk": [
         [
           66.9,
           36.76,
-          "Bactra"
+          "Bactra",
+          "left"
         ],
         [
           66.97,
           39.65,
-          "Maracanda"
+          "Maracanda",
+          "left"
         ],
         [
           69.62,
           40.28,
-          "Alexandria Eschate"
+          "Eschate",
+          "left"
         ]
       ],
       "ar": [
@@ -1023,12 +881,12 @@
       ],
       "fit": [
         [
-          60,
-          30
+          59.38,
+          32.35
         ],
         [
-          74,
-          44
+          72.44,
+          42.28
         ]
       ],
       "zn": [
@@ -1037,12 +895,6 @@
           "f",
           "Macedonian Empire|-329",
           ""
-        ],
-        [
-          "b",
-          "fo",
-          "Macedonian Empire|-333",
-          "333"
         ]
       ]
     },
@@ -1055,7 +907,7 @@
       "k": 3,
       "ro": {
         "t": "Roxana și drumul spre India",
-        "x": "În 327 î.Hr., Alexandru se căsătorește cu Roxana, fiica unui nobil din regiune. După consolidarea controlului în Bactria și Sogdiana, expediția pornește spre valea Indusului."
+        "x": "În Bactria, Alexandru se căsătorește cu Roxana, fiica unui nobil local. În 327 î.Hr., oastea trece din nou munții Hindu Kush, de data aceasta spre valea Indusului."
       },
       "en": {
         "t": "Roxana and the road to India",
@@ -1071,12 +923,13 @@
         [
           69.2,
           34.55,
-          "Kabul (reg.)"
+          "Kabul",
+          "left"
         ],
         [
           71.58,
           34.01,
-          "Gandhara (reg.)"
+          "Gandhara"
         ]
       ],
       "ar": [
@@ -1101,12 +954,12 @@
       ],
       "fit": [
         [
-          63,
-          30
+          64.9,
+          32.01
         ],
         [
-          76,
-          41
+          73.58,
+          38.76
         ]
       ],
       "zn": [
@@ -1115,12 +968,6 @@
           "f",
           "Macedonian Empire|-327",
           ""
-        ],
-        [
-          "b",
-          "fo",
-          "Macedonian Empire|-333",
-          "333"
         ]
       ]
     },
@@ -1132,24 +979,26 @@
       ],
       "k": 4,
       "ro": {
-        "t": "Hydaspes: confruntarea cu Porus",
-        "x": "În 326 î.Hr., Alexandru ajunge în Punjab și îl învinge pe regele Porus lângă râul Hydaspes (Jhelum). Porus este păstrat ca aliat și conducător local. Conturul verde reprezintă Imperiul Nanda din atlas, nu un teritoriu cucerit de Alexandru."
+        "t": "Un rival devine aliat",
+        "x": "Pe malul râului Hydaspes, actualul Jhelum, Alexandru îl învinge pe regele Porus. Apoi îi încredințează din nou regatul. Fostul adversar devine aliatul său în Punjab."
       },
       "en": {
         "t": "Hydaspes: the encounter with Porus",
-        "x": "In 326 BCE Alexander reaches Punjab and defeats King Porus near the Hydaspes (Jhelum). Porus is retained as an ally and local ruler. The green outline represents the Nanda Empire in the atlas, not land conquered by Alexander."
+        "x": "Alexander defeated King Porus on the Hydaspes, now the Jhelum. He then restored his former adversary to his throne as an ally in Punjab."
       },
       "w": "Battle of the Hydaspes",
       "mk": [
         [
           72.83,
           33.75,
-          "Taxila"
+          "Taxila",
+          "left"
         ],
         [
           73.5,
           32.8,
-          "Hydaspes (≈)"
+          "Hydaspes (≈)",
+          "left"
         ]
       ],
       "ar": [
@@ -1174,12 +1023,12 @@
       ],
       "fit": [
         [
-          70,
-          30
+          69.58,
+          30.8
         ],
         [
-          77,
-          36
+          75.5,
+          36.01
         ]
       ],
       "zn": [
@@ -1188,12 +1037,6 @@
           "f",
           "Macedonian Empire|-326",
           ""
-        ],
-        [
-          "g",
-          "fo",
-          "Nanda Empire|-326",
-          "Nanda"
         ]
       ]
     },
@@ -1205,8 +1048,8 @@
       ],
       "k": 4,
       "ro": {
-        "t": "La limita expediției",
-        "x": "La râul Hyphasis (Beas), soldații refuză să înainteze mai departe. Alexandru acceptă întoarcerea și coboară ulterior spre Indus."
+        "t": "Soldații cer întoarcerea",
+        "x": "La râul Hyphasis, astăzi Beas, soldații refuză să mai înainteze spre est. După ani de campanii, ei sunt cei care hotărăsc unde se oprește expediția. Alexandru acceptă întoarcerea."
       },
       "en": {
         "t": "The limit of the expedition",
@@ -1222,7 +1065,8 @@
         [
           75.5,
           31.5,
-          "Hyphasis (≈)"
+          "Hyphasis (≈)",
+          "left"
         ]
       ],
       "ar": [
@@ -1243,12 +1087,12 @@
       ],
       "fit": [
         [
-          70,
-          28
+          71.5,
+          29.5
         ],
         [
-          79,
-          36
+          77.5,
+          34.8
         ]
       ],
       "zn": [
@@ -1257,12 +1101,6 @@
           "f",
           "Macedonian Empire|-326",
           ""
-        ],
-        [
-          "g",
-          "fo",
-          "Nanda Empire|-326",
-          "Nanda"
         ]
       ]
     },
@@ -1275,28 +1113,29 @@
       "k": 3,
       "ro": {
         "t": "Întoarcerea prin Gedrosia",
-        "x": "În 325 î.Hr., expediția ajunge în zona deltei Indusului. O parte a armatei traversează deșertul Gedrosiei, cu pierderi grele; flota lui Nearchos urmează coasta. Elipsa ocru indică aproximativ regiunea deșertică traversată, nu o graniță administrativă."
+        "x": "La vărsarea Indusului, drumurile se despart. Flota lui Nearchos urmează coasta, iar Alexandru conduce o parte a armatei prin deșertul Gedrosiei. Setea și epuizarea fac numeroase victime."
       },
       "en": {
         "t": "The return through Gedrosia",
-        "x": "In 325 BCE the expedition reaches the Indus delta region. Part of the army crosses the Gedrosian desert with heavy losses, while Nearchus's fleet follows the coast. The ochre ellipse marks the approximate desert region crossed, not an administrative boundary."
+        "x": "At the Indus delta the expedition split. Nearchus took the fleet along the coast. Alexander led part of the army through Gedrosia, where thirst and exhaustion claimed many lives."
       },
       "w": "Gedrosia",
       "mk": [
         [
           67.8,
           24.3,
-          "Delta Indusului / Indus delta (reg.)"
+          "Indus"
         ],
         [
           64,
           26.6,
-          "Gedrosia (reg.)"
+          "Gedrosia"
         ],
         [
           56.3,
           27.2,
-          "Carmania (reg.)"
+          "Carmania",
+          "left"
         ]
       ],
       "ar": [
@@ -1329,12 +1168,12 @@
       ],
       "fit": [
         [
-          53,
-          21
+          49.764,
+          22.3
         ],
         [
-          76,
-          35
+          80.036,
+          34.8
         ]
       ],
       "zn": [
@@ -1342,18 +1181,6 @@
           "b",
           "f",
           "Macedonian Empire|-325",
-          ""
-        ],
-        [
-          "o",
-          "e",
-          [
-            64,
-            26.6,
-            2.4,
-            0.85,
-            -8
-          ],
           ""
         ]
       ]
@@ -1367,7 +1194,7 @@
       "k": 3,
       "ro": {
         "t": "Susa: integrarea imperiului",
-        "x": "În 324 î.Hr., Alexandru organizează la Susa căsătorii între membri ai elitei macedonene și familii persane. Încearcă să unească elitele unui imperiu vast, cu tensiuni persistente."
+        "x": "La Susa, Alexandru și zeci de ofițeri macedoneni se căsătoresc cu femei din familii nobile persane. Prin aceste alianțe, regele încearcă să lege între ele elitele imperiului."
       },
       "en": {
         "t": "Susa: integrating the empire",
@@ -1378,12 +1205,14 @@
         [
           56.3,
           27.2,
-          "Carmania"
+          "Carmania",
+          "left"
         ],
         [
           52.89,
           29.94,
-          "Persepolis"
+          "Persepolis",
+          "left"
         ],
         [
           48.26,
@@ -1413,12 +1242,12 @@
       ],
       "fit": [
         [
-          44,
-          24
+          45.205,
+          25.2
         ],
         [
-          60,
-          36
+          59.355,
+          34.19
         ]
       ],
       "zn": [
@@ -1438,19 +1267,19 @@
       ],
       "k": 3,
       "ro": {
-        "t": "Moartea la Babilon",
-        "x": "Alexandru moare la Babilon în iunie 323 î.Hr., la 32 de ani. Fără un succesor adult recunoscut, imperiul intră în conflictele dintre generalii săi, diadohii; lumea elenistică se formează din această moștenire. Poligonul albastru este instantaneul atlasului pentru 323 î.Hr., un an al tranziției către diadohi, nu o reconstrucție exactă a granițelor la moartea regelui."
+        "t": "Cine va urma la tron?",
+        "x": "În iunie 323 î.Hr., Alexandru moare la Babilon, la 32 de ani. Roxana este însărcinată. Până la nașterea fiului lor, generalii încep deja să împartă între ei conducerea provinciilor."
       },
       "en": {
         "t": "Death at Babylon",
-        "x": "Alexander dies in Babylon in June 323 BCE aged thirty-two. Without a recognised adult successor, his empire enters the conflicts among his generals, the Diadochi; the Hellenistic world emerges from this legacy. The blue polygon is the atlas snapshot for 323 BCE, a year of transition to the Diadochi, not an exact reconstruction of the borders at the king's death."
+        "x": "Alexander died in Babylon in June 323 BCE at thirty-two. Roxana was pregnant. Before their son was born, his generals had already begun dividing the government of the provinces."
       },
       "w": "Death of Alexander the Great",
       "mk": [
         [
           44.42,
           32.54,
-          "Babilon / Babylon"
+          "Babilon"
         ]
       ],
       "ar": [
@@ -1471,20 +1300,12 @@
       ],
       "fit": [
         [
-          20,
-          23
+          42.42,
+          30.19
         ],
         [
-          79,
-          46
-        ]
-      ],
-      "zn": [
-        [
-          "b",
-          "f",
-          "Macedonian Empire|-323",
-          ""
+          50.26,
+          34.54
         ]
       ]
     }
