@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 52,
+  "revision": 53,
   "active": [
     {
       "id": "continuity-test",
@@ -22,12 +22,13 @@
       "base_sha": "bb8518c98bc35d08f31e1e94968704ed64723d24",
       "scope": [
         "tool/files_manifest.py",
-        "atlas/",
+        "atlas/files.json",
+        "atlas/index.html",
         "test/test_files_manifest.py"
       ],
-      "goal": "Owner-authorized R3 generator fix for web HTML digest; atlas/ includes generated files.json and inputs. No generated output committed.",
-      "status": "working",
-      "updated_at": "2026-12-13T05:53:14.417Z",
+      "goal": "R3 generator PR #12 ready for independent review and owner integration. After merge publish Web from main.",
+      "status": "review",
+      "updated_at": "2026-12-13T05:57:57.208Z",
       "pr": 12
     }
   ],
