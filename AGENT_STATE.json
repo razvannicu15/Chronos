@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47,
+  "revision": 48,
   "active": [
     {
       "id": "continuity-test",
@@ -28,8 +28,8 @@
       ],
       "goal": "Local history, map comparison, contemporary events and historical review",
       "status": "working",
-      "updated_at": "2026-12-13T05:34:35.632Z",
-      "pr": null
+      "updated_at": "2026-12-13T05:40:48.038Z",
+      "pr": 11
     }
   ],
   "integration": null
