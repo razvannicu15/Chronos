@@ -30,11 +30,37 @@ def smoke(browser, url, width, height):
         loc("#bSearch").click()
         loc("#q").fill(text)
 
+    loc("#bWhen").click()
+    loc("#compareDate").click()
+    loc("#cmpPreset").click()
+    expect(loc("#cmpMap svg")).to_have_count(2, timeout=12000)
+    expect(loc("#cmpName0")).not_to_have_text("")
+    expect(loc("#mapChanges")).to_be_visible()
+    if width < 800:
+        loc("#divider").evaluate("el=>{el.value=25;el.dispatchEvent(new Event('input'))}")
+        assert loc("#cmpMap").evaluate("e=>e.style.getPropertyValue('--split')") == "25%"
+    else:
+        expect(loc("#divider")).to_be_hidden()
+    assert loc("#cmpMap svg>g:first-child").evaluate_all(
+        "els=>els.length===2 && els[0].getAttribute('transform')===els[1].getAttribute('transform')")
+    loc("#yearB").fill("1914")
+    loc("#cmpGo").click()
+    expect(loc("#cmpStatus")).to_contain_text("doi ani")
+    expect(loc("#cmpMap svg")).to_have_count(0)
+    assert page.evaluate("window.chronosBack()")
+    expect(loc("#ovCompare")).to_be_hidden()
     if width == 344:
         search("Cluj")
         loc("#res [data-city]").filter(has_text="Cluj-Napoca").first.click()
         expect(loc("#shTitle")).to_have_text("Cluj-Napoca")
         expect(loc("#map .pin")).to_be_visible()
+        loc("[data-a=who]").click()
+        expect(loc("#who")).to_contain_text("Kolozsvár")
+        expect(loc("#territories .ri").first).to_be_visible(timeout=20000)
+        loc("[data-a=compare]").click()
+        expect(loc("#cmpMap svg")).to_have_count(2, timeout=15000)
+        loc("#cmpClose").click()
+        expect(loc("#shTitle")).to_have_text("Cluj-Napoca")
         loc("#shClose").click()
         search("Bucuresti")
         expect(loc("#res [data-city]").first).to_contain_text("București")
@@ -79,6 +105,13 @@ def smoke(browser, url, width, height):
         page.evaluate("document.getElementById('retryMap')?.click()")
         expect(loc("#snap b")).to_contain_text("2560", timeout=12000)
 
+    if width == 1366:
+        search("Waterloo")
+        loc("#res [data-id^=e]").first.click()
+        expect(loc(".elsewhere summary")).to_contain_text("1815")
+        loc(".elsewhere summary").click()
+        expect(loc(".elsewhere .ri").first).to_be_visible()
+        loc("#shClose").click()
     if width == 412:
         # Simulate the unversioned offline download plus a failing versioned request.
         page.evaluate("""async()=>{
