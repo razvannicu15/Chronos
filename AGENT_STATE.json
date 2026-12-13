@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53,
+  "revision": 54,
   "active": [
     {
       "id": "continuity-test",
@@ -14,22 +14,6 @@
       "status": "review",
       "updated_at": "2026-12-10T18:01:16.000Z",
       "pr": 3
-    },
-    {
-      "id": "host-manifest",
-      "agent": "chatgpt",
-      "branch": "agent/chatgpt/host-manifest",
-      "base_sha": "bb8518c98bc35d08f31e1e94968704ed64723d24",
-      "scope": [
-        "tool/files_manifest.py",
-        "atlas/files.json",
-        "atlas/index.html",
-        "test/test_files_manifest.py"
-      ],
-      "goal": "R3 generator PR #12 ready for independent review and owner integration. After merge publish Web from main.",
-      "status": "review",
-      "updated_at": "2026-12-13T05:57:57.208Z",
-      "pr": 12
     }
   ],
   "integration": null
