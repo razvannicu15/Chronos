@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50,
+  "revision": 51,
   "active": [
     {
       "id": "continuity-test",
@@ -14,6 +14,21 @@
       "status": "review",
       "updated_at": "2026-12-10T18:01:16.000Z",
       "pr": 3
+    },
+    {
+      "id": "host-manifest",
+      "agent": "chatgpt",
+      "branch": "agent/chatgpt/host-manifest",
+      "base_sha": "bb8518c98bc35d08f31e1e94968704ed64723d24",
+      "scope": [
+        "tool/files_manifest.py",
+        "atlas/",
+        "test/test_files_manifest.py"
+      ],
+      "goal": "Owner-authorized R3 generator fix for web HTML digest; atlas/ includes generated files.json and inputs. No generated output committed.",
+      "status": "working",
+      "updated_at": "2026-12-13T05:51:22.776Z",
+      "pr": null
     }
   ],
   "integration": null
