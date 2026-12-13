@@ -127,7 +127,13 @@ const POLAR=(()=>{const band=(a,b)=>{const r=[];for(let x=-180;x<=180;x+=5)r.pus
  return {type:"MultiPolygon",coordinates:[band(83,89.9).coordinates,band(-89.9,-58).coordinates]}})();
 const hp=svg.append("defs").append("pattern").attr("id","hatch").attr("patternUnits","userSpaceOnUse").attr("width",9).attr("height",9).attr("patternTransform","rotate(45)");
 const hpBg=hp.append("rect").attr("width",9).attr("height",9),hpLn=hp.append("line").attr("x1",0).attr("y1",0).attr("x2",0).attr("y2",9).attr("stroke-width",.8).attr("stroke-opacity",.28);
-gLand.on("click",e=>{e.stopPropagation();if(S.selState){S.selState=null;gSt.selectAll("path").classed("on",false)}toast(L.noState)});
+gLand.on("click",e=>{e.stopPropagation();if(S.selState){S.selState=null;gSt.selectAll("path").classed("on",false)}if(RT||S.layer!=="state")return;
+ const pt=d3.pointer(e,svg.node()),ll=S.mode==="2d"?p2.invert(zt.invert(pt)):pg.invert(pt);
+ if(!ll||!ll.every(Number.isFinite))return;
+ closeSheet();WHO_LL=ll;
+ showSheet(esc(fmtY(yKey())),localText("Istoria locului","Place history"),historyTools());
+ beginHistory(ll);
+});
 const ui=svg.append("g"),gSeaL=ui.append("g"),gStL=ui.append("g"),gCt=ui.append("g"),gLdr=ui.append("g"),gDot=ui.append("g");
 const p2=d3.geoNaturalEarth1(),pg=d3.geoOrthographic().clipAngle(90).precision(.4);
 let PC=new WeakMap();const path=d3.geoPath().digits(1),PS=d=>{if(S.mode!=="2d")return path(d);let v=PC.get(d);if(v===undefined){v=path(d);PC.set(d,v)}return v},grat=d3.geoGraticule10();
@@ -589,7 +595,7 @@ function upPtr(e){ptrs.delete(e.pointerId);if(!drag)return;if(ptrs.size)return;
 tl.addEventListener("pointerup",upPtr);tl.addEventListener("pointercancel",upPtr);
 tlw.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();setT(S.t+e.deltaX/S.ppy);return}
  if(e.shiftKey)return;e.preventDefault();S.ppy=clamp(S.ppy*Math.exp(-e.deltaY*.0018),.04,365*60);ls.set("ppy",S.ppy);setT(S.t)},{passive:false});
-document.addEventListener("keydown",e=>{if(e.target.closest("input"))return;
+document.addEventListener("keydown",e=>{if(!compareBox.hidden){if(e.key==="Escape")closeOv();return}if(e.target.closest("input"))return;
  if(RT){
   if(e.key==="ArrowLeft")$("#rtP").click();
   if(e.key==="ArrowRight")$("#rtF").click();
@@ -735,7 +741,7 @@ function rtStep(i){if(!RT)return;const R=RX(),r=RT.r,n=r.steps.length;i=clamp(i,
  $("#rtT").textContent=tx.t;$("#rtN").textContent=`${yLab(st.y)} · ${R.of(i+1,n)}`;$("#rtPg").style.width=((i+1)/n*100)+"%";
  $("#rtP").textContent=R.b;$("#rtP").disabled=i===0;$("#rtF").textContent=i===n-1?R.d:R.n;
  showSheet(`<span style="color:var(--acc)">${esc(S.lang==="ro"?r.ro:r.en)}</span><span style="color:var(--mut)">· ${esc(yLab(st.y))}</span>`,tx.t,
-  `<p class="rtx">${esc(tx.x)}</p><div class="acts"><a class="act" data-ext href="${esc(wikiLink({ten:st.w},st.w))}">${ICO(IC.ext)}${R.wiki}</a></div>${rtSources(r)}${(st.zn||st.fr||st.ar)?`<p class="note">${esc(R.appr)}</p>`:""}`);
+  `<p class="rtx">${esc(tx.x)}</p><div class="acts"><a class="act" data-ext href="${esc(wikiLink({ten:st.w},st.w))}">${ICO(IC.ext)}${R.wiki}</a></div>${worldContext(Math.floor(st.y),st.ll)}${rtSources(r)}${(st.zn||st.fr||st.ar)?`<p class="note">${esc(R.appr)}</p>`:""}`);
  d3.interrupt(document.documentElement,"time");setT(st.y);
  RT.go=false;rtLoad(st);clearTimeout(RT.timer);
  RT.timer=setTimeout(()=>{if(RT&&RT.i===i){RT.go=true;RT.t0=performance.now();schedule()}},850);
@@ -776,7 +782,7 @@ function relItem(o){return `<button class="ri" data-id="${o.id}"><i style="backg
 function actions(o,first){const sv=S.saved.has(o.id);return `<div class="acts">${first}<button class="act ${sv?"on":""}" data-a="save" aria-pressed="${sv}">${ICO(IC.bm)}${sv?L.saved:L.save}</button><a class="act" data-ext href="${esc(wikiLink(o))}">${ICO(IC.ext)}${L.wiki}</a></div>`}
 function pushRecent(o){S.recent=[o.id,...S.recent.filter(x=>x!==o.id)].slice(0,30);ls.set("recent",S.recent)}
 function openItem(o,fly){o.k==="ev"?openEvent(o,fly):openSpan(o)}
-function openEvent(e,fly){S.sel=e;S.selState=null;pushRecent(e);queueTr(e);
+function openEvent(e,fly){cityPin=null;S.sel=e;S.selState=null;pushRecent(e);queueTr(e);
  if(Math.abs(S.t-e.t)>.002)tweenT(e.t);
  const ctx=SP.filter(s=>s.s<=e.y&&s.e>=e.y).sort((a,b)=>b.links-a.links).slice(0,4),alive=PP.filter(p=>p.s<=e.y&&p.e>=e.y).sort((a,b)=>b.links-a.links).slice(0,5);
  const i=lowerT(e.t);const near=[];for(let j=Math.max(0,i-40);j<Math.min(EV.length,i+40);j++){const o=EV[j];if(o!==e&&o.links>=12)near.push(o)}near.sort((a,b)=>Math.abs(a.t-e.t)-Math.abs(b.t-e.t));
@@ -785,6 +791,7 @@ function openEvent(e,fly){S.sel=e;S.selState=null;pushRecent(e);queueTr(e);
   `<div id="wk"><div class="skel" style="height:180px;border-radius:14px"></div><div class="skel"></div><div class="skel" style="width:70%"></div></div>
   ${e.win&&e.win.length?`<div class="win"><span>${L.winner}</span><b>${esc(e.win.map(n=>S.lang==="ro"&&window.roState?window.roState(n):n).join(", "))}</b></div>`:""}
   ${actions(e,`<button class="act" data-a="fly">${ICO(IC.pin)}${L.onMap}</button>`)}
+  ${worldContext(e.y,located(e)?[e.lon,e.lat]:null,e.id)}
   ${ctx.length?`<div class="secT">${L.ctx.toUpperCase()}</div><div class="rel">${ctx.map(relItem).join("")}</div>`:""}
   ${alive.length?`<div class="secT">${L.alive.toUpperCase()}</div><div class="rel">${alive.map(relItem).join("")}</div>`:""}
   ${near.length?`<div class="secT">${L.near.toUpperCase()}</div><div class="rel">${near.slice(0,5).map(relItem).join("")}</div>`:""}`);
@@ -823,14 +830,25 @@ function fitFeature(f){const geo=f.geometry;const polys=geo.type==="MultiPolygon
 function openState(d,ll){cityPin=null;const pr=d.properties,n=pr.NAME;if(!n)return;if(S.layer==="scr"){const h=scrAt(d);if(h&&openRel(h.k))return;return}if(S.layer==="rel"&&S.relMap){const k=relOf(pr);if(k&&openRel(k))return;toast(L.xp.noRel);return}const nRo=pName(pr);S.selState=n;S.sel=null;gSt.selectAll("path").classed("on",x=>x.properties.NAME===n);
  const roT=PRO[pr.qid]&&PRO[pr.qid][1]||null,fake={ten:pr.wp,tro:roT,en:n,ro:nRo};
  showSheet(`<i style="background:${css("--acc")}"></i><span>${L.entity}</span><span style="color:var(--mut)">· ${esc(fmtY(pr.from))} – ${pr.to>=9999?L.today:esc(fmtY(pr.to))}</span>`,nRo,
-  `${pr.MemberOf&&pName({NAME:pr.MemberOf})!==nRo&&pr.MemberOf!==n?`<p class="desc">${L.partOf}: <b>${esc(S.lang==="ro"&&window.roState?window.roState(pr.MemberOf):pr.MemberOf)}</b></p>`:""}<div id="wk"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
+  `${ll?historyTools():""}${pr.MemberOf&&pName({NAME:pr.MemberOf})!==nRo&&pr.MemberOf!==n?`<p class="desc">${L.partOf}: <b>${esc(S.lang==="ro"&&window.roState?window.roState(pr.MemberOf):pr.MemberOf)}</b></p>`:""}<div id="wk"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
   <div class="acts"><a class="act" data-ext href="${esc(`https://en.wikipedia.org/wiki/${encodeURIComponent(pr.wp.replace(/ /g,"_"))}`)}">${ICO(IC.ext)}Wikipedia</a><a class="act" data-ext href="${esc(roT?`https://ro.wikipedia.org/wiki/${encodeURIComponent(roT.replace(/ /g,"_"))}`:`https://ro.wikipedia.org/w/index.php?search=${encodeURIComponent(nRo)}`)}">${ICO(IC.ext)}Wiki RO</a><button class="act" data-a="close">${ICO(IC.x)}OK</button></div>
-  ${ll?`<div class="secT">${L.whoT}</div><div id="who"><button class="btn2" data-a="who" style="width:100%">${ICO('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>')} ${L.whoBtn}</button></div>`:""}
+
   <div id="rl"></div><p class="note">${L.stateNote}</p>`);WHO_LL=ll;S.fitF=d;fitFeature(d);loadRulers(pr);
  S.sel=fake;wikiSummary(fake).then(w=>{const b=document.getElementById("wk");if(!b||S.sel!==fake)return;const en=w&&w.lang==="en"&&S.lang==="ro";b.innerHTML=w&&w.text?`${w.img?`<img class="hero" alt="" src="${esc(imgURL(w.img))}" onerror="this.remove()">`:""}<p class="desc" id="wkT">${esc(w.text)}</p><p class="src" id="wkS">${en?(canTr()?L.translating:L.fromWikiEn+" · EN"):"Wikipedia "+w.lang.toUpperCase()}</p>`:"";if(en&&w.text&&canTr())trText(w.text).then(t=>{if(S.sel!==fake||!document.getElementById("wkT"))return;if(t){$("#wkT").textContent=t;$("#wkS").textContent=L.translated+" · Wikipedia EN"}else $("#wkS").textContent=L.trWait.replace(/:$/,"")+"."})});schedule()}
-$("#shBody").onclick=e=>{const ry=e.target.closest(".ri[data-y]");if(ry&&!e.target.closest("a")){tweenT(+ry.dataset.y+.5);return}const r=e.target.closest(".ri");if(r){const o=BYID.get(r.dataset.id);if(o)openItem(o,true);return}
+$("#shBody").onclick=e=>{const ry=e.target.closest(".ri[data-y]");if(ry&&!e.target.closest("a")){const y=+ry.dataset.y;
+  document.querySelectorAll("#territories .ri").forEach(row=>row.classList.toggle("on",row===ry));
+  tweenT(y+.5);if(WHO_LL)flyTo(...WHO_LL,Math.max(zt.k,5));return}const r=e.target.closest(".ri");if(r){const o=BYID.get(r.dataset.id);if(o){
+  const returnTo=RT?{id:RT.r.id,i:RT.i}:null;
+  if(RT)exitRoute();cityPin=null;openItem(o,true);
+  if(returnTo){
+   const back=document.createElement("button");
+   back.className="btn2";back.textContent=localText("‹ Înapoi la traseu","‹ Back to route");
+   back.onclick=()=>startRoute(returnTo.id,returnTo.i);
+   $("#shBody").prepend(back);
+  }
+ }return}
  const a=e.target.closest("[data-a]");if(!a)return;const A=a.dataset.a,o=S.sel;
- if(A==="who"){whoRuled(WHO_LL);return}if(A==="rst"&&RULF){openState(RULF,RULL);return}if(A==="fly"&&o)flyTo(o.lon,o.lat,Math.max(zt.k,5));if(A==="start"&&o)tweenT(o.s+.5);if(A==="close")closeSheet();
+ if(A==="compare"){openCompare(yKey(),WHO_LL);return}if(A==="who"){beginHistory(WHO_LL);return}if(A==="rst"&&RULF){openState(RULF,RULL);return}if(A==="fly"&&o)flyTo(o.lon,o.lat,Math.max(zt.k,5));if(A==="start"&&o)tweenT(o.s+.5);if(A==="close")closeSheet();
  if(A==="save"&&o){S.saved.has(o.id)?S.saved.delete(o.id):S.saved.add(o.id);ls.set("saved",[...S.saved]);a.classList.toggle("on");a.innerHTML=ICO(IC.bm)+(S.saved.has(o.id)?L.saved:L.save)}};
 
 
@@ -865,21 +883,23 @@ function openRuler(r){if(!PPQ)PPQ=new Map(PP.map(p=>[p.q,p]));const p=PPQ.get(+S
 let WHO_LL=null;const bbC=new WeakMap();
 function featAt(fs,ll){for(const f of fs){let b=bbC.get(f);if(!b){b=d3.geoBounds(f);bbC.set(f,b)}const [[x0,y0],[x1,y1]]=b;if(ll[1]<y0||ll[1]>y1)continue;if(x0<=x1&&(ll[0]<x0||ll[0]>x1))continue;if(d3.geoContains(f,ll))return f}return null}
 function featsAt(fs,ll){const out=[];for(const f of fs){let b=bbC.get(f);if(!b){b=d3.geoBounds(f);bbC.set(f,b)}const [[x0,y0],[x1,y1]]=b;if(ll[1]<y0||ll[1]>y1)continue;if(x0<=x1&&(ll[0]<x0||ll[0]>x1))continue;if(d3.geoContains(f,ll))out.push(f)}return out}
-async function whoRuled(ll){const box=document.getElementById("who");if(!box||!ll)return;box.innerHTML=`<p class="note"><span class="spin" style="display:inline-block;vertical-align:middle"></span> ${L.whoLoad}</p>`;
+async function whoRuled(ll){const box=document.getElementById("territories");if(!box||!ll)return;box.innerHTML=`<p class="note"><span class="spin" style="display:inline-block;vertical-align:middle"></span> ${L.whoLoad}</p>`;
  let ix;try{ix=await clioIdx()}catch{CLIO=null;box.textContent=L.offFail;return}const recs=new Map();const pal=PAL[S.theme];
- const draw=done=>{const b=document.getElementById("who");if(b!==box)return false;
+ const draw=done=>{const b=document.getElementById("territories");if(b!==box)return false;
   const rs=[...recs.values()].sort((a,b)=>a.s-b.s);const rows=[];
   for(const r of rs){const l=rows.find(x=>x.n===r.n&&r.s<=x.e+1&&r.e>=x.s-1);if(l){l.s=Math.min(l.s,r.s);l.e=Math.max(l.e,r.e)}else rows.push({...r})}
   rows.sort((a,b)=>a.s-b.s);const y=yKey();
-  b.innerHTML=(rows.length?rows.map(r=>`<button class="ri${y>=r.s&&y<=r.e?" on":""}" data-y="${r.s}"><i style="background:${pal[hash(r.n)%pal.length]}"></i><span>${esc(r.l)}</span><em>${esc(fmtY(r.s))} – ${r.e>=2024?L.today:esc(fmtY(r.e))}</em></button>`).join(""):done?`<p class="note">${L.whoNone}</p>`:"")+(done?"":`<p class="note"><span class="spin" style="display:inline-block;vertical-align:middle"></span> ${L.whoLoad}</p>`);return true};
- for(const c of ix.chunks){const fs=await loadMap(c);if(box!==document.getElementById("who"))return;if(!fs){box.textContent=L.offFail;return}for(const f of featsAt(fs,ll)){const p=f.properties,k=p.qid+":"+p.from+":"+p.NAME;if(!recs.has(k))recs.set(k,{n:p.NAME,l:pName(p),s:p.from,e:p.to})}if(!draw(false))return}
- draw(true)}
+  b.innerHTML=(rows.length?rows.map(r=>`<button class="ri${y>=r.s&&y<=r.e?" on":""}" data-y="${r.s}"><i style="background:${pal[hash(r.n)%pal.length]}"></i><span>${esc(r.l)}</span><em>${esc(fmtY(r.s))} – ${esc(fmtY(Math.min(2024,r.e)))}</em></button>`).join(""):done?`<p class="note">${L.whoNone}</p>`:"")+(done?"":`<p class="note"><span class="spin" style="display:inline-block;vertical-align:middle"></span> ${L.whoLoad}</p>`);return true};
+ let missing=false;for(const c of ix.chunks){if(c<chunkOf(MINT))continue;const fs=await loadMap(c);if(box!==document.getElementById("territories"))return;if(!fs){missing=true;continue}for(const f of featsAt(fs,ll)){const p=f.properties,k=p.qid+":"+p.from+":"+p.NAME;if(p.to>=MINT&&p.from<=2024&&!recs.has(k))recs.set(k,{n:p.NAME,l:pName(p),s:Math.max(MINT,p.from),e:Math.min(2024,p.to)})}if(!draw(false))return}
+ draw(true);
+ if(missing&&box===document.getElementById("territories"))box.insertAdjacentHTML("beforeend",`<p class="note">${localText("Istoric incomplet. Unele hărți lipsesc.","Incomplete history. Some maps are unavailable.")}</p>`);
+}
 /* =====================================================================
    CĂUTARE / SALVATE
    ===================================================================== */
 function openOv(id){document.querySelectorAll(".ov").forEach(o=>{if(o.id!==id)o.hidden=true});$("#"+id).hidden=false}
-function closeOv(){let any=false;document.querySelectorAll(".ov").forEach(o=>{if(!o.hidden){o.hidden=true;any=true}});return any}
-document.querySelectorAll(".ov").forEach(o=>o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-close]"))o.hidden=true}));
+function closeOv(){if(!compareBox.hidden){comparison=null;compareRequest++;cmpMap.querySelectorAll("svg").forEach(s=>s.remove());d3.select(".cmpTouch").on(".zoom",null)}let any=false;document.querySelectorAll(".ov").forEach(o=>{if(!o.hidden){o.hidden=true;any=true}});return any}
+document.querySelectorAll(".ov").forEach(o=>o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-close]"))closeOv()}));
 let sMode="q",searchRoutes=[],cityPin=null;
 const localText=(ro,en)=>S.lang==="ro"?ro:en;
 function yearQuery(q){
@@ -893,11 +913,185 @@ const cityAliases={
  100188:["Kolozsvár","Klausenburg"],82174:["Kronstadt","Brassó"],
  83324:["Hermannstadt","Nagyszeben"],406:["Constantinopol","Constantinople","Byzantion"]
 };
+// Two independent historical snapshots share one projected viewport and zoom.
+const compareBox=$("#ovCompare"), cmpMap=$("#cmpMap"), cmpInputs=[$("#yearA"),$("#yearB")];
+let comparison=null,compareRequest=0;
+function compareYears(){
+ return cmpInputs.map(el=>yearQuery(norm(el.value.trim())));
+}
+function compareMode(){
+ const side=cmpMap.clientWidth>=760;
+ cmpMap.classList.toggle("side",side);
+ $("#divider").hidden=side;
+ return side;
+}
+function compareAt(ll){
+ if(!comparison)return;
+ const names=comparison.layers.map(fs=>[...new Set(featsAt(fs,ll).map(f=>pName(f.properties)))]);
+ for(let i=0;i<2;i++){
+  const label=names[i].join(" · ")||localText("Fără date aici","No data here");
+  const out=$("#cmpName"+i);
+  out.textContent=label;out.title=label;
+ }
+}
+function drawComparison(){
+ if(!comparison||compareBox.hidden||!cmpMap.clientWidth||!cmpMap.clientHeight)return;
+ const side=compareMode(),w=cmpMap.clientWidth/(side?2:1),h=cmpMap.clientHeight;
+ const {layers,center,k}=comparison;
+ const proj=d3.geoNaturalEarth1().fitWidth(w,{type:"Sphere"}).translate([0,0]);
+ const path=d3.geoPath(proj),pal=PAL[S.theme],root=d3.select(cmpMap);
+ const maps=root.selectAll("svg").data(layers).join("svg").attr("viewBox","0 0 "+w+" "+h);
+ maps.selectAll("*").remove();
+ const groups=maps.append("g");
+ if(land)groups.append("path").attr("fill","var(--land)").attr("d",path(land));
+ const key=f=>f.properties.qid||f.properties.NAME;
+ const ids=layers.map(fs=>new Set(fs.map(key)));
+ groups.each(function(fs,i){
+  const g=d3.select(this);
+  g.selectAll(".st").data(fs).join("path").attr("class","st")
+   .attr("d",path).attr("fill",f=>pal[hash(String(key(f)))%pal.length])
+   .classed("exclusive",f=>!ids[1-i].has(key(f)));
+  // Other year's outlines show shifts even if an entity kept its identity.
+  g.append("path").attr("class","otherLine").attr("d",path({type:"FeatureCollection",features:layers[1-i]}));
+ });
+ const labels=maps.append("g").attr("class","compareLabels");
+ const anchors=layers.map(fs=>fs.map(f=>{
+  const parts=f.geometry.type==="MultiPolygon"?f.geometry.coordinates:[f.geometry.coordinates];
+  const polygon=d3.greatest(parts.map(coordinates=>({type:"Polygon",coordinates})),d3.geoArea);
+  if(!polygon)return null;
+  const ll=d3.geoCentroid(polygon);
+  if(!d3.geoContains(polygon,ll))return null;
+  return {name:pName(f.properties),p:proj(ll),area:path.area(polygon)};
+ }).filter(Boolean).sort((a,b)=>b.area-a.area));
+ function labelMaps(t){
+  const split=w*Number($("#divider").value)/100;
+  labels.each(function(_,i){
+   const blocked=[[w/2-9,h/2-9,w/2+9,h/2+9]],shown=[];
+   for(const a of anchors[i]){
+    const [x,y]=t.apply(a.p),half=a.name.length*3.6+6;
+    if(a.area*t.k*t.k<half*14||x<half||x>w-half||y<12||y>h-12)continue;
+    const box=[x-half,y-10,x+half,y+10];
+    if(!side&&(i===0?box[2]>split-2:box[0]<split+2))continue;
+    if(hit(box,blocked))continue;
+    blocked.push(box);shown.push({x,y,name:a.name});
+   }
+   d3.select(this).selectAll("text").data(shown).join("text")
+     .attr("x",d=>d.x).attr("y",d=>d.y+4).text(d=>d.name);
+  });
+ }
+ const mid=[w/2,h/2],point=proj(center);
+ const changes=layers.map((fs,i)=>new Set(fs.filter(f=>!ids[1-i].has(key(f))).map(f=>pName(f.properties))));
+ const showChanges=t=>{
+  const diff=anchors.map((a,i)=>[...new Set(a.filter(({name,p})=>{
+   const [x,y]=t.apply(p);
+   return changes[i].has(name)&&x>=0&&x<=w&&y>=0&&y<=h;
+  }).map(v=>v.name))]);
+  const box=$("#mapChanges");
+  box.hidden=!diff.some(arr=>arr.length);
+  $("#diffTitle").textContent=localText("Diferențe în zona vizibilă","Differences in view");
+  $("#diffContent").innerHTML=diff.map((names,i)=>names.length?
+   `<p><b>${localText("Doar pe harta din ","Only on the map for ")}${esc(fmtY(comparison.years[i]))}</b><br>${names.map(esc).join(" · ")}</p>`:"").join("");
+ };
+ comparison.relabel=()=>labelMaps(d3.zoomTransform(cmpMap.querySelector(".cmpTouch")));
+ const zoomer=d3.zoom().scaleExtent([1,60]).extent([[0,0],[w,h]])
+  .translateExtent([[-w/2,-w/4],[w/2,w/4]])
+  .on("zoom",({transform:t})=>{groups.attr("transform",t.toString());labelMaps(t)})
+  .on("end",({transform:t})=>{
+   const ll=proj.invert(t.invert(mid));
+   if(!comparison)return;
+   if(!ll||!ll.every(Number.isFinite)||Math.abs(ll[1])>90){
+    $("#cmpName0").textContent=$("#cmpName1").textContent="";$("#mapChanges").hidden=true;return;
+   }
+   comparison.center=ll;comparison.k=t.k;compareAt(ll);showChanges(t);
+  });
+ // A single event surface keeps wheel, drag and pinch synchronized.
+ const surface=root.select(".cmpTouch");
+
+ surface.call(zoomer).call(zoomer.transform,d3.zoomIdentity.translate(mid[0]-point[0]*k,mid[1]-point[1]*k).scale(k));
+}
+async function runCompare(){
+ if(comparison)compareOrigin={center:comparison.center,k:comparison.k};
+ const seq=++compareRequest,years=compareYears(),msg=$("#cmpStatus");
+ comparison=null;$("#mapChanges").hidden=true;$("#mapChanges").open=false;cmpMap.querySelectorAll("svg").forEach(s=>s.remove());
+ $("#cmpName0").textContent=$("#cmpName1").textContent="";
+ if(years.some(y=>!y||y>2024)||years[0]===years[1]){
+  msg.textContent=localText("Alege doi ani diferiți între 3000 î.Hr. și 2024.","Choose two different years from 3000 BCE to 2024.");return;
+ }
+ msg.textContent=L.loading;
+ const layers=await Promise.all(years.map(async y=>{
+  const fs=await loadMap(chunkOf(y));
+  return fs?.filter(f=>f.properties.from<=y&&y<=f.properties.to);
+ }));
+ if(seq!==compareRequest||compareBox.hidden)return;
+ if(layers.some(fs=>!fs?.length)){
+  msg.textContent=localText("Granițe indisponibile pentru anii aleși.","Borders unavailable for the selected years.");return;
+ }
+ msg.textContent="";
+ comparison={layers,years,center:compareOrigin.center,k:compareOrigin.k};
+ cmpInputs.forEach((el,i)=>el.value=fmtY(years[i]));
+ drawComparison();
+}
+let compareOrigin;
+function openCompare(y,ll){
+ if(S.playing)play();
+ compareOrigin={center:ll||(S.mode==="2d"?centerLL():[-rot[0],-rot[1]]),k:Math.max(2,zt.k)};
+ cmpInputs[0].value=fmtY(Math.min(y,2024));cmpInputs[1].value=fmtY(y===1914?1920:y>=2024?1914:Math.min(y+10||1,2024));
+ const title=localText("Compară anii","Compare years");
+ $("#cmpTitle").textContent=title;
+ $("#cmpGo").textContent=localText("Compară","Compare");
+ $("#cmpClose").setAttribute("aria-label",localText("Închide","Close"));
+ $("#divider").setAttribute("aria-label",localText("Glisează între hărți","Swipe between maps"));
+ $("#cmpLegend").textContent=localText("Contur punctat · granițele din celălalt an","Dashed line · borders in the other year");
+ cmpInputs.forEach((el,i)=>el.setAttribute("aria-label",localText("Anul ","Year ")+(i+1)));
+ openOv("ovCompare");runCompare();
+}
+$("#compareDate").onclick=()=>openCompare(WH.y);
+$("#cmpForm").onsubmit=e=>{e.preventDefault();runCompare()};
+$("#divider").oninput=e=>{cmpMap.style.setProperty("--split",e.target.value+"%");comparison?.relabel?.()};
+$("#cmpPreset").onclick=()=>{
+ comparison=null;cmpInputs[0].value="1914";cmpInputs[1].value="1920";compareOrigin={center:[16,49],k:cmpMap.clientWidth<760?11:7};runCompare();
+};
+new ResizeObserver(()=>{if(!compareBox.hidden&&comparison)drawComparison()}).observe(cmpMap);
+const located=o=>Number.isFinite(o.lat)&&Number.isFinite(o.lon);
+const distanceKm=(ll,o)=>6371*d3.geoDistance(ll,[o.lon,o.lat]);
+function historyTools(){
+ return `<div class="historyTools"><button class="btn2" data-a="who">${ICO(IC.clock)}${localText("Istoria locului","Place history")}</button><button class="btn2" data-a="compare">${localText("Compară anii","Compare years")}</button></div><div id="who"></div>`;
+}
+function localRecords(ll){
+ const closest=list=>list.filter(o=>located(o)&&distanceKm(ll,o)<=25)
+  .sort((a,b)=>b.links-a.links).slice(0,6).sort((a,b)=>a.t-b.t||a.s-b.s);
+ const events=closest(EV),people=closest(PP);
+ const block=(label,items)=>items.length?`<div class="secT">${label}</div><div class="rel">${items.map(relItem).join("")}</div>`:"";
+ const aliases=cityPin?[...new Set([...cityPin.names.map(a=>a[0]),...(cityAliases[cityPin.q]||[])])].filter(n=>n!==nm(cityPin)):[];
+ return (aliases.length?`<p class="note">${localText("Alte denumiri","Other names")} · ${aliases.map(esc).join(" · ")}</p>`:"")+
+ block(localText("Evenimente la cel mult 25 km","Events within 25 km"),events)+
+ block(localText("Născuți la cel mult 25 km","Born within 25 km"),people);
+}
+function worldContext(year,ll,except){
+ const pool=EV.filter(o=>o.y===year&&o.id!==except&&located(o)&&(!ll||distanceKm(ll,o)>350))
+  .sort((a,b)=>b.links-a.links);
+ const picks=[];
+ for(const o of pool){
+  if(picks.every(p=>distanceKm([p.lon,p.lat],o)>750))picks.push(o);
+  if(picks.length===4)break;
+ }
+ if(!picks.length)return "";
+ picks.sort((a,b)=>a.t-b.t);
+ return `<details class="refs elsewhere"><summary>${localText("Între timp, în lume","Elsewhere in the world")} · ${esc(fmtY(year))}</summary>
+ <div class="rel">${picks.map(relItem).join("")}</div></details>`;
+}
+function beginHistory(ll){
+ if(S.playing)play();
+ const root=$("#who");if(!root||!ll)return;
+ root.innerHTML=localRecords(ll)+`<div class="secT">${localText("Teritorii istorice · limite aproximative","Historical territories · approximate borders")}</div><div id="territories"></div>`;
+ whoRuled(ll);
+ $("#shBody").scrollTop=0;
+}
 function showCity(c){
  const ll=[c.lon,c.lat];cityPin=c;WHO_LL=ll;
  showSheet(localText("Oraș","City"),nm(c),
   `<div class="acts"><a class="act" data-ext href="https://www.wikidata.org/wiki/Q${Number(c.q)}">${ICO(IC.ext)}Wikidata</a></div>
-  <div id="who"><button class="btn2" data-a="who">${ICO(IC.clock)} ${esc(L.whoBtn)}</button></div>`);
+  ${historyTools()}`);
  flyTo(...ll,Math.max(zt.k,10));schedule();
 }
 function openSearch(mode){
@@ -994,7 +1188,7 @@ function openDate(){const p=partsOf(S.t);WH.y=p.y;WH.m=S.ppy>=12*40?p.mi+1:0;WH.
  const cm=wheelCol(0,12,()=>WH.m,v=>{WH.m=v;adjust()},v=>v?L.mon[v-1]:"—");
  const cd=wheelCol(0,limit,()=>WH.d,v=>{WH.d=WH.m?v:0},v=>v?String(v):"—");
  [cy,cm,cd].forEach(c=>{w.appendChild(c);c.draw()});
- $("#dT").textContent=L.goTo;$("#dGo").textContent=L.go;
+ $("#compareDate").textContent=localText("Compară anii","Compare years");$("#dT").textContent=L.goTo;$("#dGo").textContent=L.go;
  $("#quick").innerHTML=L.quick.map(q=>`<button data-y="${q[1]}">${esc(q[0])}</button>`).join("");
  $("#quick").onclick=e=>{const b=e.target.closest("button");if(!b)return;WH.y=+b.dataset.y;WH.m=0;WH.d=0;[cy,cm,cd].forEach(c=>c.draw())};
  openOv("ovDate")}
