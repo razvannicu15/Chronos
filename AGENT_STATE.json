@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51,
+  "revision": 52,
   "active": [
     {
       "id": "continuity-test",
@@ -27,8 +27,8 @@
       ],
       "goal": "Owner-authorized R3 generator fix for web HTML digest; atlas/ includes generated files.json and inputs. No generated output committed.",
       "status": "working",
-      "updated_at": "2026-12-13T05:51:22.776Z",
-      "pr": null
+      "updated_at": "2026-12-13T05:53:14.417Z",
+      "pr": 12
     }
   ],
   "integration": null
