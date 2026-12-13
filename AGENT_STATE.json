@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48,
+  "revision": 49,
   "active": [
     {
       "id": "continuity-test",
@@ -27,10 +27,15 @@
         "test/atlas_browser.py"
       ],
       "goal": "Local history, map comparison, contemporary events and historical review",
-      "status": "working",
-      "updated_at": "2026-12-13T05:40:48.038Z",
+      "status": "review",
+      "updated_at": "2026-12-13T05:50:37.388Z",
       "pr": 11
     }
   ],
-  "integration": null
+  "integration": {
+    "id": "atlas-context",
+    "agent": "chatgpt",
+    "pr": 11,
+    "updated_at": "2026-12-13T05:50:37.388Z"
+  }
 }
