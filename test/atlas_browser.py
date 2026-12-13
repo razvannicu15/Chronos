@@ -36,6 +36,9 @@ def smoke(browser, url, width, height):
     expect(loc("#cmpMap svg")).to_have_count(2, timeout=12000)
     expect(loc("#cmpName0")).not_to_have_text("")
     expect(loc("#mapChanges")).to_be_visible()
+    if width == 1366:
+        expect(loc("#diffContent")).to_contain_text("Regatul Sârbilor, Croaților și Slovenilor")
+        expect(loc("#diffContent")).not_to_contain_text("Regatul Iugoslaviei")
     if width < 800:
         loc("#divider").evaluate("el=>{el.value=25;el.dispatchEvent(new Event('input'))}")
         assert loc("#cmpMap").evaluate("e=>e.style.getPropertyValue('--split')") == "25%"

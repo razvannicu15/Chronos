@@ -192,8 +192,24 @@ let CLIO=null,curSig="",lastDraw=0,drawTimer=0,PRO={};const loadedC=new Set();
 fetch("data/polity_ro.json").then(r=>r.json()).then(j=>{PRO=j||{};if(feats.length&&S.lang==="ro"){buildLabels();schedule()}}).catch(()=>{});
 function clioIdx(){return CLIO||(CLIO=fetch("maps/clio/index.json").then(r=>r.json()).then(j=>{j.set=new Set(j.chunks);CHG=j.changes;return j}))}
 const chunkOf=y=>Math.floor(y/100),yKey=()=>Math.floor(S.t);
+// Some Cliopatria geometries span an official name change. Keep geometry,
+// Wikidata identity and the underlying lookup key shared across intervals.
+// US Office of the Historian, FRUS 1921 vol. II, note on Yugoslavia;
+// Yugoslav Constitution of 1963 and Romanian Constitution of 21 August 1965.
+const earlierNames=new Map([
+ ["Kingdom of Yugoslavia",[1929,"Regatul Sârbilor, Croaților și Slovenilor","Kingdom of the Serbs, Croats and Slovenes"]],
+ ["Socialist Federal Republic of Yugoslavia",[1963,"Republica Populară Federativă Iugoslavia","Federal People's Republic of Yugoslavia"]],
+ ["Socialist Republic of Romania",[1965,"Republica Populară Română","Romanian People's Republic"]]
+]);
+function historicalNames(f){
+ const p=f.properties,rule=earlierNames.get(p.NAME);
+ if(!rule||p.from>=rule[0])return [f];
+ const [year,ro,en]=rule;
+ const before={...f,properties:{...p,to:Math.min(p.to,year-1),earlier:{ro,en}}};
+ return p.to<year?[before]:[before,{...f,properties:{...p,from:year}}];
+}
 function loadMap(c){if(mapCache[c]){if(loadedC.delete(c))loadedC.add(c);return mapCache[c]}
- return mapCache[c]=fetch("maps/clio/c"+c+".json").then(r=>r.json()).then(t=>{return topojson.feature(t,Object.values(t.objects)[0]).features.filter(f=>f.geometry).map(f=>{const p=f.properties;p.NAME=p.Name;p.from=p.FromYear;p.to=p.ToYear>=2024?9999:p.ToYear;p.wp=p.Wikipedia||p.Name;p.qid=p.Wikidata;return f})}).then(fs=>{
+ return mapCache[c]=fetch("maps/clio/c"+c+".json").then(r=>r.json()).then(t=>{return topojson.feature(t,Object.values(t.objects)[0]).features.filter(f=>f.geometry).map(f=>{const p=f.properties;p.NAME=p.Name;p.from=p.FromYear;p.to=p.ToYear>=2024?9999:p.ToYear;p.wp=p.Wikipedia||p.Name;p.qid=p.Wikidata;return f}).flatMap(historicalNames)}).then(fs=>{
   loadedC.add(c);
   while(loadedC.size>7){
    const old=[...loadedC].find(k=>k!==chunkOf(yKey()));
@@ -202,7 +218,7 @@ function loadMap(c){if(mapCache[c]){if(loadedC.delete(c))loadedC.add(c);return m
   return fs;
  }).catch(()=>{delete mapCache[c];return null})}
 /* numele unei entități: eticheta RO din Wikidata (când articolul e chiar entitatea), altfel regulile proprii */
-function pName(pr){const n=pr.NAME;if(S.lang!=="ro")return n;const D=window.RO_STATES||{},w=PRO[pr.qid];if(D[n])return D[n];
+function pName(pr){if(pr.earlier)return nm(pr.earlier);const n=pr.NAME;if(S.lang!=="ro")return n;const D=window.RO_STATES||{},w=PRO[pr.qid];if(D[n])return D[n];
  if(w&&w[0]&&!pr.Wikipedia)return w[0];const P=window.RO_POL||{};if(P[n])return P[n];const r=window.roState?window.roState(n):n;if(r!==n)return r;return w&&w[0]&&!/^\w+ \(|perioad|period/i.test(w[0])?w[0]:n}
 let snapTimer=0;
 function clearBorders(){
@@ -894,7 +910,7 @@ async function whoRuled(ll){const box=document.getElementById("territories");if(
  let ix;try{ix=await clioIdx()}catch{CLIO=null;box.textContent=L.offFail;return}const recs=new Map();const pal=PAL[S.theme];
  const draw=done=>{const b=document.getElementById("territories");if(b!==box)return false;
   const rs=[...recs.values()].sort((a,b)=>a.s-b.s);const rows=[];
-  for(const r of rs){const l=rows.find(x=>x.n===r.n&&r.s<=x.e+1&&r.e>=x.s-1);if(l){l.s=Math.min(l.s,r.s);l.e=Math.max(l.e,r.e)}else rows.push({...r})}
+  for(const r of rs){const l=rows.find(x=>x.n===r.n&&x.l===r.l&&r.s<=x.e+1&&r.e>=x.s-1);if(l){l.s=Math.min(l.s,r.s);l.e=Math.max(l.e,r.e)}else rows.push({...r})}
   rows.sort((a,b)=>a.s-b.s);const y=yKey();
   b.innerHTML=(rows.length?rows.map(r=>`<button class="ri${y>=r.s&&y<=r.e?" on":""}" data-y="${r.s}"><i style="background:${pal[hash(r.n)%pal.length]}"></i><span>${esc(r.l)}</span><em>${esc(r.s===r.e?fmtY(r.s):rtPeriod(r.s,r.e))}</em></button>`).join(""):done?`<p class="note">${L.whoNone}</p>`:"")+(done?"":`<p class="note"><span class="spin" style="display:inline-block;vertical-align:middle"></span> ${L.whoLoad}</p>`);return true};
  let missing=false;for(const c of ix.chunks){if(c<chunkOf(MINT))continue;const fs=await loadMap(c);if(box!==document.getElementById("territories"))return;if(!fs){missing=true;continue}for(const f of featsAt(fs,ll)){const p=f.properties,k=p.qid+":"+p.from+":"+p.NAME;if(p.to>=MINT&&p.from<=2024&&!recs.has(k))recs.set(k,{n:p.NAME,l:pName(p),s:Math.max(MINT,p.from),e:Math.min(2024,p.to)})}if(!draw(false))return}
