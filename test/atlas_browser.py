@@ -94,6 +94,11 @@ def smoke(browser, url, width, height):
         expect(columns.nth(2).locator(".c")).to_have_text("29")
         loc("#dGo").click()
         expect(loc("#snap b")).to_have_text("1904")
+        # Local history has already visited the ancient map. Drop memory and
+        # disable the HTTP cache so this really tests an unavailable century.
+        page.route("**/maps/clio/**", lambda route: route.continue_())
+        page.reload()
+        expect(loc("#snap b")).to_be_visible(timeout=15000)
         context.set_offline(True)
         loc("#bWhen").click()
         loc("#quick button").first.click()
