@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 49,
+  "revision": 50,
   "active": [
     {
       "id": "continuity-test",
@@ -14,28 +14,7 @@
       "status": "review",
       "updated_at": "2026-12-10T18:01:16.000Z",
       "pr": 3
-    },
-    {
-      "id": "atlas-context",
-      "agent": "chatgpt",
-      "branch": "agent/chatgpt/atlas-context",
-      "base_sha": "764a878ae9d687db3902f2cf87a548a974712fb2",
-      "scope": [
-        "atlas/app.js",
-        "atlas/index.html",
-        "atlas/data/trasee/",
-        "test/atlas_browser.py"
-      ],
-      "goal": "Local history, map comparison, contemporary events and historical review",
-      "status": "review",
-      "updated_at": "2026-12-13T05:50:37.388Z",
-      "pr": 11
     }
   ],
-  "integration": {
-    "id": "atlas-context",
-    "agent": "chatgpt",
-    "pr": 11,
-    "updated_at": "2026-12-13T05:50:37.388Z"
-  }
+  "integration": null
 }
