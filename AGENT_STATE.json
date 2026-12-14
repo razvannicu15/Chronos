@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 66,
+  "revision": 67,
   "active": [
     {
       "id": "continuity-test",
@@ -28,9 +28,9 @@
         "docs/atlas-coverage.md"
       ],
       "goal": "Global coverage audit, Eastern Europe to 1000, editorial links, search precision and regression tests",
-      "status": "working",
-      "updated_at": "2026-12-14T18:55:17Z",
-      "pr": null
+      "status": "review",
+      "updated_at": "2026-12-14T18:59:50Z",
+      "pr": 16
     }
   ],
   "integration": null
