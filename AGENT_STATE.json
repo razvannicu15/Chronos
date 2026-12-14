@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 73,
+  "revision": 74,
   "active": [
     {
       "id": "continuity-test",
@@ -14,25 +14,6 @@
       "status": "review",
       "updated_at": "2026-12-10T18:01:16.000Z",
       "pr": 3
-    },
-    {
-      "id": "borders-1859",
-      "agent": "chatgpt",
-      "branch": "agent/chatgpt/borders-1859",
-      "base_sha": "2c1ad8ce12a14ca16d1db48b84b8d4b9de1c6839",
-      "scope": [
-        "atlas/app.js",
-        "atlas/data/antiquity.js",
-        "test/atlas_browser.py",
-        "test/atlas_history.js",
-        "atlas/maps/modern_borders.json",
-        "atlas/maps/north_borders.json",
-        "docs/modern-borders.md"
-      ],
-      "goal": "Modern border precision and Romanian lands 1500–1859 including Michael the Brave",
-      "status": "review",
-      "updated_at": "2026-12-14T19:44:12Z",
-      "pr": 18
     }
   ],
   "integration": null
