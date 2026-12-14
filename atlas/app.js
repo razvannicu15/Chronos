@@ -630,7 +630,9 @@ function placeUI(){if(!W)return;drawRT();
    if(placed){boxes.push(placed.b);boxes.push([p[0]-6,p[1]-6,p[0]+6,p[1]+6]);rcards.push({r,Lb,p,p0:cp,...placed})}}}
  const rkeep=new Set(),rbox=$("#cards");
  for(const c of rcards){const id="rc:"+c.Lb.q+":"+c.r[2];rkeep.add(id);let el=cardEls.get(id);
-  if(!el){el=document.createElement("button");el.className="card rcard";const im=RMETA.img[c.r[2]];const nmR=S.lang==="ro"&&c.r[4]?c.r[4]:c.r[3];
+  if(!el){el=document.createElement("button");el.className="card rcard";const im=RMETA.img[c.r[2]];const full=S.lang==="ro"&&c.r[4]?c.r[4]:c.r[3];
+   const nmR=S.lang==="ro"&&full.length>20?full.replace(/ (?:al|a) [^ ]+(?:iei|ului|ei)$/u,""):full;
+   el.title=full;el.style.textWrap="balance";
    el.innerHTML=`${im?`<img alt="" loading="lazy" src="${esc("https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(im)+"?width=120")}">`:`<div class="ph"><i></i></div>`}<div><b>♔ ${esc(fmtY(c.r[0])+(c.r[1]!=null&&c.r[1]!==c.r[0]?" – "+fmtY(c.r[1]):""))}</b><span>${esc(nmR)}</span></div><em class="rpin"></em>`;
    const img=el.querySelector("img");if(img)img.onerror=()=>{img.outerHTML=`<div class="ph"><i></i></div>`};
    const f=c.Lb.f,cp=[c.p0[0],c.p0[1]];el.onclick=()=>openRulCard(c.r,f,cp);rbox.appendChild(el);cardEls.set(id,el)}
@@ -1034,21 +1036,32 @@ $("#shBody").onclick=e=>{
 /* ---------- conducători (Wikidata) ---------- */
 const capAt=(L,y)=>{if(typeof L[0]==="number")return L;let b=L.find(c=>(c[2]==null||c[2]<=y)&&(c[3]==null||y<=c[3])&&(c[2]!=null||c[3]!=null));return b||L.find(c=>c[2]==null&&c[3]==null)||L[0]};
 let RUL=null,RULD=null,RMETA=null;fetch("data/rulers_meta.json?v="+encodeURIComponent(document.lastModified)).then(r=>r.ok?r.json():null).then(d=>{RMETA=d;schedule()}).catch(()=>{});
-const rulers=()=>RUL||(RUL=fetch("data/rulers.json?v="+encodeURIComponent(document.lastModified)).then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>(RULD=dacKings.length?{...d,[DACIA]:dacKings}:d,schedule(),RULD)));
+// Normalize the display field once per import. Keep original search terms and Wikipedia slugs.
+function localizeRulers(rows){
+ for(const r of rows){
+  const name=window.roRuler?.(r[3],r[4]);
+  if(name&&name!==r[3])r[4]=name;
+ }
+ return rows;
+}
+const rulers=()=>RUL||(RUL=fetch("data/rulers.json?v="+encodeURIComponent(document.lastModified)).then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>{
+ for(const rows of Object.values(d))localizeRulers(rows);
+ RULD=dacKings.length?{...d,[DACIA]:dacKings}:d;schedule();return RULD;
+}));
 let PPQ=null;
 function rulLine(r){return fmtY(r.s)+(r.e0!=null&&r.e0!==r.s?" – "+fmtY(r.e0):"")}
-let OFFD=null;fetch("data/offices.json?v="+encodeURIComponent(document.lastModified)).then(r=>r.ok?r.json():[]).then(d=>{OFFD=d||[];schedule()}).catch(()=>{OFFD=[]});
+let OFFD=null;fetch("data/offices.json?v="+encodeURIComponent(document.lastModified)).then(r=>r.ok?r.json():[]).then(d=>{OFFD=d||[];for(const o of OFFD)localizeRulers(o.l);schedule()}).catch(()=>{OFFD=[]});
 const OFC=new Map();function officeFor(f,y){if(!OFFD||!f)return null;const k=f.properties.qid+"|"+Math.round(y);if(OFC.has(k))return OFC.get(k);let res=null;
  for(const o of OFFD){const ll=OFFLL[o.id];if(!ll||!d3.geoContains(f,ll))continue;if(o.l.some((r,i,A)=>r[0]<=y&&y<=(r[1]==null?(i===A.length-1?1e4:r[0]+1):r[1]))){res={o,ll};break}}OFC.set(k,res);return res}
 async function loadRulers(pr){S.selRul=null;let R=(await rulers())[pr.qid];if((!R||!R.length)&&S.fitF){const of=officeFor(S.fitF,yKey());if(of)R=of.o.l}const key=pr.NAME;
  if(!R||!R.length||S.selState!==key){schedule();drawTL();return}
- const list=R.map((r,i)=>({id:"rl:"+i,g:"rul",links:1e4-i,s:r[0],e:r[1]==null?(i===R.length-1?Math.max(r[0],yKey()):r[0]):Math.max(r[0],r[1]-(r===dacKings[0]?0:1)),e0:r[1],q:r[2],en:r[3],ro:r[4]||"",a:r[5]}));
+ const list=R.map((r,i)=>({id:"rl:"+i,g:"rul",links:1e4-i,s:r[0],e:r[1]==null?(i===R.length-1?Math.max(r[0],yKey()):r[0]):Math.max(r[0],r[1]-(r===dacKings[0]?0:1)),e0:r[1],q:r[2],en:r[3],ro:r[4]||"",a:r[5],localWiki:dacKings.includes(r)}));
  S.selRul={n:key,list};drawTL();const box=document.getElementById("rl");if(!box)return;const y=yKey();
- box.innerHTML=`<div class="secT">${L.rulT}</div><div class="rls">${list.map(r=>`<div class="ri rl${y>=r.s&&y<=r.e?" on":""}" data-y="${r.s}"><span>${esc(nm(r))}</span><em>${esc(rulLine(r))}</em><a class="rx" data-ext href="${esc(r.a?"https://"+(S.lang==="ro"&&r.ro?"ro":"en")+".wikipedia.org/wiki/"+encodeURIComponent(r.a.replace(/ /g,"_")):"https://www.wikidata.org/wiki/"+r.q)}" aria-label="Wikipedia">${ICO(IC.ext)}</a></div>`).join("")}</div>`;
+ box.innerHTML=`<div class="secT">${L.rulT}</div><div class="rls">${list.map(r=>`<div class="ri rl${y>=r.s&&y<=r.e?" on":""}" data-y="${r.s}"><span>${esc(nm(r))}</span><em>${esc(rulLine(r))}</em><a class="rx" data-ext href="${esc(r.a?"https://"+(S.lang==="ro"&&r.localWiki?"ro":"en")+".wikipedia.org/wiki/"+encodeURIComponent((S.lang==="ro"&&r.localWiki?r.ro:r.a).replace(/ /g,"_")):"https://www.wikidata.org/wiki/"+r.q)}" aria-label="Wikipedia">${ICO(IC.ext)}</a></div>`).join("")}</div>`;
  const on=box.querySelector(".ri.on");if(on){const c=on.parentElement;c.scrollTop=on.offsetTop-c.offsetTop-c.clientHeight/2+on.offsetHeight/2}}
 let RULF=null,RULL=null;
 function openRulCard(r,f,cp){if(!PPQ)PPQ=new Map(PP.map(p=>[p.q,p]));const pp=PPQ.get(+String(r[2]).slice(1));if(pp){openItem(pp,true);return}
- const ro=S.lang==="ro",name=ro&&r[4]?r[4]:r[3],yrs=fmtY(r[0])+(r[1]!=null&&r[1]!==r[0]?" – "+fmtY(r[1]):""),art=r[5]||r[3],fake={ten:art,tro:null,en:r[3],ro:name},im=RMETA&&RMETA.img[r[2]];
+ const ro=S.lang==="ro",name=ro&&r[4]?r[4]:r[3],yrs=fmtY(r[0])+(r[1]!=null&&r[1]!==r[0]?" – "+fmtY(r[1]):""),art=r[5]||r[3],fake={ten:art,tro:null,en:r[3],ro:name,ruler:r},im=RMETA&&RMETA.img[r[2]];
  if(f.properties.qid===DACIA)fake.tro=r[4];
  RULF=f;RULL=cp;S.selState=null;S.sel=fake;gSt.selectAll("path").classed("on",false);
  const enL=`https://en.wikipedia.org/wiki/${encodeURIComponent(art.replace(/ /g,"_"))}`,roL=`https://ro.wikipedia.org/w/index.php?search=${encodeURIComponent(name)}`;
@@ -1058,7 +1071,8 @@ function openRulCard(r,f,cp){if(!PPQ)PPQ=new Map(PP.map(p=>[p.q,p]));const pp=PP
     :localText("Decebal a condus regatul dac în războaiele cu Roma. În 106, armata lui Traian a cucerit capitala, Sarmizegetusa Regia.","Decebalus led the Dacian kingdom in its wars with Rome. In 106, Trajan’s army captured the capital, Sarmizegetusa Regia."))}</p>`:""}<div id="wk"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
   <div class="acts"><a class="act" data-ext href="${esc(enL)}">${ICO(IC.ext)}Wikipedia</a><a class="act" data-ext href="${esc(roL)}">${ICO(IC.ext)}Wiki RO</a><button class="act" data-a="close">${ICO(IC.x)}OK</button></div>
   <div class="secT">${ro?"Stat":"State"}</div><button class="btn2" data-a="rst" style="width:100%">${esc(pName(f.properties))}</button>`);
- wikiSummary(fake).then(w=>{const b=document.getElementById("wk");if(!b||S.sel!==fake)return;const en=!!(w&&w.lang==="en"&&S.lang==="ro"),pic=(w&&w.img)||(im?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(im)+"?width=640":"");b.innerHTML=`${pic?`<img class="hero pt" alt="" src="${esc(imgURL(pic))}" onerror="this.remove()">`:""}${w&&w.text?`<p class="desc" id="wkT">${esc(w.text)}</p><p class="src" id="wkS">${en?(canTr()?L.translating:L.fromWikiEn+" · EN"):"Wikipedia "+w.lang.toUpperCase()}</p>`:""}`;if(en&&w.text&&canTr())trText(w.text).then(t=>{if(S.sel!==fake||!document.getElementById("wkT"))return;if(t){$("#wkT").textContent=t;$("#wkS").textContent=L.translated+" · Wikipedia EN"}else $("#wkS").textContent=L.trWait.replace(/:$/,"")+"."})})}
+ const intro=ro&&art==="Omurtag of Bulgaria"?"Omurtag a condus Bulgaria între 814 și 831. În timpul domniei sale, capitala Pliska a fost reconstruită după distrugerile din 811.":"";
+ wikiSummary(fake).then(w=>{const b=document.getElementById("wk");if(!b||S.sel!==fake)return;const en=!!(!intro&&w&&w.lang==="en"&&S.lang==="ro"),pic=(w&&w.img)||(im?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(im)+"?width=640":"");b.innerHTML=`${pic?`<img class="hero pt" alt="" src="${esc(imgURL(pic))}" onerror="this.remove()">`:""}${intro?`<p class="desc">${esc(intro)}</p>`:w&&w.text?`<p class="desc" id="wkT">${esc(w.text)}</p><p class="src" id="wkS">${en?(canTr()?L.translating:L.fromWikiEn+" · EN"):"Wikipedia "+w.lang.toUpperCase()}</p>`:""}`;if(en&&w.text&&canTr())trText(w.text).then(t=>{if(S.sel!==fake||!document.getElementById("wkT"))return;if(t){$("#wkT").textContent=t;$("#wkS").textContent=L.translated+" · Wikipedia EN"}else $("#wkS").textContent=L.trWait.replace(/:$/,"")+"."})})}
 function openRuler(r){if(!PPQ)PPQ=new Map(PP.map(p=>[p.q,p]));const p=PPQ.get(+String(r.q).slice(1));if(p)openItem(p,true);else tweenT(r.s+.5)}
 
 /* ---------- cine a stăpânit acest loc ---------- */
@@ -1447,7 +1461,7 @@ $("#setB").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
  else if(b.dataset.clear){await api("/api/cache/clear",{method:"POST"}).catch(()=>{});await refreshPacks();renderSet()}
  else if(b.dataset.guide){closeOv();showIntro()}
  else if(b.dataset.trdl){await fetch("/api/translate/download?force=1").catch(()=>{});TR.busy=true;renderSet();const iv=setInterval(async()=>{await trStatus();if(!TR.busy){clearInterval(iv);if(!$("#ovSet").hidden)renderSet();if(TR.ready){TR.done.clear();schedule()}}},1500)}};
-function relabel(){buildLabels();setView(S.view,true);drawChips();setT(S.t);if(snapY!=null)snapLabel();for(const el of cardEls.values())el.remove();cardEls.clear();schedule();if(!sheet.hidden&&S.sel?.ancient)openAncient(S.sel.ancient);else if(!sheet.hidden&&S.sel&&S.sel.k)openItem(S.sel,false)}
+function relabel(){buildLabels();setView(S.view,true);drawChips();setT(S.t);if(snapY!=null)snapLabel();for(const el of cardEls.values())el.remove();cardEls.clear();schedule();if(!sheet.hidden&&S.sel?.ancient)openAncient(S.sel.ancient);else if(!sheet.hidden&&S.sel?.ruler)openRulCard(S.sel.ruler,RULF,RULL);else if(!sheet.hidden&&S.sel&&S.sel.k)openItem(S.sel,false)}
 
 /* ---------- ghid la prima pornire ---------- */
 function showIntro(){let i=0;const draw=()=>{const s=L.intro[i];$("#intro").innerHTML=`<div style="display:flex;gap:6px;margin-bottom:16px">${L.intro.map((_,j)=>`<i style="height:4px;flex:1;border-radius:2px;background:${j<=i?"var(--acc)":"var(--line)"}"></i>`).join("")}</div>
@@ -1552,7 +1566,7 @@ async function renderXp(){const p=XS.page==="myth"?"rel":XS.page,X=L.xp;let h=""
   after=()=>{const box=$("#xl"),inp=$("#xsr");if(!box)return;const draw=()=>{const t=inp.value.trim().toLowerCase();box.innerHTML=list.filter(x=>!t||x.n.toLowerCase().includes(t)).slice(0,300).map(x=>`<button class="xr" data-xg="rulT|${x.q}"><span><b>${esc(x.n)}</b><small>${esc(fmtY(x.a[1]))} – ${esc(fmtY(x.a[2]>=9999?2024:x.a[2]))} · ${esc(L.xp.rulN(x.a[3]))}</small></span></button>`).join("")};inp.oninput=draw;draw()}}
  else if(p==="offT"){const O=await jget("data/offices.json"),o=O&&O.find(x=>x.id===XS.arg);if(!o){xgo("rul");return}
   const ll=OFFLL[o.id]||["",""];let last=null,hh="";
-  for(const r of o.l){const fam=S.lang==="ro"&&r[7]?r[7]:r[6]||"";if(fam!==last){hh+=`<div class="dyn">${esc(fam||X.dyn)}</div>`;last=fam}
+  for(const r of localizeRulers(o.l)){const fam=S.lang==="ro"&&r[7]?r[7]:r[6]||"";if(fam!==last){hh+=`<div class="dyn">${esc(fam||X.dyn)}</div>`;last=fam}
    hh+=`<button class="xr" data-pick="1" data-gm="${r[0]}|${ll[0]}|${ll[1]}"><span><b>${esc(S.lang==="ro"&&r[4]?r[4]:r[3])}</b><small>${esc(fmtY(r[0])+(r[1]!=null&&r[1]!==r[0]?" – "+fmtY(r[1]):""))}</small></span>${xext(r[5]?"https://en.wikipedia.org/wiki/"+wenc(r[5]):"https://www.wikidata.org/wiki/"+r[2])}</button>`}
   h=xhead(S.lang==="ro"?o.ro:o.en)+`<div class="xb"><p class="xnote">${esc(X.tapMap)}</p><div>${hh}</div></div>`}
  else if(p==="rulT"){const [R,N]=await Promise.all([rulers(),jget("data/rulers_names.json")]);const q=XS.arg,L0=R&&R[q],nm0=dacNames[q]||N?.[q];if(!L0){xgo("rul");return}

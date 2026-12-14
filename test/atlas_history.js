@@ -55,3 +55,20 @@ for (const [west,south,east,north,min] of [[5.9,45.8,10.5,47.9,300],[20,43.5,30,
   }
   assert.ok(total>min && aligned<total*.1, "Coarse border geometry near "+west);
 }
+
+require("../atlas/ro_names.js");
+const roRuler = window.roRuler;
+for (const [en,ro] of [
+  ["Omurtag of Bulgaria","Omurtag al Bulgariei"],["Peter I of Bulgaria","Petru I al Bulgariei"],
+  ["Yaropolk II of Kiev","Iaropolk al II-lea al Kievului"],["Stefan the First-Crowned","Ștefan Întâiul Încoronat"],
+  ["Andrew II of Hungary","Andrei al II-lea al Ungariei"],["Charles D. B. King","Charles D. B. King"]
+]) assert.equal(roRuler(en,""),ro);
+assert.equal(roRuler("Peter I of Bulgaria","Petru I"),"Petru I");
+const rulers = Object.values(require("../atlas/data/rulers.json")).flat();
+const offices = require("../atlas/data/offices.json").flatMap(o=>o.l);
+for (const [,,,en,ro] of [...rulers,...offices]) {
+  const name=roRuler(en,ro);
+  assert.ok(name && !/\b(?:of|the|Emperor|First-Crowned)\b/.test(name), en+" -> "+name);
+  assert.equal(roRuler(en,name),name);
+}
+console.log(rulers.length+offices.length,"ruler and office labels OK");

@@ -32,3 +32,87 @@ window.roTitle=function(t){if(!t)return t;let m;const ord={First:"Prima",Second:
  if(m=t.match(/^(.+) Crisis$/))return "Criza "+m[1];if(m=t.match(/^(.+) Campaign$/))return "Campania "+m[1];if(m=t.match(/^(.+) (Expedition)$/))return "Expediția "+m[1];
  if(m=t.match(/^(.+) Dynasty$/))return "Dinastia "+m[1];if(m=t.match(/^(.+) period$/i))return "Perioada "+m[1];
  return t};
+
+// Ruler labels only. The English name and the source article title stay searchable/intact.
+window.roRuler=(()=>{
+ const names=new Map(Object.entries({
+  "Omurtag of Bulgaria":"Omurtag al Bulgariei","Peter I of Bulgaria":"Petru I al Bulgariei",
+  "Yaropolk II of Kiev":"Iaropolk al II-lea al Kievului","Stefan the First-Crowned":"Ștefan Întâiul Încoronat",
+  "Ivan Alexander of Bulgaria":"Ioan Alexandru al Bulgariei","Ivan Asen I of Bulgaria":"Ioan Asan I al Bulgariei",
+  "Elena Asenina of Bulgaria":"Elena Asenina a Bulgariei","Stefan Nemanja":"Ștefan Nemanja",
+  "Stefan Uroš I of Serbia":"Ștefan Uroș I al Serbiei","Stefan Milutin":"Ștefan Milutin","Stefan Uroš V":"Ștefan Uroș al V-lea",
+  "Stephen Vladislav II of Syrmia":"Ștefan Vladislav al II-lea de Sirmia","Mercurius of Transylvania":"Mercurius al Transilvaniei",
+  "Peter Orseolo":"Petru Orseolo","Coloman, King of Hungary":"Coloman I al Ungariei","Mircea III de Valachie":"Mircea al III-lea al Țării Românești",
+  "Rita of Armenia":"Rita a Armeniei","Musa of Parthia":"Musa a Parției","Leonor I of Navarre":"Eleonora I a Navarrei",
+  "Zewditu I of Ethiopia":"Zewditu I a Etiopiei","Arsinoe III of Egypt":"Arsinoe a III-a a Egiptului",
+  "Francis Phoebus of Navarre":"Francisc Febus al Navarrei","Oleg of Novgorod":"Oleg din Novgorod",
+  "Christopher Lekapenos":"Cristofor Lecapenos","Andronikos Doukas":"Andronic Ducas","Nicholas Laskaris":"Nicolae Lascaris",
+  "Dmitry Shemyaka":"Dmitri Șemiaka","Vasily Kosoy":"Vasili Kosoi",
+  "Stepan Tverdislavich":"Stepan Tverdislavici","Tverdislav Mikhalkovich":"Tverdislav Mihalkovici","Vysheslav Vladimirovich":"Vîșeslav Vladimirovici",
+  "Anna of Moscow":"Ana a Moscovei","Michael of Chernigov":"Mihail de Cernigov",
+  "Stanislav Vladimirovich of Kyiv, Prince of Smolensk":"Stanislav Vladimirovici, cneaz de Smolensk",
+  "Vladimir III Mstislavich":"Vladimir al III-lea Mstislavici","Sviatoslav Olgovich":"Sviatoslav Olgovici",
+  "Michael Krešimir II of Croatia":"Mihail Krešimir al II-lea al Croației","Demetrius Zvonimir of Croatia":"Dmitar Zvonimir al Croației",
+  "Jadwiga of Poland":"Hedviga a Poloniei","Bolesław I the Brave":"Boleslav I cel Viteaz",
+  "Bolesław II the Generous":"Boleslav al II-lea cel Generos","Bolesław IV the Curly":"Boleslav al IV-lea cel Creț",
+  "Bolesław the Pious":"Boleslav cel Pios","Casimir I the Restorer":"Cazimir I Restauratorul",
+  "Casimir II the Just":"Cazimir al II-lea cel Drept","Leszek I the White":"Leșek I cel Alb",
+  "Mieszko III the Old":"Mieszko al III-lea cel Bătrân","Władysław I the Elbow-high":"Vladislav I cel Scurt",
+  "Władysław II the Exile":"Vladislav al II-lea Exilatul","Vladislaus II of Bohemia and Hungary":"Vladislav al II-lea al Boemiei și Ungariei",
+  "Alfonso of Aragon the Elder":"Alfonso de Aragon cel Bătrân","Alfonso of Aragon the Younger":"Alfonso de Aragon cel Tânăr",
+  "Berengar the Wise":"Berengar cel Înțelept","Eric the Pagan":"Erik Păgânul","Inge the Elder":"Inge cel Bătrân",
+  "John of Ibelin, the Old Lord of Beirut":"Ioan de Ibelin, senior de Beirut","Khosrau the Usurper":"Cosroe Uzurpatorul",
+  "Magnus the Good":"Magnus cel Bun","Radama I the Great":"Radama I cel Mare","Valdemar the Young":"Valdemar cel Tânăr",
+  "Sten Sture the Elder":"Sten Sture cel Bătrân","Sten Sture the Younger":"Sten Sture cel Tânăr",
+  "Eowils and Halfdan":"Eowils și Halfdan","Stephen, son of Tekesh":"Ștefan, fiul lui Tekesh",
+  "Blanche I of Navarre":"Blanca I a Navarrei","Blanche II of Navarre":"Blanca a II-a a Navarrei",
+  "Joan II of Navarre":"Ioana a II-a a Navarrei","Maria, Queen of Sicily":"Maria a Siciliei",
+  "John Joseph of Austria":"Ioan Iosif de Austria","Daughter of Emperor Xiaoming of Northern Wei":"Fiica împăratului Xiaoming din Wei de Nord",
+  "1st King of the Mosquito Nation":"Primul rege al populației Miskito","2nd King of the Mosquito Nation":"Al doilea rege al populației Miskito",
+  "1969 Provisional Governing Board of Brazil":"Consiliul provizoriu de guvernare al Braziliei din 1969",
+  "Brazilian Military Junta of 1930":"Junta militară braziliană din 1930","Honduran military junta of 1956–1957":"Junta militară din Honduras (1956–1957)",
+  "Dictatorship of Fulgencio Batista":"Dictatura lui Fulgencio Batista","Transitional Presidential Council":"Consiliul prezidențial de tranziție"
+ }));
+ const realms=new Map(Object.entries({
+  Bulgaria:"Bulgariei",Kiev:"Kievului",Kyiv:"Kievului",Serbia:"Serbiei",Hungary:"Ungariei",Poland:"Poloniei",
+  Croatia:"Croației",Moscow:"Moscovei",Bohemia:"Boemiei",Macedon:"Macedoniei",Armenia:"Armeniei",
+  France:"Franței",England:"Angliei",Scotland:"Scoției",Germany:"Germaniei",Sweden:"Suediei",Denmark:"Danemarcei",
+  Sicily:"Siciliei",Cyprus:"Ciprului",Aragon:"Aragonului",Navarre:"Navarrei",Castile:"Castiliei",Morocco:"Marocului",
+  Egypt:"Egiptului",Ethiopia:"Etiopiei",Parthia:"Parției",Tunisia:"Tunisiei",Kuwait:"Kuweitului",
+  Nepal:"Nepalului",Mercia:"Merciei",Northumbria:"Northumbriei",Asturias:"Asturiei",Crimea:"Crimeii",
+  "the Korean Empire":"Imperiului Coreean","Great Seljuk":"Imperiului Selgiucid","Great Seljuq":"Imperiului Selgiucid"
+ }));
+ const places=new Map(Object.entries({
+  Antioch:"Antiohia",Aquitaine:"Aquitania",Brittany:"Bretania",Jerusalem:"Ierusalim",Majorca:"Mallorca",
+  "Athens and Neopatria":"Atena și Neopatria",Athens:"Atena",Mosquito:"Mosquitia",Polotsk:"Poloțk",Kashmir:"Cașmir",
+  "Northern Qi":"Qi de Nord","Northern Zhou":"Zhou de Nord","Northern Wei":"Wei de Nord","Eastern Wei":"Wei de Est",
+  "Western Wei":"Wei de Vest","Western Liang":"Liang de Vest","Southern Qi":"Qi de Sud","Southern Tang":"Tang de Sud"
+ }));
+ const given=new Map(Object.entries({
+  Peter:"Petru",John:"Ioan",Andrew:"Andrei",Stephen:"Ștefan",Philip:"Filip",Henry:"Henric",James:"Iacob",
+  Alexander:"Alexandru",Alexandros:"Alexandru",Louis:"Ludovic",Frederick:"Frederic",Charles:"Carol",Hugh:"Hugo",
+  Boleslaus:"Boleslav",Vladislaus:"Vladislav",Viacheslav:"Veaceslav",Yury:"Iuri",Yaropolk:"Iaropolk",
+  Canute:"Knut",Cnut:"Knut",Eric:"Erik",Perseus:"Perseu",Perdiccas:"Perdica",Antipater:"Antipatros"
+ }));
+ return (en,ro)=>{
+  if(ro&&ro!==en&&!/\b(?:of|the|Emperor)\b/.test(ro))return ro;
+  if(!en)return ro||"";
+  if(names.has(en))return names.get(en);
+  // Only adapt regnal names, never the first name of a modern person.
+  const label=en.replace(/, (?:\d+(?:st|nd|rd|th) )?(Baronet|Baron|Viscount|Almohad Caliph)\b/,(_,rank)=>
+   ", "+({Baronet:"baronet",Baron:"baron",Viscount:"viconte","Almohad Caliph":"calif almohad"})[rank]);
+  const parts=label.split(" of ");
+  if(parts.length!==2)return label.replace(/^Emperor /,"Împăratul ").replace(/ Emperor$/,"").replace(/^King /,"Regele ");
+  const [title,realm]=parts;
+  const place=places.get(realm)||realm.replace(/^Later (.+)$/,"$1 târzie").replace(" and "," și ");
+  if(title.startsWith("Emperor "))return "Împăratul "+title.slice(8)+" din dinastia "+place;
+  const role=title==="Prince"?"Prințul":title==="Count"?"Contele":title==="Marquess"?"Marchizul":null;
+  if(role)return role+" de "+place;
+  const base=title.split(", ")[0].replace(/^King /,"Regele ").replace(/^([^ ]+)(?= [IVX]+$|$)/,n=>given.get(n)||n)
+   .replace(/ ([IVX]{2,}|[VX])$/," al $1-lea");
+  const rank=title.split(", ")[1]?.replace(/^\d+(?:st|nd|rd|th) /,"").toLowerCase();
+  const ranks={duke:"duce",count:"conte",earl:"conte",marquis:"marchiz",marquess:"marchiz",prince:"prinț",lord:"senior",prior:"prior"};
+  if(rank&&Object.prototype.hasOwnProperty.call(ranks,rank))return base+", "+ranks[rank]+" de "+place;
+  return base+(realms.has(realm)?" al "+realms.get(realm):" de "+place);
+ };
+})();

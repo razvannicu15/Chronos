@@ -157,6 +157,53 @@ def smoke(browser, url, width, height):
     print(width, height, "OK")
 
 
+def ruler_names(browser, url):
+    context = browser.new_context(viewport={"width":365,"height":800}, is_mobile=True,
+                                  has_touch=True, service_workers="block")
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.route("https://**", lambda route: route.abort())
+    page.add_init_script("localStorage.setItem('ch_intro','1');localStorage.setItem('ch_rulOn','1')")
+    page.goto(url)
+    loc = page.locator
+    expect(loc("#map path.st").first).to_be_attached()
+    for year, short, full, en in [
+        (1225, "Ștefan Întâiul Încoronat", "Ștefan Întâiul Încoronat", "Stefan the First-Crowned"),
+        (1134, "Iaropolk al II-lea", "Iaropolk al II-lea al Kievului", "Yaropolk II of Kiev"),
+        (930, "Petru I al Bulgariei", "Petru I al Bulgariei", "Peter I of Bulgaria"),
+        (825, "Omurtag al Bulgariei", "Omurtag al Bulgariei", "Omurtag of Bulgaria"),
+    ]:
+        page.evaluate("""year=>{
+          const [,,w,h]=document.querySelector('#map').getAttribute('viewBox').split(' ').map(Number);
+          const [x,y]=d3.geoNaturalEarth1().fitWidth(w-12,{type:'Sphere'}).translate([w/2,h/2])([25,46]);
+          localStorage.setItem('ch_zt',JSON.stringify([.5-x*34/w,.5-y*34/h,34]));
+          localStorage.setItem('ch_t',year+.5);
+        }""",year)
+        page.reload()
+        expect(loc("#yr")).to_have_text(str(year))
+        card = loc(".rcard").filter(has_text=short).first
+        expect(card).to_be_visible()
+        card.click()
+        expect(loc("#shTitle")).to_have_text(full)
+        if year == 825:
+            expect(loc("#wk .desc")).to_contain_text("Pliska")
+        loc("#shClose").click()
+        loc("#bSearch").click()
+        for query in [en,short]:
+            loc("#q").fill(query)
+            expect(loc("#res [data-rl]").filter(has_text=full).first).to_be_visible()
+        loc("#ovSearch [data-close]").first.click()
+    for lang, name in [("en",en),("ro",full)]:
+        loc("#bMenu").click()
+        loc(f"#segLg [data-lg={lang}]").click()
+        loc("#ovSet [data-close]").click()
+        expect(loc(".rcard").filter(has_text=name).first).to_be_visible()
+    assert not errors, errors
+    context.close()
+    print("Ruler names RO/EN OK")
+
+
 def regional(browser, url):
     context = browser.new_context(viewport={"width": 344, "height": 760},
                                   is_mobile=True, has_touch=True, service_workers="block")
@@ -329,6 +376,7 @@ if __name__ == "__main__":
         Thread(target=server.serve_forever, daemon=True).start()
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+            ruler_names(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
             regional(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
             dacia(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
             for viewport in [(344, 760), (412, 915), (820, 850), (1366, 768)]:
