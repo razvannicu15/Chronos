@@ -191,9 +191,30 @@ def dacia(browser, url):
             expect(loc(".rcard").filter(has_text=name)).to_be_visible()
             expect(loc("#shBody .desc").first).to_contain_text(name)
         loc("#shClose").click()
+    for query, key, title in [("traci", "thr", "Traci"), ("daci", "dac", "Daci"),
+                              ("Regatul Odris", "odris", "Regatul Odris"),
+                              ("Tomis", "tom", "Tomis"), ("Dacia romana", "rom", "Dacia romană"),
+                              ("geti", "get", "Geți")]:
+        loc("#bSearch").click()
+        loc("#q").fill(query)
+        loc(f"#res [data-ancient={key}]").click()
+        expect(loc("#shTitle")).to_have_text(title)
+        expect(loc(f".ant[data-ancient={key}]")).to_be_visible()
+        if key == "get":
+            loc(".ant[data-ancient=get]").tap()
+            loc("#shBody [data-ancient=dro]").click()
+            expect(loc("#shTitle")).to_have_text("Dromihete")
+        loc("#shClose").click()
+    loc("#bMenu").click()
+    switch = loc("#setB [data-sw=peoples]")
+    switch.click()
+    expect(loc(".ant-area")).to_have_count(0)
+    page.reload()
+    loc("#bMenu").click()
+    expect(switch).to_have_attribute("aria-checked", "false")
     assert not errors, errors
     context.close()
-    print("Dacia after refresh OK")
+    print("Dacia and ancient peoples after refresh OK")
 
 
 if __name__ == "__main__":
