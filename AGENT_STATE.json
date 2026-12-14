@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 63,
+  "revision": 64,
   "active": [
     {
       "id": "continuity-test",
@@ -26,9 +26,14 @@
       ],
       "goal": "Default existing peoples switch to off; preserve explicit preferences",
       "status": "review",
-      "updated_at": "2026-12-14T10:01:06Z",
+      "updated_at": "2026-12-14T10:07:11Z",
       "pr": 15
     }
   ],
-  "integration": null
+  "integration": {
+    "id": "peoples-default",
+    "agent": "chatgpt",
+    "pr": 15,
+    "updated_at": "2026-12-14T10:07:11Z"
+  }
 }
