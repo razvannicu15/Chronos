@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 72,
+  "revision": 73,
   "active": [
     {
       "id": "continuity-test",
@@ -30,9 +30,9 @@
         "docs/modern-borders.md"
       ],
       "goal": "Modern border precision and Romanian lands 1500–1859 including Michael the Brave",
-      "status": "working",
-      "updated_at": "2026-12-14T19:37:20Z",
-      "pr": null
+      "status": "review",
+      "updated_at": "2026-12-14T19:44:12Z",
+      "pr": 18
     }
   ],
   "integration": null
