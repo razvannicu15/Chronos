@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 69,
+  "revision": 70,
   "active": [
     {
       "id": "continuity-test",
@@ -27,9 +27,9 @@
         "test/atlas_history.js"
       ],
       "goal": "Eastern Europe 1000–1500 and formation of the Romanian medieval states on existing atlas",
-      "status": "working",
-      "updated_at": "2026-12-14T19:15:35Z",
-      "pr": null
+      "status": "review",
+      "updated_at": "2026-12-14T19:21:48Z",
+      "pr": 17
     }
   ],
   "integration": null
