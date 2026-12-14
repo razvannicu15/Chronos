@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 59,
+  "revision": 60,
   "active": [
     {
       "id": "continuity-test",
@@ -28,9 +28,14 @@
       ],
       "goal": "Eastern European ancient peoples, sites and Roman provinces on existing map; no routes",
       "status": "review",
-      "updated_at": "2026-12-14T09:52:23Z",
+      "updated_at": "2026-12-14T09:57:55Z",
       "pr": 14
     }
   ],
-  "integration": null
+  "integration": {
+    "id": "lower-danube",
+    "agent": "chatgpt",
+    "pr": 14,
+    "updated_at": "2026-12-14T09:57:55Z"
+  }
 }
