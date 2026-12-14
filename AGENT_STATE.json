@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 67,
+  "revision": 68,
   "active": [
     {
       "id": "continuity-test",
@@ -14,23 +14,6 @@
       "status": "review",
       "updated_at": "2026-12-10T18:01:16.000Z",
       "pr": 3
-    },
-    {
-      "id": "danube-1000",
-      "agent": "chatgpt",
-      "branch": "agent/chatgpt/danube-1000",
-      "base_sha": "421dc31d49a83ea629962a9b2f9b199b8e425a0c",
-      "scope": [
-        "atlas/app.js",
-        "atlas/data/antiquity.js",
-        "test/atlas_browser.py",
-        "test/atlas_history.js",
-        "docs/atlas-coverage.md"
-      ],
-      "goal": "Global coverage audit, Eastern Europe to 1000, editorial links, search precision and regression tests",
-      "status": "review",
-      "updated_at": "2026-12-14T18:59:50Z",
-      "pr": 16
     }
   ],
   "integration": null
