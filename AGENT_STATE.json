@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 57,
+  "revision": 58,
   "active": [
     {
       "id": "continuity-test",
@@ -14,6 +14,22 @@
       "status": "review",
       "updated_at": "2026-12-10T18:01:16.000Z",
       "pr": 3
+    },
+    {
+      "id": "lower-danube",
+      "agent": "chatgpt",
+      "branch": "agent/chatgpt/lower-danube",
+      "base_sha": "d947ed0d05bf802e17d985a37e267fa4646c2b38",
+      "scope": [
+        "atlas/app.js",
+        "atlas/data/antiquity.js",
+        "atlas/index.html",
+        "test/atlas_browser.py"
+      ],
+      "goal": "Eastern European ancient peoples, sites and Roman provinces on existing map; no routes",
+      "status": "working",
+      "updated_at": "2026-12-14T09:43:07Z",
+      "pr": null
     }
   ],
   "integration": null
