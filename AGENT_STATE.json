@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 75,
+  "revision": 76,
   "active": [
     {
       "id": "continuity-test",
@@ -27,9 +27,9 @@
         "test/atlas_history.js"
       ],
       "goal": "Romanian ruler names across map, search and sheets",
-      "status": "working",
-      "updated_at": "2026-12-14T19:59:44Z",
-      "pr": null
+      "status": "review",
+      "updated_at": "2026-12-14T20:04:46Z",
+      "pr": 19
     }
   ],
   "integration": null
