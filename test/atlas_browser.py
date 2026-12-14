@@ -157,6 +157,48 @@ def smoke(browser, url, width, height):
     print(width, height, "OK")
 
 
+def regional(browser, url):
+    context = browser.new_context(viewport={"width": 344, "height": 760},
+                                  is_mobile=True, has_touch=True, service_workers="block")
+    page = context.new_page()
+    page.set_default_timeout(10000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.add_init_script("localStorage.setItem('ch_intro','1')")
+    page.route("https://**", lambda route: route.abort())
+    page.goto(url)
+    loc = page.locator
+    expect(loc("#map path.st").first).to_be_attached()
+    for query, unwanted in [("geti", "Ozurgeti"), ("daci", "Nexhat Daci"), ("tomis", "Tomislav")]:
+        loc("#bSearch").click()
+        loc("#q").fill(query)
+        expect(loc("#res [data-ancient]").first).to_be_visible()
+        expect(loc("#res")).not_to_contain_text(unwanted)
+        if query == "daci":
+            loc("#res [data-id=s173082]").click()
+            expect(loc("#rl .rl")).to_have_count(2)
+            loc("#shBody [data-id=p1425]").click()
+            expect(loc("#shTitle")).to_have_text("Traian")
+        else:
+            loc("#res [data-ancient]").first.click()
+        loc("#shClose").click()
+    for query, key, target in [("huni", "hun", "p36724"), ("avari", "avar", "s28411"),
+                               ("Slavs", "slav", "e805050"),
+                               ("Pliska", "pliska", "e403416"), ("pecenegi", "pec", "s1108445")]:
+        loc("#bSearch").click()
+        loc("#q").fill(query)
+        loc(f"#res [data-ancient={key}]").click()
+        expect(loc(f".ant[data-ancient={key}]")).to_be_visible()
+        expect(loc(f"#shBody [data-id={target}]")).to_be_visible()
+        if key == "pec":
+            loc("#shBody [data-ancient=hon]").click()
+            expect(loc("#yr")).to_have_text("895")
+        loc("#shClose").click()
+    assert not errors, errors
+    context.close()
+    print("Regional search and links OK")
+
+
 def dacia(browser, url):
     # Simulate fresh upstream data without the editorial additions.
     context = browser.new_context(viewport={"width": 412, "height": 915}, locale="ro-RO",
@@ -194,7 +236,8 @@ def dacia(browser, url):
     for query, key, title in [("traci", "thr", "Traci"), ("daci", "dac", "Daci"),
                               ("Regatul Odris", "odris", "Regatul Odris"),
                               ("Tomis", "tom", "Tomis"), ("Dacia romana", "rom", "Dacia romană"),
-                              ("geti", "get", "Geți")]:
+                              ("Slavi", "slav", "Slavi"),
+                              ("Magyars", "mag", "Maghiari"), ("geti", "get", "Geți")]:
         loc("#bSearch").click()
         loc("#q").fill(query)
         loc(f"#res [data-ancient={key}]").click()
@@ -230,6 +273,7 @@ if __name__ == "__main__":
         Thread(target=server.serve_forever, daemon=True).start()
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+            regional(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
             dacia(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
             for viewport in [(344, 760), (412, 915), (820, 850), (1366, 768)]:
                 smoke(browser, f"http://127.0.0.1:{server.server_port}/atlas/", *viewport)

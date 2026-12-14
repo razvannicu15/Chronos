@@ -118,10 +118,49 @@ window.antiquity=(()=>{
  area("client","Regatul Trac","Thracian Kingdom",-87,45,10,[25.65,42.45],null,
  "Regatul trac târziu a intrat treptat în sfera de influență romană. În 46, Claudius a transformat regatul clientelar în provincie.",
  "The later Thracian kingdom gradually came under Roman influence. In AD 46 Claudius made the client kingdom a province.",["Tracia","regatul clientelar"],"realm");
+ // Early medieval reference areas. The dates limit the regional view to 1000.
+ // https://academic.oup.com/reference/62399/reference-article-abstract/571721214
+ // https://www.cambridge.org/core/books/abs/cambridge-history-of-war/slavs-avars-and-hungarians/11EA9AFFD45898310D9023AC3C886633
+ // F. Curta, The Making of the Slavs, Cambridge, 2001, chapters 2 and 6.
+ // https://www.nature.com/articles/s41586-024-07312-4
+ // https://tourism.government.bg/bg/tourist-destinations/2804/5505
+ // https://www.mek.oszk.hu/09100/09132/09132.pdf
+ // https://www.encyclopediaofukraine.com/display.asp?linkpath=pages%5CP%5CE%5CPechenegs.htm
+ area("hun","Huni","Huns",410,454,445,[20.1,47.2],[[17.8,46],[18,47.8],[21,48.5],[22.8,47.5],[21.5,45],[19.1,45]],
+ "În secolul al V-lea, câmpia dintre Dunăre și Tisa a devenit un centru al puterii hunilor. După moartea lui Attila în 453, alianța de popoare condusă de el s-a destrămat.",
+ "In the fifth century the plain between the Danube and Tisza became a centre of Hunnic power. The confederation broke up after Attila died in 453.",["hunii","huni în Panonia"]);
+ area("slav","Slavi","Slavs",520,700,580,[26,44.9],[[23,44.4],[24.6,45.6],[27.5,46],[28.6,45.2],[27,44],[24.5,43.8]],
+ "Autorii bizantini din secolul al VI-lea folosesc numele de sclavini și anți pentru grupuri de la nord de Dunăre. Unele comunități s-au stabilit la sud de fluviu. Numele din izvoare nu identifică precis fiecare așezare.",
+ "Sixth-century Byzantine writers used the names Sclaveni and Antes for groups north of the Danube. Some communities settled south of the river. These names cannot be assigned securely to individual settlements.",["Slavi la Dunărea de Jos","slavii","sclavini","sclaveni","anți","antes","Slavs on the Lower Danube"]);
+ area("avar","Avari","Avars",568,805,650,[19.6,46.6],[[16.8,46],[17.7,48],[20.7,48.2],[22.4,47.3],[21.3,45.1],[18.7,45.3]],
+ "După înfrângerea gepizilor și plecarea longobarzilor în Italia, avarii și-au stabilit centrul puterii în bazinul carpatic. În cimitirele din câmpia Tisei, arheologii au identificat familii care au trăit acolo timp de mai multe generații.",
+ "After the defeat of the Gepids and the departure of the Lombards for Italy, the Avars established their power in the Carpathian Basin. Burials on the Tisza plain reveal families who lived there for generations.",["avarii","avari panonici"]);
+ area("bul","Protobulgari","Danubian Bulgars",680,865,700,[27.3,43.5],[[25.3,43.2],[26,44.1],[28.2,44.9],[28.6,43.7],[27.7,43],[26.5,42.9]],
+ "Grupurile conduse de Asparuh au trecut Dunărea și s-au stabilit în nord-estul Bulgariei de astăzi. Alături de comunitățile slave din regiune, au format nucleul primului stat bulgar.",
+ "Groups led by Asparuh crossed the Danube and settled in what is now northeastern Bulgaria. Together with local Slavic communities they formed the core of the first Bulgarian state.",["bulgari","bulgari dunăreni","bulgars","Asparuh","Asparukh"]);
+ area("mag","Maghiari","Magyars",895,1000,925,[19.9,47.2],[[17.2,46.4],[17.5,47.8],[21,48.3],[22.7,47.5],[21.3,45.6],[18.4,45.7]],
+ "În jurul anului 895, grupuri maghiare s-au stabilit în bazinul carpatic. Câmpiile Tisei și Dunării au devenit centrul unei formațiuni politice conduse de dinastia lui Árpád.",
+ "Around 895, Magyar groups settled in the Carpathian Basin. The plains of the Tisza and Danube became the heartland of a polity ruled by the Árpád dynasty.",["unguri","maghiarii","Hungarians","Árpád"]);
+ area("pec","Pecenegi","Pechenegs",900,1000,950,[30.6,47.4],[[27.8,46.5],[29,48.3],[33,48.8],[35.5,47.5],[33,46.6],[30,46.4]],
+ "În secolul al X-lea, grupuri de pecenegi se deplasau prin stepele nord-pontice. Controlul trecerilor peste râuri le dădea un rol important în relațiile dintre Kiev și Imperiul Bizantin.",
+ "In the tenth century Pecheneg groups moved through the steppes north of the Black Sea. Control of river crossings gave them an important role in relations between Kyiv and Byzantium.",["pecenegii","Patzinaks"]);
+ site("pliska","Pliska","",[27.12,43.39],800,1000,850,"În centrul fortificat de la Pliska se aflau palate și curți interioare. După creștinarea lui Boris I, aici s-a ridicat Marea Bazilică.","The fortified centre of Pliska contained palaces and courtyards. The Great Basilica was built here after the conversion of Boris I.");
+ site("preslav","Preslav","",[26.81,43.15],893,1000,920,"În vremea lui Simeon I, Preslav a devenit capitală și centru de cultură scrisă slavonă. Orașul este cunoscut și pentru ceramica pictată.","Under Simeon I, Preslav became a capital and a centre of Slavonic writing. The city is also known for its painted ceramics.",["Veliki Preslav","Preslavul Mare"]);
+ event("arrival","avar","Avarii în bazinul carpatic","Avars in the Carpathian Basin",568,"567–568","567–568","În 567, avarii și longobarzii i-au învins pe gepizi. În anul următor, longobarzii au plecat spre Italia, iar avarii au preluat controlul unei mari părți din câmpie.","In 567 the Avars and Lombards defeated the Gepids. The following year the Lombards left for Italy and the Avars took control of much of the plain.");
+ event("aspar","bul","Asparuh și Bizanțul","Asparuh and Byzantium",681,"681","681","După înfrângerea armatei bizantine la Ongal, împăratul Constantin al IV-lea a încheiat pace cu Asparuh și a acceptat plata unui tribut.","Following the Byzantine defeat at Ongal, Emperor Constantine IV made peace with Asparuh and agreed to pay tribute.");
+ event("boris","pliska","Botezul lui Boris I","Baptism of Boris I",864,"864–865","864–865","Boris I a primit botezul și numele creștin Mihail. Creștinarea a schimbat legăturile Bulgariei cu Roma și Constantinopolul.","Boris I was baptised and took the Christian name Michael. Conversion reshaped Bulgaria’s relations with Rome and Constantinople.",["Boris I","creștinarea Bulgariei"]);
+ event("simeon","preslav","Preslav sub Simeon I","Preslav under Simeon I",893,"893–927","893–927","Odată cu venirea lui Simeon la domnie, centrul puterii s-a mutat de la Pliska la Preslav. Cărturarii de aici au tradus texte grecești în slavonă.","With Simeon’s accession the centre of power moved from Pliska to Preslav. Scholars there translated Greek works into Slavonic.",["Simeon I"]);
+ event("hon","mag","Stabilirea maghiarilor în bazinul carpatic","Magyar settlement of the Carpathian Basin",895,"cca 895–896","c. 895–896","Sub presiunea pecenegilor, grupuri maghiare au trecut din stepa nord-pontică în bazinul carpatic. Ocuparea regiunii s-a desfășurat în mai multe etape.","Under Pecheneg pressure, Magyar groups moved from the Pontic steppe into the Carpathian Basin. Settlement took place in several stages.",["honfoglalás","venirea maghiarilor"]);
  const links={
+  got:["hun","gep"],hun:["got","gep"],gep:["hun","arrival","avar"],slav:["avar","bul"],
+  avar:["arrival","gep","slav","mag"],arrival:["gep","avar"],
+  bul:["aspar","slav","pliska","preslav"],aspar:["bul","pliska"],
+  pliska:["boris","preslav","bul"],preslav:["simeon","pliska"],boris:["pliska","simeon"],
+  mag:["hon","pec","avar"],pec:["hon","mag"],hon:["mag","pec"],
+  tr1:["regia","tr2"],tr2:["regia","rom","ulp"],aur:["rom","got"],
   get:["dro","zal","dar","ale","lis","pop","zim","pis","sbo","sve","his","tom","cal"],
   thr:["odris","client","odr","bes","tri","spa","thrrom"],odris:["teres","sital","seu1","cot","seu3","seu"],
-  client:["thrrom","moe"],odr:["odris","seu"],dac:["regia","dec","com","sco","cotiso","dic","dur","pont","dom","tr1","tr2","rom"],
+  client:["thrrom","moe"],odr:["odris","seu"],dac:["regia","tr1","tr2","rom","dec","com","sco","cotiso","dic","dur","pont","dom"],
   regia:["costesti","blidaru","rosie","banita","capalna","tr2","ulp"],rom:["ulp","ap","nap","por","aur","free","moe","thrrom"],
   sbo:["sve","dro"],sve:["sbo"],sar:["iaz","rox"],moe:["his","tom","cal","thrrom"],thrrom:["client","moe"]
  };

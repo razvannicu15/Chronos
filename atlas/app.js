@@ -211,13 +211,22 @@ const isCurrent=(a,y)=>a.start!=null?y>=a.start&&y<=a.end:y===a.year;
 const ancientPeriod=a=>a.period?localText(a.period,a.periodEn):a.kind==="realm"?fmtY(a.start)+" – "+fmtY(a.end):"";
 const ancientLabel=a=>a.kind==="site"||a.kind==="person"||a.kind==="event"||a.kind==="belief"?nm(a):nm(a).toLocaleUpperCase(S.lang);
 const ancientRow=a=>`<button class="ri" data-ancient="${a.id}"><span>${esc(nm(a))}</span><em>${esc(ancientPeriod(a))}</em></button>`;
+// Cross-links into existing records. An optional import may lack a target.
+const atlasLinks={
+ dac:["p1425"],tr1:["p1425"],tr2:["p1425"],rom:["p1425"],got:["s1366196"],
+ hun:["p36724","e841211"],gep:["e841211"],avar:["s28411"],slav:["e805050","s193152"],
+ bul:["s203817","e903378","e602880"],aspar:["e903378"],pliska:["e403416"],
+ preslav:["e658731","e737655","e2292026"],pec:["s1108445","s2090473"],mag:["s171150"]
+};
 function relatedAncient(id){
  const list=byAncient.get(id)?.related||[];
- return list.length?`<div class="rel">${list.map(k=>ancientRow(byAncient.get(k))).join("")}</div>`:"";
+ const linked=(atlasLinks[id]||[]).map(k=>BYID.get(k)).filter(Boolean);
+ const rows=linked.map(relItem).join("")+list.map(k=>ancientRow(byAncient.get(k))).join("");
+ return rows?`<div class="rel">${rows}</div>`:"";
 }
 function drawAncient(y,k,boxes){
  const focus=S.sel?.ancient;
- const enabled=S.layer==="state"&&!RT&&S.view==="atlas"&&y>=-700&&y<=600;
+ const enabled=S.layer==="state"&&!RT&&S.view==="atlas"&&y>=-700&&y<=1000;
  const active=enabled?ancient.filter(a=>isCurrent(a,y)&&(a===focus||
   (S.peoples&&k>=2&&(a.shape||(a.kind==="site"&&S.cities&&k>=7)||(a.kind==="event"&&k>=5))))):[];
  active.sort((a,b)=>Number(b===focus)-Number(a===focus)||Number(b.kind==="event")-Number(a.kind==="event"));
@@ -258,7 +267,7 @@ async function openAncient(a){
  closeSheet();setView("atlas",true);
  const year=isCurrent(a,yKey())?yKey():a.year;
  setT(year+.5);S.sel={ancient:a};WHO_LL=a.ll;
- const head=[localText(...ancientTitles[a.kind]),ancientPeriod(a)].filter(Boolean).join(" · ");
+ const head=[a.kind==="site"&&a.year>476?localText("Locuri medievale","Medieval sites"):localText(...ancientTitles[a.kind]),ancientPeriod(a)].filter(Boolean).join(" · ");
  const note=a.shape?localText("Arie aproximativă","Approximate area"):
   a.kind==="person"||a.kind==="belief"||a.kind==="event"?localText("Reper regional","Regional reference"):"";
  showSheet(esc(head),nm(a),`<p class="desc">${esc(localText(a.description,a.english))}</p>
@@ -271,7 +280,9 @@ function ancientResults(q){
  const ranked=ancient.map(a=>({a,score:Math.max(...a.terms.map(t=>t===q?3:t.startsWith(q)?2:t.includes(" "+q)?1:0))}))
   .filter(x=>x.score).sort((a,b)=>b.score-a.score).slice(0,8);
  if(!ranked.length)return "";
- return `<div class="grp">${localText("Antichitate","Antiquity")}</div>`+
+ const title=ranked.every(x=>x.a.year<=476)?localText("Antichitate","Antiquity"):
+  ranked.every(x=>x.a.year>476)?localText("Evul Mediu","Middle Ages"):localText("Atlas","Atlas");
+ return `<div class="grp">${title}</div>`+
   ranked.map(({a})=>ancientRow(a)).join("");
 }
 const dacNote=from=>from===-43
@@ -1254,7 +1265,9 @@ function renderRes(){const box=$("#res");
   const tdh=today.length?`<div class="grp">${esc(L.todayT(td+" "+L.monF[tm-1].toUpperCase()))}</div>`+today.map(relItem).join(""):"";
   const near=[];const i=lowerT(S.t);for(let j=Math.max(0,i-30);j<Math.min(EV.length,i+30);j++)if(EV[j].links>=20)near.push(EV[j]);near.sort((a,b)=>Math.abs(a.t-S.t)-Math.abs(b.t-S.t));
   const rc=S.recent.map(id=>BYID.get(id)).filter(Boolean).slice(0,5);box.innerHTML=tdh+(rc.length?`<div class="grp">${L.recent.toUpperCase()}</div>${rc.map(relItem).join("")}`:"")+`<div class="grp">${esc(fmtY(yOf(S.t)))}</div>`+near.slice(0,8).map(relItem).join("");return}
- const score=name=>{const n=norm(name);return n===q?4:n.startsWith(q)?3:n.includes(" "+q)?2:n.includes(q)?1:0};
+ // For exact editorial names, avoid unrelated substring and surname hits.
+ const exactPlace=ancient.some(a=>(a.kind==="site"||a.kind==="people")&&(norm(a.ro)===q||norm(a.en)===q));
+ const score=name=>{const n=norm(name);return n===q?4:exactPlace?(n.startsWith(q+" ")?3:0):n.startsWith(q)?3:n.includes(" "+q)?2:n.includes(q)?1:0};
  const sc=o=>Math.max(score(o.ro),score(o.en));
  const group=(title,html)=>html?`<div class="grp">${esc(title)}</div>${html}`:"";
  const row=(key,id,title,note="")=>`<button class="ri" data-${key}="${esc(String(id))}"><i style="background:var(--acc)"></i><span>${esc(title)}</span><em>${esc(note)}</em></button>`;
@@ -1267,7 +1280,7 @@ function renderRes(){const box=$("#res");
   return {c,alias,s:alias?score(alias[0]):base};
  }).filter(x=>x.s).sort((a,b)=>b.s-a.s||b.c.links-a.c.links).slice(0,6)
  .map(({c,alias})=>row("city",c.q,nm(c),alias?alias[0]:"")).join("");
- const res=[];for(const o of EV){const s=sc(o);if(s)res.push([s,o])}for(const o of SP){const s=sc(o);if(s)res.push([s+.5,o])}for(const o of PP){const s=sc(o);if(s)res.push([s+.4,o])}
+ const res=[];for(const o of EV){const s=sc(o);if(s)res.push([s,o])}for(const o of SP){const s=sc(o);if(s||(q==="daci"&&o.q===173082))res.push([s+.5,o])}for(const o of PP){const s=sc(o);if(s)res.push([s+.4,o])}
  res.sort((a,b)=>b[0]-a[0]||b[1].links-a[1].links);
  const states=new Map();
  for(const {properties:p} of feats){
@@ -1279,7 +1292,7 @@ function renderRes(){const box=$("#res");
    .slice(0,k==="ev"?25:10).map(([,o])=>relItem(o)).join("");
  };
  const people=new Set(res.filter(([,o])=>o.k==="pp").slice(0,10).map(([,o])=>"Q"+o.q));
- const rl=[],gd=[];if(RULD){const seenP=new Set(people);for(const [pq,L0] of Object.entries(RULD)){for(const x of L0){if(seenP.has(x[2]))continue;if(norm(x[3]).includes(q)||(x[4]&&norm(x[4]).includes(q))){seenP.add(x[2]);rl.push([pq,x])}}if(rl.length>40)break}rl.sort((a,b)=>(norm(a[1][S.lang==="ro"&&a[1][4]?4:3]).startsWith(q)?0:1)-(norm(b[1][S.lang==="ro"&&b[1][4]?4:3]).startsWith(q)?0:1)||(a[1][4]?0:1)-(b[1][4]?0:1))}
+ const rl=[],gd=[];if(RULD){const seenP=new Set(people);for(const [pq,L0] of Object.entries(RULD)){for(const x of L0){if(seenP.has(x[2]))continue;if(score(x[3])||score(x[4])){seenP.add(x[2]);rl.push([pq,x])}}if(rl.length>40)break}rl.sort((a,b)=>(norm(a[1][S.lang==="ro"&&a[1][4]?4:3]).startsWith(q)?0:1)-(norm(b[1][S.lang==="ro"&&b[1][4]?4:3]).startsWith(q)?0:1)||(a[1][4]?0:1)-(b[1][4]?0:1))}
  if(MYTHD)for(const c of MYTHD){for(const n of c.n){if(norm(n[1]).includes(q)||(n[2]&&norm(n[2]).includes(q)))gd.push([c,n])}}
  gd.sort((a,b)=>b[1][6]-a[1][6]);
  const rh=rl.slice(0,5).map(([pq,x])=>`<button class="ri" data-rl="${pq}|${x[0]}|${x[2]}"><i style="background:${css("--acc")}"></i><span>♔ ${esc(S.lang==="ro"&&x[4]?x[4]:x[3])}</span><em>${esc(fmtY(x[0])+(x[1]!=null&&x[1]!==x[0]?" – "+fmtY(x[1]):""))}</em></button>`).join(""),
