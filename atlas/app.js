@@ -190,7 +190,37 @@ function flyTo(lon,lat,k){if(lon==null)return;
 /* ---------- granițe ---------- */
 let CLIO=null,curSig="",lastDraw=0,drawTimer=0,PRO={};const loadedC=new Set();
 fetch("data/polity_ro.json").then(r=>r.json()).then(j=>{PRO=j||{};if(feats.length&&S.lang==="ro"){buildLabels();schedule()}}).catch(()=>{});
-function clioIdx(){return CLIO||(CLIO=fetch("maps/clio/index.json").then(r=>r.json()).then(j=>{j.set=new Set(j.chunks);CHG=j.changes;return j}))}
+// Editorial data kept outside the regenerated Wikidata files. Traditional dates:
+// https://whc.unesco.org/document/263#page=94 and https://cetati-dacice.ro/ro/unesco
+// Original schematic outlines of the Carpathian core, clockwise for d3.geoContains.
+// No claim of fixed frontiers or uninterrupted political unity. Rome starts in 106.
+const DACIA="Q173082";
+const dacKings=[[-82,-44,"Q309869","Burebista","Burebista","Burebista"],
+                [87,106,"Q28928","Decebalus","Decebal","Decebalus"]];
+const dacNames={ [DACIA]:["Dacia",-82,106,dacKings.length] };
+const dacAreas=[
+ [-82,-44,[[21.7,45.1],[21.5,45.5],[21.6,46.1],[22.1,46.2],[22.25,46.7],[22.8,47.05],[23.15,47.5],[23.8,47.4],[24.55,47.65],[25.2,47.45],[25.3,47.1],[25.9,46.9],[26.25,46.5],[26.2,46.2],[26.75,45.9],[26.55,45.45],[26.1,45.2],[25.3,45.15],[24.8,44.9],[24.3,44.95],[23.8,44.6],[23.3,44.55],[22.65,44.8],[22.2,44.75]]],
+ [-43,86,[[22.5,45.6],[23,46.1],[23.7,46.3],[24.5,46.1],[24.8,45.7],[24.2,45.4],[23.6,45.15],[22.9,45.3]]],
+ [87,105,[[22,45.1],[21.9,45.55],[22.15,45.95],[22.7,46.02],[22.55,46.6],[23.1,46.8],[23.5,47.15],[24.05,47.1],[24.75,47.35],[25.12,47.05],[25.6,46.8],[25.65,46.3],[26.15,45.96],[26.05,45.65],[25.5,45.4],[25.1,45.18],[24.55,45.2],[24.3,44.8],[23.5,44.6],[23.05,44.85],[22.6,44.75]]]
+].map(([from,to,ring])=>({type:"Feature",properties:{NAME:"Dacia",qid:DACIA,wp:"Dacia",from,to},
+ geometry:{type:"Polygon",coordinates:[[...ring,ring[0]]]}}));
+const dacNote=from=>from===-43
+ ?localText("După moartea lui Burebista, regatul s-a fragmentat. Conturul aproximativ indică nucleul din Munții Orăștiei.","After Burebista’s death the kingdom fragmented. The outline approximates the core in the Orăștie Mountains.")
+ :localText("Cetățile din Munții Orăștiei formau nucleul regatului dac. Conturul reprezintă aproximativ zona centrală a regatului.","The fortresses of the Orăștie Mountains formed the heart of the Dacian kingdom. The outline shows its approximate core.");
+function showDacia(king){
+ if(S.playing)play();
+ closeSheet();
+ const year=king?king[0]:(yKey()>=-82&&yKey()<106?yKey():-50);
+ const f=dacAreas.find(d=>d.properties.from<=year&&year<=d.properties.to);
+ if(!f)return;
+ setView("atlas",true);setT(year+.5);
+ const center=d3.geoCentroid(f);
+ if(king){
+  if(!S.rulOn)$("#bRul").click();
+  openRulCard(king,f,center);fitFeature(f);
+ }else openState(f,center);
+}
+function clioIdx(){return CLIO||(CLIO=fetch("maps/clio/index.json").then(r=>r.json()).then(j=>{j.set=new Set(j.chunks);CHG=[...new Set([...j.changes,...dacAreas.flatMap(f=>[f.properties.from,f.properties.to+1])])].sort((a,b)=>a-b);return j}))}
 const chunkOf=y=>Math.floor(y/100),yKey=()=>Math.floor(S.t);
 // Some Cliopatria geometries span an official name change. Keep geometry,
 // Wikidata identity and the underlying lookup key shared across intervals.
@@ -203,6 +233,8 @@ const earlierNames=new Map([
 ]);
 function historicalNames(f){
  const p=f.properties,rule=earlierNames.get(p.NAME);
+ // Cliopatria assigns the Dacia ID to later Gothia (207–382).
+ if(p.NAME==="Gothia"&&p.qid===DACIA){p.qid="Gothia";p.wp="Goths";}
  if(!rule||p.from>=rule[0])return [f];
  const [year,ro,en]=rule;
  const before={...f,properties:{...p,to:Math.min(p.to,year-1),earlier:{ro,en}}};
@@ -210,6 +242,7 @@ function historicalNames(f){
 }
 function loadMap(c){if(mapCache[c]){if(loadedC.delete(c))loadedC.add(c);return mapCache[c]}
  return mapCache[c]=fetch("maps/clio/c"+c+".json").then(r=>r.json()).then(t=>{return topojson.feature(t,Object.values(t.objects)[0]).features.filter(f=>f.geometry).map(f=>{const p=f.properties;p.NAME=p.Name;p.from=p.FromYear;p.to=p.ToYear>=2024?9999:p.ToYear;p.wp=p.Wikipedia||p.Name;p.qid=p.Wikidata;return f}).flatMap(historicalNames)}).then(fs=>{
+  for(const f of dacAreas)if(chunkOf(f.properties.from)<=c&&c<=chunkOf(f.properties.to))fs.push(f);
   loadedC.add(c);
   while(loadedC.size>7){
    const old=[...loadedC].find(k=>k!==chunkOf(yKey()));
@@ -472,7 +505,7 @@ function placeUI(){if(!W)return;drawRT();
  /* carduri conducători, la capitală */
  const rcards=[];if(S.rulOn&&S.layer==="state"&&RULD&&RMETA&&S.view!=="feed"){const yy=yKey(),kz=Math.max(0,Math.log2(k/1.5)),maxR=Math.min(9,Math.round((phone?3:5)+kz*(phone?1:1.5)));const RW=phone?132:156,RH=phone?38:42;
   const rord=labC.map(Lb=>{const q=scr(Lb.c);const d=q?Math.hypot(q[0]-W/2,q[1]-H/2)/Math.hypot(W/2,H/2):2;return[Lb,Math.sqrt(Lb.a)*Math.max(.05,1.2-d)]}).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);
-  for(const Lb of rord){if(rcards.length>=maxR)break;let L0=RULD[Lb.q],cps=RMETA.cap[Lb.q],cp=null;if(L0&&cps&&cps.length)cp=capAt(cps,yy);else if(L0)cp=Lb.c;else{const of=officeFor(Lb.f,yy);if(!of)continue;L0=of.o.l;cp=of.ll}let r=null;for(const x of L0)if(x[0]<=yy&&(x[1]==null?(x===L0[L0.length-1]||x[0]>=yy-1):yy<x[1]+(x[1]===x[0]?1:0)))r=x;if(!r||rcards.some(c=>c.r[2]===r[2]))continue;
+  for(const Lb of rord){if(rcards.length>=maxR)break;let L0=RULD[Lb.q],cps=RMETA.cap[Lb.q],cp=null;if(L0&&cps&&cps.length)cp=capAt(cps,yy);else if(L0)cp=Lb.c;else{const of=officeFor(Lb.f,yy);if(!of)continue;L0=of.o.l;cp=of.ll}let r=null;for(const x of L0)if(x[0]<=yy&&(x[1]==null?(x===L0[L0.length-1]||x[0]>=yy-1):yy<x[1]+(x[1]===x[0]||x===dacKings[0]?1:0)))r=x;if(!r||rcards.some(c=>c.r[2]===r[2]))continue;
    let p=scr(cp);if(p&&(p[0]<0||p[0]>W||p[1]<54||p[1]>H)){const q=scr(Lb.c);if(q&&q[0]>40&&q[0]<W-40&&q[1]>90&&q[1]<H-40){p=q;cp=Lb.c}}if(!p||p[0]<0||p[0]>W||p[1]<54||p[1]>H)continue;let placed=null;
    for(const bx of [boxes,boxes.slice(0,3).concat(rcards.map(c=>c.b))]){for(const dist of [26,56,90,125]){for(const [dx,dy] of dirs){const cx=p[0]+dx*dist,cy=p[1]+dy*dist*.8;const l=dx>0?cx:dx<0?cx-RW:cx-RW/2,t=dy>0?cy:dy<0?cy-RH:cy-RH/2;const b=[l-4,t-4,l+RW+4,t+RH+4];
      if(l<4||t<54||l+RW>W-4||t+RH>H-4||hit(b,bx))continue;placed={l,t,b};break}if(placed)break}if(placed)break}
@@ -853,12 +886,13 @@ function fitFeature(f){const geo=f.geometry;const polys=geo.type==="MultiPolygon
 function openState(d,ll){cityPin=null;const pr=d.properties,n=pr.NAME;if(!n)return;if(S.layer==="scr"){const h=scrAt(d);if(h&&openRel(h.k))return;return}if(S.layer==="rel"&&S.relMap){const k=relOf(pr);if(k&&openRel(k))return;toast(L.xp.noRel);return}const nRo=pName(pr);S.selState=n;S.sel=null;gSt.selectAll("path").classed("on",x=>x.properties.NAME===n);
  const roT=PRO[pr.qid]&&PRO[pr.qid][1]||null,fake={ten:pr.wp,tro:roT,en:n,ro:nRo};
  showSheet(`<i style="background:${css("--acc")}"></i><span>${L.entity}</span><span style="color:var(--mut)">· ${esc(fmtY(pr.from))} – ${pr.to>=9999?L.today:esc(fmtY(pr.to))}</span>`,nRo,
-  `${ll?historyTools():""}${pr.MemberOf&&pName({NAME:pr.MemberOf})!==nRo&&pr.MemberOf!==n?`<p class="desc">${L.partOf}: <b>${esc(S.lang==="ro"&&window.roState?window.roState(pr.MemberOf):pr.MemberOf)}</b></p>`:""}<div id="wk"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
+  `${ll?historyTools():""}${pr.qid===DACIA?`<p class="note">${esc(dacNote(pr.from))}</p>`:""}${pr.MemberOf&&pName({NAME:pr.MemberOf})!==nRo&&pr.MemberOf!==n?`<p class="desc">${L.partOf}: <b>${esc(S.lang==="ro"&&window.roState?window.roState(pr.MemberOf):pr.MemberOf)}</b></p>`:""}<div id="wk"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
   <div class="acts"><a class="act" data-ext href="${esc(`https://en.wikipedia.org/wiki/${encodeURIComponent(pr.wp.replace(/ /g,"_"))}`)}">${ICO(IC.ext)}Wikipedia</a><a class="act" data-ext href="${esc(roT?`https://ro.wikipedia.org/wiki/${encodeURIComponent(roT.replace(/ /g,"_"))}`:`https://ro.wikipedia.org/w/index.php?search=${encodeURIComponent(nRo)}`)}">${ICO(IC.ext)}Wiki RO</a><button class="act" data-a="close">${ICO(IC.x)}OK</button></div>
 
-  <div id="rl"></div><p class="note">${L.stateNote}</p>`);WHO_LL=ll;S.fitF=d;fitFeature(d);loadRulers(pr);
+  <div id="rl"></div><p class="note">${pr.qid===DACIA?`<a data-ext href="https://cetati-dacice.ro/ro/unesco">${localText("Cetățile dacice din Munții Orăștiei","Dacian Fortresses of the Orăștie Mountains")}</a> · UNESCO`:L.stateNote}</p>`);WHO_LL=ll;S.fitF=d;fitFeature(d);loadRulers(pr);
  S.sel=fake;wikiSummary(fake).then(w=>{const b=document.getElementById("wk");if(!b||S.sel!==fake)return;const en=w&&w.lang==="en"&&S.lang==="ro";b.innerHTML=w&&w.text?`${w.img?`<img class="hero" alt="" src="${esc(imgURL(w.img))}" onerror="this.remove()">`:""}<p class="desc" id="wkT">${esc(w.text)}</p><p class="src" id="wkS">${en?(canTr()?L.translating:L.fromWikiEn+" · EN"):"Wikipedia "+w.lang.toUpperCase()}</p>`:"";if(en&&w.text&&canTr())trText(w.text).then(t=>{if(S.sel!==fake||!document.getElementById("wkT"))return;if(t){$("#wkT").textContent=t;$("#wkS").textContent=L.translated+" · Wikipedia EN"}else $("#wkS").textContent=L.trWait.replace(/:$/,"")+"."})});schedule()}
 $("#shBody").onclick=e=>{const ry=e.target.closest(".ri[data-y]");if(ry&&!e.target.closest("a")){const y=+ry.dataset.y;
+  if(ry.closest("#rl")&&S.fitF?.properties.qid===DACIA){showDacia(dacKings.find(k=>k[0]===y));return}
   document.querySelectorAll("#territories .ri").forEach(row=>row.classList.toggle("on",row===ry));
   S.fitF=null;tweenT(y+.5);if(WHO_LL)flyTo(...WHO_LL,Math.max(zt.k,5));return}const r=e.target.closest(".ri");if(r){const o=BYID.get(r.dataset.id);if(o){
   const returnTo=RT?{id:RT.r.id,i:RT.i}:null;
@@ -878,7 +912,7 @@ $("#shBody").onclick=e=>{const ry=e.target.closest(".ri[data-y]");if(ry&&!e.targ
 /* ---------- conducători (Wikidata) ---------- */
 const capAt=(L,y)=>{if(typeof L[0]==="number")return L;let b=L.find(c=>(c[2]==null||c[2]<=y)&&(c[3]==null||y<=c[3])&&(c[2]!=null||c[3]!=null));return b||L.find(c=>c[2]==null&&c[3]==null)||L[0]};
 let RUL=null,RULD=null,RMETA=null;fetch("data/rulers_meta.json?v="+encodeURIComponent(document.lastModified)).then(r=>r.ok?r.json():null).then(d=>{RMETA=d;schedule()}).catch(()=>{});
-const rulers=()=>RUL||(RUL=fetch("data/rulers.json?v="+encodeURIComponent(document.lastModified)).then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>(RULD=d,schedule(),d)));
+const rulers=()=>RUL||(RUL=fetch("data/rulers.json?v="+encodeURIComponent(document.lastModified)).then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>(RULD={...d,[DACIA]:dacKings},schedule(),RULD)));
 let PPQ=null;
 function rulLine(r){return fmtY(r.s)+(r.e0!=null&&r.e0!==r.s?" – "+fmtY(r.e0):"")}
 let OFFD=null;fetch("data/offices.json?v="+encodeURIComponent(document.lastModified)).then(r=>r.ok?r.json():[]).then(d=>{OFFD=d||[];schedule()}).catch(()=>{OFFD=[]});
@@ -886,17 +920,20 @@ const OFC=new Map();function officeFor(f,y){if(!OFFD||!f)return null;const k=f.p
  for(const o of OFFD){const ll=OFFLL[o.id];if(!ll||!d3.geoContains(f,ll))continue;if(o.l.some((r,i,A)=>r[0]<=y&&y<=(r[1]==null?(i===A.length-1?1e4:r[0]+1):r[1]))){res={o,ll};break}}OFC.set(k,res);return res}
 async function loadRulers(pr){S.selRul=null;let R=(await rulers())[pr.qid];if((!R||!R.length)&&S.fitF){const of=officeFor(S.fitF,yKey());if(of)R=of.o.l}const key=pr.NAME;
  if(!R||!R.length||S.selState!==key){schedule();drawTL();return}
- const list=R.map((r,i)=>({id:"rl:"+i,g:"rul",links:1e4-i,s:r[0],e:r[1]==null?(i===R.length-1?Math.max(r[0],yKey()):r[0]):Math.max(r[0],r[1]-1),e0:r[1],q:r[2],en:r[3],ro:r[4]||"",a:r[5]}));
+ const list=R.map((r,i)=>({id:"rl:"+i,g:"rul",links:1e4-i,s:r[0],e:r[1]==null?(i===R.length-1?Math.max(r[0],yKey()):r[0]):Math.max(r[0],r[1]-(r===dacKings[0]?0:1)),e0:r[1],q:r[2],en:r[3],ro:r[4]||"",a:r[5]}));
  S.selRul={n:key,list};drawTL();const box=document.getElementById("rl");if(!box)return;const y=yKey();
  box.innerHTML=`<div class="secT">${L.rulT}</div><div class="rls">${list.map(r=>`<div class="ri rl${y>=r.s&&y<=r.e?" on":""}" data-y="${r.s}"><span>${esc(nm(r))}</span><em>${esc(rulLine(r))}</em><a class="rx" data-ext href="${esc(r.a?"https://"+(S.lang==="ro"&&r.ro?"ro":"en")+".wikipedia.org/wiki/"+encodeURIComponent(r.a.replace(/ /g,"_")):"https://www.wikidata.org/wiki/"+r.q)}" aria-label="Wikipedia">${ICO(IC.ext)}</a></div>`).join("")}</div>`;
  const on=box.querySelector(".ri.on");if(on){const c=on.parentElement;c.scrollTop=on.offsetTop-c.offsetTop-c.clientHeight/2+on.offsetHeight/2}}
 let RULF=null,RULL=null;
 function openRulCard(r,f,cp){if(!PPQ)PPQ=new Map(PP.map(p=>[p.q,p]));const pp=PPQ.get(+String(r[2]).slice(1));if(pp){openItem(pp,true);return}
  const ro=S.lang==="ro",name=ro&&r[4]?r[4]:r[3],yrs=fmtY(r[0])+(r[1]!=null&&r[1]!==r[0]?" – "+fmtY(r[1]):""),art=r[5]||r[3],fake={ten:art,tro:null,en:r[3],ro:name},im=RMETA&&RMETA.img[r[2]];
+ if(f.properties.qid===DACIA)fake.tro=r[4];
  RULF=f;RULL=cp;S.selState=null;S.sel=fake;gSt.selectAll("path").classed("on",false);
  const enL=`https://en.wikipedia.org/wiki/${encodeURIComponent(art.replace(/ /g,"_"))}`,roL=`https://ro.wikipedia.org/w/index.php?search=${encodeURIComponent(name)}`;
  showSheet(`<i style="background:${css("--acc")}"></i><span>♔ ${ro?"Conducător":"Ruler"}</span><span style="color:var(--mut)">· ${esc(yrs)}</span>`,name,
-  `<div id="wk"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
+  `${f.properties.qid===DACIA?`<p class="desc">${esc(r[2]==="Q309869"
+    ?localText("Burebista a unit comunități geto-dacice și și-a extins stăpânirea până la cetățile grecești de pe țărmul vestic al Mării Negre.","Burebista united Geto-Dacian communities and extended his rule to the Greek cities on the western Black Sea coast.")
+    :localText("Decebal a condus regatul dac în războaiele cu Roma. În 106, armata lui Traian a cucerit capitala, Sarmizegetusa Regia.","Decebalus led the Dacian kingdom in its wars with Rome. In 106, Trajan’s army captured the capital, Sarmizegetusa Regia."))}</p>`:""}<div id="wk"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
   <div class="acts"><a class="act" data-ext href="${esc(enL)}">${ICO(IC.ext)}Wikipedia</a><a class="act" data-ext href="${esc(roL)}">${ICO(IC.ext)}Wiki RO</a><button class="act" data-a="close">${ICO(IC.x)}OK</button></div>
   <div class="secT">${ro?"Stat":"State"}</div><button class="btn2" data-a="rst" style="width:100%">${esc(pName(f.properties))}</button>`);
  wikiSummary(fake).then(w=>{const b=document.getElementById("wk");if(!b||S.sel!==fake)return;const en=!!(w&&w.lang==="en"&&S.lang==="ro"),pic=(w&&w.img)||(im?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(im)+"?width=640":"");b.innerHTML=`${pic?`<img class="hero pt" alt="" src="${esc(imgURL(pic))}" onerror="this.remove()">`:""}${w&&w.text?`<p class="desc" id="wkT">${esc(w.text)}</p><p class="src" id="wkS">${en?(canTr()?L.translating:L.fromWikiEn+" · EN"):"Wikipedia "+w.lang.toUpperCase()}</p>`:""}`;if(en&&w.text&&canTr())trText(w.text).then(t=>{if(S.sel!==fake||!document.getElementById("wkT"))return;if(t){$("#wkT").textContent=t;$("#wkS").textContent=L.translated+" · Wikipedia EN"}else $("#wkS").textContent=L.trWait.replace(/:$/,"")+"."})})}
@@ -1177,6 +1214,11 @@ $("#res").addEventListener("click",async e=>{
  if(RT)exitRoute();
  if(cityPin)closeSheet();
  if(r.dataset.route){startRoute(r.dataset.route);return}
+ const dacKing=dacKings.find(k=>r.dataset.rl===DACIA+"|"+k[0]+"|"+k[2]);
+ if(r.dataset.id==="s173082"||dacKing){
+  if(S.layer!=="state")await setLayer("state");
+  showDacia(dacKing);return
+ }
  if(r.dataset.year||r.dataset.city||r.dataset.st){
   if(S.playing)play();closeSheet();
   if(S.layer!=="state")await setLayer("state");
@@ -1377,7 +1419,7 @@ async function renderXp(){const p=XS.page==="myth"?"rel":XS.page,X=L.xp;let h=""
  else if(p==="relT"){const D=await jget("data/religions.json"),r=D&&D.find(x=>x.q===XS.arg);if(!r){xgo("rel");return}
   const BR=await relBranches(r.q);
   h=xhead(S.lang==="ro"&&r.ro?r.ro:r.en).replace(/<\/div>$/,`<button class="pill" data-gr="${r.q}" data-y="${RELY[r.q]!=null?RELY[r.q]:r.inc==null?"":r.inc}">${esc(X.onMap)}</button></div>`)+`<div class="xb">${r.img?`<img src="${esc(ximg(r.img,640))}" alt="" loading="lazy" style="width:100%;max-height:200px;object-fit:cover;border-radius:16px" onerror="this.remove()">`:""}${await relInfoCard(r.q)}<div class="xr"><span><b>${esc(S.lang==="ro"&&r.ro?r.ro:r.en)}</b></span>${xext(xwiki(r.a,r.ar))}</div>${r.q==="Q9089"||r.q==="Q812767"?`<button class="xc" data-xg="mythT|${r.q==="Q9089"?"hindu":"japan"}" style="margin-top:10px"><span><b>${esc(S.lang==="ro"?"Mituri și zei":"Myths and gods")}</b><small>${esc(S.lang==="ro"?"Zeii și poveștile acestei religii":"The gods and stories of this religion")}</small></span></button>`:""}${BR}</div>`}
- else if(p==="rul"){const D=await jget("data/rulers_names.json");const list=D?Object.entries(D).map(([q,a])=>({q,n:pName({NAME:a[0],qid:q}),a})).sort((x,y)=>x.n.localeCompare(y.n,S.lang)):[];
+ else if(p==="rul"){const D={...await jget("data/rulers_names.json"),...dacNames};const list=D?Object.entries(D).map(([q,a])=>({q,n:pName({NAME:a[0],qid:q}),a})).sort((x,y)=>x.n.localeCompare(y.n,S.lang)):[];
   const O=await jget("data/offices.json");
   h=xhead(X.rul)+`<div class="xb">${O&&O.length?`<div class="secT">${esc(X.titles)}</div><div>${O.map(o=>`<button class="xr" data-xg="offT|${o.id}"><span><b>${esc(S.lang==="ro"?o.ro:o.en)}</b><small>${esc(fmtY(o.l[0][0]))} – ${esc(fmtY(o.l[o.l.length-1][1]||o.l[o.l.length-1][0]))} · ${esc(L.xp.rulN(o.l.length))}</small></span></button>`).join("")}</div><div class="secT">${esc(X.states)}</div>`:""}<input class="xs" id="xsr" type="search" placeholder="${esc(X.srch)}" autocomplete="off">${list.length?`<div id="xl"></div>`:`<p class="xnote">${esc(X.none)}</p>`}</div>`;
   after=()=>{const box=$("#xl"),inp=$("#xsr");if(!box)return;const draw=()=>{const t=inp.value.trim().toLowerCase();box.innerHTML=list.filter(x=>!t||x.n.toLowerCase().includes(t)).slice(0,300).map(x=>`<button class="xr" data-xg="rulT|${x.q}"><span><b>${esc(x.n)}</b><small>${esc(fmtY(x.a[1]))} – ${esc(fmtY(x.a[2]>=9999?2024:x.a[2]))} · ${esc(L.xp.rulN(x.a[3]))}</small></span></button>`).join("")};inp.oninput=draw;draw()}}
@@ -1386,7 +1428,7 @@ async function renderXp(){const p=XS.page==="myth"?"rel":XS.page,X=L.xp;let h=""
   for(const r of o.l){const fam=S.lang==="ro"&&r[7]?r[7]:r[6]||"";if(fam!==last){hh+=`<div class="dyn">${esc(fam||X.dyn)}</div>`;last=fam}
    hh+=`<button class="xr" data-pick="1" data-gm="${r[0]}|${ll[0]}|${ll[1]}"><span><b>${esc(S.lang==="ro"&&r[4]?r[4]:r[3])}</b><small>${esc(fmtY(r[0])+(r[1]!=null&&r[1]!==r[0]?" – "+fmtY(r[1]):""))}</small></span>${xext(r[5]?"https://en.wikipedia.org/wiki/"+wenc(r[5]):"https://www.wikidata.org/wiki/"+r[2])}</button>`}
   h=xhead(S.lang==="ro"?o.ro:o.en)+`<div class="xb"><p class="xnote">${esc(X.tapMap)}</p><div>${hh}</div></div>`}
- else if(p==="rulT"){const [R,N]=await Promise.all([rulers(),jget("data/rulers_names.json")]);const q=XS.arg,L0=R&&R[q],nm0=N&&N[q];if(!L0){xgo("rul");return}
+ else if(p==="rulT"){const [R,N]=await Promise.all([rulers(),jget("data/rulers_names.json")]);const q=XS.arg,L0=R&&R[q],nm0=dacNames[q]||N?.[q];if(!L0){xgo("rul");return}
   h=xhead(pName({NAME:nm0?nm0[0]:"",qid:q}))+`<div class="xb"><div><p class="xnote">${esc(X.tapMap)}</p>${L0.map(r=>`<button class="xr" data-gm="${r[0]}|||${q}"><span><b>${esc(S.lang==="ro"&&r[4]?r[4]:r[3])}</b><small>${esc(fmtY(r[0])+(r[1]!=null&&r[1]!==r[0]?" – "+fmtY(r[1]):""))}</small></span>${xext(r[5]?"https://en.wikipedia.org/wiki/"+wenc(r[5]):"https://www.wikidata.org/wiki/"+r[2])}</button>`).join("")}</div></div>`}
  xp.innerHTML=h;const bd=xp.querySelector(".xb");if(bd)bd.scrollTop=0;if(after)after()}
 /* arbore genealogic: generații pe rânduri, părinți deasupra copiilor, soți/soții alături */
@@ -1506,7 +1548,8 @@ async function offlineAll(){if(OFF.busy)return;OFF.ok=0;ls.set("offline",0);let 
  if(!S.native&&!S.date){const d=new Date(document.lastModified);if(!isNaN(d))S.date=d.toISOString().slice(0,10)}
  const [core,man,ph,lnd]=await Promise.all([fetch("data/core.json").then(r=>r.json()),fetch("data/manifest.json").then(r=>r.json()).catch(()=>null),fetch("data/physical.json").then(r=>r.json()).catch(()=>null),fetch("maps/land.json").then(r=>r.json()).catch(()=>null)]);
  GEN=core.gen||"";PK.man=man;
- SP=core.spans.map(mkSp);PP=core.people.map(mkPp);CT=core.cities.map(mkCt).sort((a,b)=>b.links-a.links);
+ SP=core.spans.filter(a=>Number(a[0])!==173082).map(mkSp);
+ SP.push(mkSp([173082,-82,106,"pol","pol","Dacia","Dacia","Regatul dac","Dacia","Dacia",59,"Sarmizegetusa Regia 2011 2.jpg"]));PP=core.people.map(mkPp);CT=core.cities.map(mkCt).sort((a,b)=>b.links-a.links);
  SP.forEach(s=>BYID.set(s.id,s));PP.forEach(p=>BYID.set(p.id,p));addEvents(core.events.map(a=>mkEv(a,null)));
  if(lnd){land=topojson.feature(lnd,lnd.objects.land);landLo=loLand(land)}
  if(ph){phys=ph;rivers=topojson.feature(ph,ph.objects.rivers);lakes=topojson.feature(ph,ph.objects.lakes)}
