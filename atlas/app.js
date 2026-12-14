@@ -136,7 +136,7 @@ gLand.on("click",e=>{e.stopPropagation();if(S.selState){S.selState=null;gSt.sele
 });
 const ui=svg.append("g"),gSeaL=ui.append("g"),gStL=ui.append("g"),gCt=ui.append("g"),gLdr=ui.append("g"),gDot=ui.append("g");
 const p2=d3.geoNaturalEarth1(),pg=d3.geoOrthographic().clipAngle(90).precision(.4);
-let PC=new WeakMap();const path=d3.geoPath().digits(1),PS=d=>{if(S.mode!=="2d")return path(d);let v=PC.get(d);if(v===undefined){v=path(d);PC.set(d,v)}return v},grat=d3.geoGraticule10();
+let PC=new WeakMap();const path=d3.geoPath(),PS=d=>{if(S.mode!=="2d")return path(d);let v=PC.get(d);if(v===undefined){v=path(d);PC.set(d,v)}return v},grat=d3.geoGraticule10();
 let W=0,H=0,baseG=1,zt=d3.zoomIdentity,prevT=d3.zoomIdentity,rot=ls.get("rot",[-20,-38]);
 let landLo=null;function loLand(f){const dec=r=>{if(r.length<24)return r;const o=[];for(let i=0;i<r.length;i+=4)o.push(r[i]);o.push(r[r.length-1]);return o};const gs=f.features?f.features.map(x=>x.geometry):[f.geometry||f];const ps=[];for(const gm of gs){if(!gm)continue;if(gm.type==='Polygon')ps.push(gm.coordinates);else if(gm.type==='MultiPolygon')ps.push(...gm.coordinates)}return{type:'MultiPolygon',coordinates:ps.map(p=>p.map(dec))}}
 let modernMesh=null,feats=[],land=null,phys=null,rivers=null,lakes=null,snapY=null,mapCache={},labC=[];
@@ -163,7 +163,7 @@ let GR={r:null,k:1,tm:0,fast:0};
 const gB=g.append("circle").style("display","none").style("pointer-events","none"),gM=svg.append("path").style("display","none").style("pointer-events","none");g.node().before(gB.node());g.node().after(gM.node());
 function bgCol(){for(let e=stage;e;e=e.parentElement){const c=getComputedStyle(e).backgroundColor;if(c&&c!=="transparent"&&!/rgba\(.*,\s*0\)$/.test(c))return c}return "#fff"}
 function updGC(){if(S.mode==="2d"){gM.style("display","none");gB.style("display","none");return}const r=pg.scale(),cx=W/2,cy=H/2+18;gB.attr("cx",cx).attr("cy",cy).attr("r",r).attr("fill",css("--sea")).style("display",null);gM.attr("d",`M0,0H${W}V${H}H0ZM${cx-r},${cy}a${r},${r} 0 1,0 ${2*r},0a${r},${r} 0 1,0 ${-2*r},0Z`).attr("fill-rule","evenodd").attr("fill",bgCol()).style("display",null)}
-function render(){clearTimeout(GR.tm);GR.r=null;if(GR.fast){GR.fast=0;for(const x of [gSt,gRB,gRX,gWat,gLk,gRv,gGrat,ui])x.style("display",null);aralVis()}updGC();if(S.mode!=="2d")g.attr("transform",null);path.projection(proj());
+function render(){clearTimeout(GR.tm);GR.r=null;if(GR.fast){GR.fast=0;for(const x of [gSt,gRB,gRX,gWat,gLk,gRv,gGrat,ui])x.style("display",null);aralVis()}updGC();if(S.mode!=="2d")g.attr("transform",null);path.projection(proj()).digits(S.mode==="2d"?3:1);
  gSea.attr("d",path({type:"Sphere"})).attr("fill",css("--sea"));
  gGrat.attr("d",path(grat)).attr("fill","none").attr("stroke",css("--line")).attr("stroke-width",.6).attr("vector-effect","non-scaling-stroke").attr("opacity",S.mode==="2d"?.5:.8);
  if(land){const ld=path(land);gLand.attr("d",ld).attr("fill","url(#hatch)");gPolar.attr("d",ld).attr("fill",css("--land"));polarCP.attr("d",path(POLAR));landCP.attr("d",ld);gCoast.attr("d",ld);gWat.attr("d",path({type:"Sphere"})+ld)}
@@ -209,16 +209,22 @@ for(const a of ancient){
 }
 const isCurrent=(a,y)=>a.start!=null?y>=a.start&&y<=a.end:y===a.year;
 const ancientPeriod=a=>a.period?localText(a.period,a.periodEn):a.kind==="realm"?fmtY(a.start)+" – "+fmtY(a.end):"";
-const shortMedieval={
+const shortMapLabels={
+ calug:["Călugăreni","Călugăreni"],selim:["Șelimbăr","Șelimbăr"],miras:["Mirăslău","Mirăslău"],
+ gurus:["Guruslău","Guruslău"],turda:["Turda","Turda"],speyer:["Transilvania","Transylvania"],
+ horea:["Răscoala din 1784","Revolt of 1784"],bucovina:["Bucovina","Bukovina"],basarabia:["Basarabia","Bessarabia"],
+ union1859:["Unirea din 1859","Union of 1859"],
  voiv:["Voievodatul Transilvaniei","Transylvania"],ioaniti:["Diploma ioaniților","Hospitaller charter"],
  stefan:["Ștefan cel Mare","Stephen the Great"],iancu:["Iancu de Hunedoara","John Hunyadi"],
  cosmin:["Codrii Cosminului","Cosmin Forest"],liov:["Privilegiul din 1408","Charter of 1408"],
  mircea:["Mircea cel Bătrân","Mircea the Elder"],suceava:["Cetatea Sucevei","Suceava Fortress"]
 };
-const ancientLabel=a=>shortMedieval[a.id]?localText(...shortMedieval[a.id]):a.kind==="site"||a.kind==="person"||a.kind==="event"||a.kind==="belief"?nm(a):nm(a).toLocaleUpperCase(S.lang);
+const ancientLabel=a=>shortMapLabels[a.id]?localText(...shortMapLabels[a.id]):a.kind==="site"||a.kind==="person"||a.kind==="event"||a.kind==="belief"?nm(a):nm(a).toLocaleUpperCase(S.lang);
 const ancientRow=a=>`<button class="ri" data-ancient="${a.id}"><span>${esc(nm(a))}</span><em>${esc(ancientPeriod(a))}</em></button>`;
 // Cross-links into existing records. An optional import may lack a target.
 const atlasLinks={
+ speyer:["e178510","s655621","e192303"],branc:["e211395"],cant:["e313349"],bucovina:["e123227"],
+ basarabia:["e849286","e122442"],tudor:["e137847"],blaj:["e473716"],cuza:["s958291"],
  cenad:["s171150"],voiv:["s171150","e4301654","e690291"],cumans:["e153702","e705874","s79965"],
  halych:["s1108445","s577867","s49683"],ioaniti:["e4301654","s171150"],
  wall:["e1076246"],mircea:["e2237751","e212220"],targ:["p43715","e2022139"],
@@ -237,7 +243,7 @@ function relatedAncient(id){
 }
 function drawAncient(y,k,boxes){
  const focus=S.sel?.ancient;
- const enabled=S.layer==="state"&&!RT&&S.view==="atlas"&&y>=-700&&y<=1500;
+ const enabled=S.layer==="state"&&!RT&&S.view==="atlas"&&y>=-700&&y<=1859;
  const active=enabled?ancient.filter(a=>isCurrent(a,y)&&(a===focus||
   (S.peoples&&k>=2&&(a.shape||(a.kind==="site"&&S.cities&&k>=7)||(a.kind==="event"&&k>=5))))):[];
  active.sort((a,b)=>Number(b===focus)-Number(a===focus)||Number(b.kind==="event")-Number(a.kind==="event"));
@@ -293,7 +299,8 @@ function ancientResults(q){
   .filter(x=>x.score).sort((a,b)=>b.score-a.score).slice(0,8);
  if(!ranked.length)return "";
  const title=ranked.every(x=>x.a.year<=476)?localText("Antichitate","Antiquity"):
-  ranked.every(x=>x.a.year>476)?localText("Evul Mediu","Middle Ages"):localText("Atlas","Atlas");
+  ranked.every(x=>x.a.year>476&&x.a.year<=1500)?localText("Evul Mediu","Middle Ages"):
+  ranked.every(x=>x.a.year>1500&&eraOf(x.a.year)===eraOf(ranked[0].a.year))?eraOf(ranked[0].a.year):"Atlas";
  return `<div class="grp">${title}</div>`+
   ranked.map(({a})=>ancientRow(a)).join("");
 }
@@ -313,7 +320,7 @@ function showDacia(king){
   openRulCard(king,f,center);fitFeature(f);
  }else openState(f,center);
 }
-function clioIdx(){return CLIO||(CLIO=fetch("maps/clio/index.json").then(r=>r.json()).then(j=>{j.set=new Set(j.chunks);CHG=[...new Set([...j.changes,46,...dacAreas.flatMap(f=>[f.properties.from,f.properties.to+1])])].sort((a,b)=>a-b);return j}))}
+function clioIdx(){return CLIO||(CLIO=fetch("maps/clio/index.json").then(r=>r.json()).then(j=>{j.set=new Set(j.chunks);CHG=[...new Set([...j.changes,46,1601,...dacAreas.flatMap(f=>[f.properties.from,f.properties.to+1])])].sort((a,b)=>a-b);return j}))}
 const chunkOf=y=>Math.floor(y/100),yKey=()=>Math.floor(S.t);
 // Some Cliopatria geometries span an official name change. Keep geometry,
 // Wikidata identity and the underlying lookup key shared across intervals.
@@ -326,6 +333,15 @@ const earlierNames=new Map([
 ]);
 function historicalNames(f){
  const p=f.properties,rule=earlierNames.get(p.NAME);
+ // Cliopatria labels the entire union as Moldavia through 1601.
+ // Show summer 1600 only. Approximate 1601 with the next separate outlines.
+ if(p.qid==="Q10957559"&&p.from===1600&&p.to===1601){
+  const name="Union of 1600";
+  return [{...f,properties:{...p,to:1600,ToYear:1600,qid:"union1600",Wikidata:"",
+   NAME:name,Name:name,wp:"Michael the Brave",Wikipedia:"Michael the Brave",earlier:{ro:"Unirea din 1600",en:name}}}];
+ }
+ if(p.from===1602&&["Q389004","Q10957559","Q655621"].includes(p.qid))
+  return [{...f,properties:{...p,from:1601,FromYear:1601}}];
  // Cliopatria assigns the Dacia ID to later Gothia (207–382).
  if(p.NAME==="Gothia"&&p.qid===DACIA){p.qid="Gothia";p.wp="Goths";}
  // The source mesh keeps client Thrace until 50. Its annexation was in AD 46.
@@ -986,7 +1002,7 @@ function fitFeature(f){const geo=f.geometry;const polys=geo.type==="MultiPolygon
  try{const m=svg.node().getBoundingClientRect(),sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.offsetHeight){const st=Math.max(window.innerHeight-sh.offsetHeight-m.top,110);if(st<H){vh=st-20;cy=st/2}}}catch(e){}
  const k=clamp(Math.min(W*.8/Math.max(x1-x0,1),vh*.8/Math.max(y1-y0,1)),1.2,24);const cx=(x0+x1)/2,cyb=(y0+y1)/2;
  svg.transition().duration(750).call(zoom.transform,d3.zoomIdentity.translate(W/2-cx*k,cy-cyb*k).scale(k))}
-function openState(d,ll){cityPin=null;const pr=d.properties,n=pr.NAME;if(!n)return;if(S.layer==="scr"){const h=scrAt(d);if(h&&openRel(h.k))return;return}if(S.layer==="rel"&&S.relMap){const k=relOf(pr);if(k&&openRel(k))return;toast(L.xp.noRel);return}const nRo=pName(pr);S.selState=n;S.sel=null;gSt.selectAll("path").classed("on",x=>x.properties.NAME===n);
+function openState(d,ll){cityPin=null;const pr=d.properties,n=pr.NAME;if(!n)return;if(pr.qid==="union1600"&&S.layer==="state")return openAncient(byAncient.get("union1600"));if(S.layer==="scr"){const h=scrAt(d);if(h&&openRel(h.k))return;return}if(S.layer==="rel"&&S.relMap){const k=relOf(pr);if(k&&openRel(k))return;toast(L.xp.noRel);return}const nRo=pName(pr);S.selState=n;S.sel=null;gSt.selectAll("path").classed("on",x=>x.properties.NAME===n);
  const roT=PRO[pr.qid]&&PRO[pr.qid][1]||null,fake={ten:pr.wp,tro:roT,en:n,ro:nRo};
  showSheet(`<i style="background:${css("--acc")}"></i><span>${L.entity}</span><span style="color:var(--mut)">· ${esc(fmtY(pr.from))} – ${pr.to>=9999?L.today:esc(fmtY(pr.to))}</span>`,nRo,
   `${ll?historyTools():""}${pr.qid===DACIA?`<p class="note">${esc(dacNote(pr.from))}</p>`:""}${pr.MemberOf&&pName({NAME:pr.MemberOf})!==nRo&&pr.MemberOf!==n?`<p class="desc">${L.partOf}: <b>${esc(S.lang==="ro"&&window.roState?window.roState(pr.MemberOf):pr.MemberOf)}</b></p>`:""}<div id="wk"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
@@ -1305,7 +1321,7 @@ function renderRes(){const box=$("#res");
    .slice(0,k==="ev"?25:10).map(([,o])=>relItem(o)).join("");
  };
  const people=new Set(res.filter(([,o])=>o.k==="pp").slice(0,10).map(([,o])=>"Q"+o.q));
- const rl=[],gd=[];if(RULD){const seenP=new Set(people);for(const [pq,L0] of Object.entries(RULD)){for(const x of L0){if(seenP.has(x[2]))continue;if(score(x[3])||score(x[4])){seenP.add(x[2]);rl.push([pq,x])}}if(rl.length>40)break}rl.sort((a,b)=>(norm(a[1][S.lang==="ro"&&a[1][4]?4:3]).startsWith(q)?0:1)-(norm(b[1][S.lang==="ro"&&b[1][4]?4:3]).startsWith(q)?0:1)||(a[1][4]?0:1)-(b[1][4]?0:1))}
+ const rl=[],gd=[];if(RULD){const seenP=new Set(people);for(const [pq,L0] of Object.entries(RULD)){for(const x of L0){if(seenP.has(x[2])||(x[2]==="Q118755"&&byAncient.get("mihai")?.terms.some(t=>t.startsWith(q))))continue;if(score(x[3])||score(x[4])){seenP.add(x[2]);rl.push([pq,x])}}if(rl.length>40)break}rl.sort((a,b)=>(norm(a[1][S.lang==="ro"&&a[1][4]?4:3]).startsWith(q)?0:1)-(norm(b[1][S.lang==="ro"&&b[1][4]?4:3]).startsWith(q)?0:1)||(a[1][4]?0:1)-(b[1][4]?0:1))}
  if(MYTHD)for(const c of MYTHD){for(const n of c.n){if(norm(n[1]).includes(q)||(n[2]&&norm(n[2]).includes(q)))gd.push([c,n])}}
  gd.sort((a,b)=>b[1][6]-a[1][6]);
  const rh=rl.slice(0,5).map(([pq,x])=>`<button class="ri" data-rl="${pq}|${x[0]}|${x[2]}"><i style="background:${css("--acc")}"></i><span>♔ ${esc(S.lang==="ro"&&x[4]?x[4]:x[3])}</span><em>${esc(fmtY(x[0])+(x[1]!=null&&x[1]!==x[0]?" – "+fmtY(x[1]):""))}</em></button>`).join(""),
@@ -1313,7 +1329,7 @@ function renderRes(){const box=$("#res");
  const shownStates=new Set(res.filter(([,o])=>o.k==="sp").slice(0,10).map(([,o])=>norm(nm(o))));
  const current=[...states].filter(([id,n])=>!shownStates.has(norm(n))&&
   !(ancient.length&&["Odrysian Kingdom","Thracian Kingdom"].includes(id))).slice(0,5).map(([id,name])=>row("st",id,name,fmtY(snapY))).join("");
- const extra=ancientResults(q),primary=["dacia","burebista","decebal","decebalus"].includes(q);
+ const extra=ancientResults(q),primary=["mihai","mihai viteazul","michael the brave","dacia","burebista","decebal","decebalus"].includes(q);
  box.innerHTML=jump+(primary?"":extra)+group(RX().t,routes)+group(localText("Orașe","Cities"),places)+
   group(localText("Personalități","People"),matches("pp")+rh)+
   group(localText("State și perioade","States and periods"),current+matches("sp"))+

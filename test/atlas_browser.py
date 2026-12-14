@@ -217,6 +217,35 @@ def regional(browser, url):
             loc("#shBody [data-ancient=cosmin]").click()
             expect(loc("#yr")).to_have_text("1497")
         loc("#shClose").click()
+    loc("#bModern").click()
+    expect(loc("path.modern")).to_be_visible()
+    assert loc("path.modern").evaluate(r"p => /\.\d{3}/.test(p.getAttribute('d'))")
+    loc("#bModern").click()
+    expect(loc("path.modern")).to_be_hidden()
+    for year, keys in [("1599", ["Q389004","Q10957559","Q655621"]),
+                       ("1600", ["union1600"]), ("1601", ["Q389004","Q10957559","Q655621"])]:
+        loc("#bSearch").click()
+        loc("#q").fill(year)
+        loc(f"[data-year='{year}']").click()
+        expect(loc("#snap b")).to_have_text(year)
+        page.wait_for_function("""keys => {
+            const found = [...document.querySelectorAll('#map .lay:last-child path.st')]
+              .map(p => p.__data__.properties.qid)
+              .filter(id => ['union1600','Q389004','Q10957559','Q655621'].includes(id));
+            return found.length === keys.length && keys.every(k=>found.includes(k));
+        }""", arg=keys)
+    loc("#bSearch").click()
+    loc("#q").fill("Mihai Viteazul")
+    loc("#res [data-ancient=mihai]").click()
+    expect(loc("#shTitle")).to_have_text("Mihai Viteazul")
+    for key, year in [("selim","1599"),("union1600","1600"),("miras","1600"),
+                      ("gurus","1601"),("mihai","1600"),("union1600","1600"),
+                      ("union1859","1859"),("cuza","1859")]:
+        loc(f"#shBody [data-ancient={key}]").click()
+        expect(loc("#yr")).to_have_text(year)
+        expect(loc(f".ant[data-ancient={key}]")).to_be_visible()
+    expect(loc("#shBody [data-id=s958291]")).to_be_visible()
+    loc("#shClose").click()
     assert not errors, errors
     context.close()
     print("Regional search and links OK")
@@ -262,6 +291,7 @@ def dacia(browser, url):
                               ("Slavi", "slav", "Slavi"),
                               ("Valahia", "wall", "Formarea Țării Românești"),
                               ("Moldova", "mold", "Formarea Moldovei"),
+                              ("Michael the Brave", "mihai", "Mihai Viteazul"),
                               ("Sasi", "sax", "Sași"), ("Cumani", "cumans", "Cumani"),
                               ("Magyars", "mag", "Maghiari"), ("geti", "get", "Geți")]:
         loc("#bSearch").click()
