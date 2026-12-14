@@ -157,12 +157,52 @@ def smoke(browser, url, width, height):
     print(width, height, "OK")
 
 
+def dacia(browser, url):
+    # Simulate fresh upstream data without the editorial additions.
+    context = browser.new_context(viewport={"width": 412, "height": 915}, locale="ro-RO",
+                                  is_mobile=True, has_touch=True, service_workers="block")
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.add_init_script("localStorage.setItem('ch_intro','1')")
+    page.route("https://**", lambda route: route.abort())
+    page.route("**/data/rulers.json*", lambda route: route.fulfill(json={}))
+    page.route("**/data/rulers_names.json*", lambda route: route.fulfill(json={}))
+    page.route("**/data/core.json", lambda route: route.fulfill(
+        json={"gen": "refresh", "events": [], "spans": [], "people": [], "cities": []}))
+    page.goto(url)
+    loc = page.locator
+    expect(loc("#map path.st").first).to_be_attached()
+    for name, key, year in [("Dacia", "data-id=s173082", "50 î.Hr."),
+                            ("Burebista", "data-rl$=Q309869", "82 î.Hr."),
+                            ("Decebal", "data-rl$=Q28928", "87")]:
+        loc("#bSearch").click()
+        loc("#q").fill(name)
+        loc(f"#res [{key}]").click()
+        expect(loc("#shTitle")).to_have_text(name)
+        expect(loc("#yr")).to_have_text(year)
+        page.wait_for_function("""() => [...document.querySelectorAll('#map .lay:last-child path.st')]
+            .some(p => p.__data__.properties.NAME === 'Dacia' && p.getAttribute('d'))""")
+        if name == "Dacia":
+            expect(loc("#rl .rl")).to_have_count(2)
+            loc("#rl .rl").last.click()
+            expect(loc("#shTitle")).to_have_text("Decebal")
+        else:
+            expect(loc(".rcard").filter(has_text=name)).to_be_visible()
+            expect(loc("#shBody .desc").first).to_contain_text(name)
+        loc("#shClose").click()
+    assert not errors, errors
+    context.close()
+    print("Dacia after refresh OK")
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[1]
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Static, directory=str(root))) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+            dacia(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
             for viewport in [(344, 760), (412, 915), (820, 850), (1366, 768)]:
                 smoke(browser, f"http://127.0.0.1:{server.server_port}/atlas/", *viewport)
             browser.close()
