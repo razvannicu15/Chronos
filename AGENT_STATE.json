@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 70,
+  "revision": 71,
   "active": [
     {
       "id": "continuity-test",
@@ -14,22 +14,6 @@
       "status": "review",
       "updated_at": "2026-12-10T18:01:16.000Z",
       "pr": 3
-    },
-    {
-      "id": "carpathians-1500",
-      "agent": "chatgpt",
-      "branch": "agent/chatgpt/carpathians-1500",
-      "base_sha": "dd2173d35dbde2b1a959ee0c4b1ba658fac2c762",
-      "scope": [
-        "atlas/app.js",
-        "atlas/data/antiquity.js",
-        "test/atlas_browser.py",
-        "test/atlas_history.js"
-      ],
-      "goal": "Eastern Europe 1000–1500 and formation of the Romanian medieval states on existing atlas",
-      "status": "review",
-      "updated_at": "2026-12-14T19:21:48Z",
-      "pr": 17
     }
   ],
   "integration": null
