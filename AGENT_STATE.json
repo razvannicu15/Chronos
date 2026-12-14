@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 62,
+  "revision": 63,
   "active": [
     {
       "id": "continuity-test",
@@ -25,9 +25,9 @@
         "test/atlas_browser.py"
       ],
       "goal": "Default existing peoples switch to off; preserve explicit preferences",
-      "status": "working",
-      "updated_at": "2026-12-14T10:00:28Z",
-      "pr": null
+      "status": "review",
+      "updated_at": "2026-12-14T10:01:06Z",
+      "pr": 15
     }
   ],
   "integration": null
