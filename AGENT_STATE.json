@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 54,
+  "revision": 55,
   "active": [
     {
       "id": "continuity-test",
@@ -14,6 +14,20 @@
       "status": "review",
       "updated_at": "2026-12-10T18:01:16.000Z",
       "pr": 3
+    },
+    {
+      "id": "dacia-atlas",
+      "agent": "chatgpt",
+      "branch": "agent/chatgpt/dacia-atlas",
+      "base_sha": "3cdd232bb2b7a12d966095fc6cd5564550334f7f",
+      "scope": [
+        "atlas/app.js",
+        "test/atlas_browser.py"
+      ],
+      "goal": "Persistent Dacia map and rulers in existing atlas, no route",
+      "status": "working",
+      "updated_at": "2026-12-14T09:16:59Z",
+      "pr": null
     }
   ],
   "integration": null
