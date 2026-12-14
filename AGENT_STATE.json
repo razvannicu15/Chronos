@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 64,
+  "revision": 65,
   "active": [
     {
       "id": "continuity-test",
@@ -14,26 +14,7 @@
       "status": "review",
       "updated_at": "2026-12-10T18:01:16.000Z",
       "pr": 3
-    },
-    {
-      "id": "peoples-default",
-      "agent": "chatgpt",
-      "branch": "agent/chatgpt/peoples-default",
-      "base_sha": "eb2138f3929d5e436fb166ae6654f55ccc31bcf9",
-      "scope": [
-        "atlas/app.js",
-        "test/atlas_browser.py"
-      ],
-      "goal": "Default existing peoples switch to off; preserve explicit preferences",
-      "status": "review",
-      "updated_at": "2026-12-14T10:07:11Z",
-      "pr": 15
     }
   ],
-  "integration": {
-    "id": "peoples-default",
-    "agent": "chatgpt",
-    "pr": 15,
-    "updated_at": "2026-12-14T10:07:11Z"
-  }
+  "integration": null
 }
