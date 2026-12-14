@@ -129,9 +129,9 @@ window.antiquity=(()=>{
  area("hun","Huni","Huns",410,454,445,[20.1,47.2],[[17.8,46],[18,47.8],[21,48.5],[22.8,47.5],[21.5,45],[19.1,45]],
  "În secolul al V-lea, câmpia dintre Dunăre și Tisa a devenit un centru al puterii hunilor. După moartea lui Attila în 453, alianța de popoare condusă de el s-a destrămat.",
  "In the fifth century the plain between the Danube and Tisza became a centre of Hunnic power. The confederation broke up after Attila died in 453.",["hunii","huni în Panonia"]);
- area("slav","Slavi la Dunărea de Jos","Slavs on the Lower Danube",520,700,580,[26,44.9],[[23,44.4],[24.6,45.6],[27.5,46],[28.6,45.2],[27,44],[24.5,43.8]],
+ area("slav","Slavi","Slavs",520,700,580,[26,44.9],[[23,44.4],[24.6,45.6],[27.5,46],[28.6,45.2],[27,44],[24.5,43.8]],
  "Autorii bizantini din secolul al VI-lea folosesc numele de sclavini și anți pentru grupuri de la nord de Dunăre. Unele comunități s-au stabilit la sud de fluviu. Numele din izvoare nu identifică precis fiecare așezare.",
- "Sixth-century Byzantine writers used the names Sclaveni and Antes for groups north of the Danube. Some communities settled south of the river. These names cannot be assigned securely to individual settlements.",["slavi","slavii","sclavini","sclaveni","anți","antes","slavs"]);
+ "Sixth-century Byzantine writers used the names Sclaveni and Antes for groups north of the Danube. Some communities settled south of the river. These names cannot be assigned securely to individual settlements.",["Slavi la Dunărea de Jos","slavii","sclavini","sclaveni","anți","antes","Slavs on the Lower Danube"]);
  area("avar","Avari","Avars",568,805,650,[19.6,46.6],[[16.8,46],[17.7,48],[20.7,48.2],[22.4,47.3],[21.3,45.1],[18.7,45.3]],
  "După înfrângerea gepizilor și plecarea longobarzilor în Italia, avarii și-au stabilit centrul puterii în bazinul carpatic. În cimitirele din câmpia Tisei, arheologii au identificat familii care au trăit acolo timp de mai multe generații.",
  "After the defeat of the Gepids and the departure of the Lombards for Italy, the Avars established their power in the Carpathian Basin. Burials on the Tisza plain reveal families who lived there for generations.",["avarii","avari panonici"]);

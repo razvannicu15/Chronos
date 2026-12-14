@@ -158,7 +158,7 @@ def smoke(browser, url, width, height):
 
 
 def regional(browser, url):
-    context = browser.new_context(viewport={"width": 390, "height": 844},
+    context = browser.new_context(viewport={"width": 344, "height": 760},
                                   is_mobile=True, has_touch=True, service_workers="block")
     page = context.new_page()
     page.set_default_timeout(10000)
@@ -183,6 +183,7 @@ def regional(browser, url):
             loc("#res [data-ancient]").first.click()
         loc("#shClose").click()
     for query, key, target in [("huni", "hun", "p36724"), ("avari", "avar", "s28411"),
+                               ("Slavs", "slav", "e805050"),
                                ("Pliska", "pliska", "e403416"), ("pecenegi", "pec", "s1108445")]:
         loc("#bSearch").click()
         loc("#q").fill(query)
@@ -235,7 +236,7 @@ def dacia(browser, url):
     for query, key, title in [("traci", "thr", "Traci"), ("daci", "dac", "Daci"),
                               ("Regatul Odris", "odris", "Regatul Odris"),
                               ("Tomis", "tom", "Tomis"), ("Dacia romana", "rom", "Dacia romană"),
-                              ("Slavi", "slav", "Slavi la Dunărea de Jos"),
+                              ("Slavi", "slav", "Slavi"),
                               ("Magyars", "mag", "Maghiari"), ("geti", "get", "Geți")]:
         loc("#bSearch").click()
         loc("#q").fill(query)
