@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 74,
+  "revision": 75,
   "active": [
     {
       "id": "continuity-test",
@@ -14,6 +14,22 @@
       "status": "review",
       "updated_at": "2026-12-10T18:01:16.000Z",
       "pr": 3
+    },
+    {
+      "id": "rulers-ro",
+      "agent": "chatgpt",
+      "branch": "agent/chatgpt/rulers-ro",
+      "base_sha": "9ec31f27dd6ea141e7bc5f83b11c2efcacb8af13",
+      "scope": [
+        "atlas/ro_names.js",
+        "atlas/app.js",
+        "test/atlas_browser.py",
+        "test/atlas_history.js"
+      ],
+      "goal": "Romanian ruler names across map, search and sheets",
+      "status": "working",
+      "updated_at": "2026-12-14T19:59:44Z",
+      "pr": null
     }
   ],
   "integration": null
