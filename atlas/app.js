@@ -209,10 +209,21 @@ for(const a of ancient){
 }
 const isCurrent=(a,y)=>a.start!=null?y>=a.start&&y<=a.end:y===a.year;
 const ancientPeriod=a=>a.period?localText(a.period,a.periodEn):a.kind==="realm"?fmtY(a.start)+" – "+fmtY(a.end):"";
-const ancientLabel=a=>a.kind==="site"||a.kind==="person"||a.kind==="event"||a.kind==="belief"?nm(a):nm(a).toLocaleUpperCase(S.lang);
+const shortMedieval={
+ voiv:["Voievodatul Transilvaniei","Transylvania"],ioaniti:["Diploma ioaniților","Hospitaller charter"],
+ stefan:["Ștefan cel Mare","Stephen the Great"],iancu:["Iancu de Hunedoara","John Hunyadi"],
+ cosmin:["Codrii Cosminului","Cosmin Forest"],liov:["Privilegiul din 1408","Charter of 1408"],
+ mircea:["Mircea cel Bătrân","Mircea the Elder"],suceava:["Cetatea Sucevei","Suceava Fortress"]
+};
+const ancientLabel=a=>shortMedieval[a.id]?localText(...shortMedieval[a.id]):a.kind==="site"||a.kind==="person"||a.kind==="event"||a.kind==="belief"?nm(a):nm(a).toLocaleUpperCase(S.lang);
 const ancientRow=a=>`<button class="ri" data-ancient="${a.id}"><span>${esc(nm(a))}</span><em>${esc(ancientPeriod(a))}</em></button>`;
 // Cross-links into existing records. An optional import may lack a target.
 const atlasLinks={
+ cenad:["s171150"],voiv:["s171150","e4301654","e690291"],cumans:["e153702","e705874","s79965"],
+ halych:["s1108445","s577867","s49683"],ioaniti:["e4301654","s171150"],
+ wall:["e1076246"],mircea:["e2237751","e212220"],targ:["p43715","e2022139"],
+ dob:["s420759","s12560"],mold:["e954356","s79965"],liov:["s1649871"],
+ iancu:["e32832","e698706","e244980"],stefan:["e1073358"],cosmin:["s1649871"],
  dac:["p1425"],tr1:["p1425"],tr2:["p1425"],rom:["p1425"],got:["s1366196"],
  hun:["p36724","e841211"],gep:["e841211"],avar:["s28411"],slav:["e805050","s193152"],
  bul:["s203817","e903378","e602880"],aspar:["e903378"],pliska:["e403416"],
@@ -226,7 +237,7 @@ function relatedAncient(id){
 }
 function drawAncient(y,k,boxes){
  const focus=S.sel?.ancient;
- const enabled=S.layer==="state"&&!RT&&S.view==="atlas"&&y>=-700&&y<=1000;
+ const enabled=S.layer==="state"&&!RT&&S.view==="atlas"&&y>=-700&&y<=1500;
  const active=enabled?ancient.filter(a=>isCurrent(a,y)&&(a===focus||
   (S.peoples&&k>=2&&(a.shape||(a.kind==="site"&&S.cities&&k>=7)||(a.kind==="event"&&k>=5))))):[];
  active.sort((a,b)=>Number(b===focus)-Number(a===focus)||Number(b.kind==="event")-Number(a.kind==="event"));
@@ -266,6 +277,7 @@ async function openAncient(a){
  if(S.layer!=="state")await setLayer("state");
  closeSheet();setView("atlas",true);
  const year=isCurrent(a,yKey())?yKey():a.year;
+ d3.select(document.documentElement).interrupt("time");
  setT(year+.5);S.sel={ancient:a};WHO_LL=a.ll;
  const head=[a.kind==="site"&&a.year>476?localText("Locuri medievale","Medieval sites"):localText(...ancientTitles[a.kind]),ancientPeriod(a)].filter(Boolean).join(" · ");
  const note=a.shape?localText("Arie aproximativă","Approximate area"):
@@ -590,12 +602,14 @@ function placeUI(){if(!W)return;drawRT();
  for(const v of rest){const key=Math.round(v.x/30)+":"+Math.round(v.y/30);const c=cells.get(key);if(c){c.n++;continue}const o={...v,n:1};cells.set(key,o);dots.push(o)}
  for(const c of cards)boxes.push([c.x-7,c.y-7,c.x+7,c.y+7]);
  /* 5. state */
+ // Reserve the selected map label before fitting nearby ruler cards.
+ if(S.sel?.ancient)drawAncient(y,k,boxes);
  /* carduri conducători, la capitală */
  const rcards=[];if(S.rulOn&&S.layer==="state"&&RULD&&RMETA&&S.view!=="feed"){const yy=yKey(),kz=Math.max(0,Math.log2(k/1.5)),maxR=Math.min(9,Math.round((phone?3:5)+kz*(phone?1:1.5)));const RW=phone?132:156,RH=phone?38:42;
   const rord=labC.map(Lb=>{const q=scr(Lb.c);const d=q?Math.hypot(q[0]-W/2,q[1]-H/2)/Math.hypot(W/2,H/2):2;return[Lb,Math.sqrt(Lb.a)*Math.max(.05,1.2-d)]}).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);
   for(const Lb of rord){if(rcards.length>=maxR)break;let L0=RULD[Lb.q],cps=RMETA.cap[Lb.q],cp=null;if(L0&&cps&&cps.length)cp=capAt(cps,yy);else if(L0)cp=Lb.c;else{const of=officeFor(Lb.f,yy);if(!of)continue;L0=of.o.l;cp=of.ll}let r=null;for(const x of L0)if(x[0]<=yy&&(x[1]==null?(x===L0[L0.length-1]||x[0]>=yy-1):yy<x[1]+(x[1]===x[0]||x===dacKings[0]?1:0)))r=x;if(!r||rcards.some(c=>c.r[2]===r[2]))continue;
    let p=scr(cp);if(p&&(p[0]<0||p[0]>W||p[1]<54||p[1]>H)){const q=scr(Lb.c);if(q&&q[0]>40&&q[0]<W-40&&q[1]>90&&q[1]<H-40){p=q;cp=Lb.c}}if(!p||p[0]<0||p[0]>W||p[1]<54||p[1]>H)continue;let placed=null;
-   for(const bx of [boxes,boxes.slice(0,3).concat(rcards.map(c=>c.b))]){for(const dist of [26,56,90,125]){for(const [dx,dy] of dirs){const cx=p[0]+dx*dist,cy=p[1]+dy*dist*.8;const l=dx>0?cx:dx<0?cx-RW:cx-RW/2,t=dy>0?cy:dy<0?cy-RH:cy-RH/2;const b=[l-4,t-4,l+RW+4,t+RH+4];
+   for(const bx of S.sel?.ancient?[boxes]:[boxes,boxes.slice(0,3).concat(rcards.map(c=>c.b))]){for(const dist of [26,56,90,125]){for(const [dx,dy] of dirs){const cx=p[0]+dx*dist,cy=p[1]+dy*dist*.8;const l=dx>0?cx:dx<0?cx-RW:cx-RW/2,t=dy>0?cy:dy<0?cy-RH:cy-RH/2;const b=[l-4,t-4,l+RW+4,t+RH+4];
      if(l<4||t<54||l+RW>W-4||t+RH>H-4||hit(b,bx))continue;placed={l,t,b};break}if(placed)break}if(placed)break}
    if(placed){boxes.push(placed.b);boxes.push([p[0]-6,p[1]-6,p[0]+6,p[1]+6]);rcards.push({r,Lb,p,p0:cp,...placed})}}}
  const rkeep=new Set(),rbox=$("#cards");
@@ -617,7 +631,6 @@ function placeUI(){if(!W)return;drawRT();
     el.onclick=()=>{XS.page="mythT";XS.arg=o.c.id;XS.from="map";setView("explore")};$("#cards").appendChild(el);cardEls.set(id,el)}
    el.style.width=MW+"px";el.style.transform=`translate(${placed.l}px,${placed.t}px)`;el.classList.toggle("out",!o.inE)}}
  for(const [id,el] of cardEls)if(id.startsWith("mc:")&&!mkeep.has(id)){el.remove();cardEls.delete(id)}
- if(S.sel?.ancient)drawAncient(y,k,boxes);
  const stOut=[];for(const Lb of labC){if(stOut.length>(phone?(evOn?28:45):(evOn?60:90)))break;const ap=Lb.a*k*k;if(ap<700)continue;const p=scr(Lb.c);if(!p)continue;
   const fs=clamp(Math.sqrt(ap)*.06,11,phone?19:23),sp=fs*(ap>40000?.36:.16),fitW=Math.max(Lb.len*k*2.5,84);let lines=[Lb.n],wd=Lb.n.length*(fs*.7+sp),hh=fs*1.25;
   if(wd>fitW&&ap<30000){const w=Lb.n.split(" ");if(w.length<2)continue;let best=null;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(" "),b=w.slice(i).join(" "),m=Math.max(a.length,b.length);if(!best||m<best[2])best=[a,b,m]}
@@ -979,7 +992,7 @@ function openState(d,ll){cityPin=null;const pr=d.properties,n=pr.NAME;if(!n)retu
   `${ll?historyTools():""}${pr.qid===DACIA?`<p class="note">${esc(dacNote(pr.from))}</p>`:""}${pr.MemberOf&&pName({NAME:pr.MemberOf})!==nRo&&pr.MemberOf!==n?`<p class="desc">${L.partOf}: <b>${esc(S.lang==="ro"&&window.roState?window.roState(pr.MemberOf):pr.MemberOf)}</b></p>`:""}<div id="wk"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
   <div class="acts"><a class="act" data-ext href="${esc(`https://en.wikipedia.org/wiki/${encodeURIComponent(pr.wp.replace(/ /g,"_"))}`)}">${ICO(IC.ext)}Wikipedia</a><a class="act" data-ext href="${esc(roT?`https://ro.wikipedia.org/wiki/${encodeURIComponent(roT.replace(/ /g,"_"))}`:`https://ro.wikipedia.org/w/index.php?search=${encodeURIComponent(nRo)}`)}">${ICO(IC.ext)}Wiki RO</a><button class="act" data-a="close">${ICO(IC.x)}OK</button></div>
 
-  <div id="rl"></div>${relatedAncient(({Q173082:"dac",Q870517:"odris",Q104834466:"client"})[pr.qid])}<p class="note">${pr.qid===DACIA?`<a data-ext href="https://cetati-dacice.ro/ro/unesco">${localText("Cetățile dacice din Munții Orăștiei","Dacian Fortresses of the Orăștie Mountains")}</a> · UNESCO`:L.stateNote}</p>`);WHO_LL=ll;S.fitF=d;fitFeature(d);loadRulers(pr);
+  <div id="rl"></div>${relatedAncient(({Q173082:"dac",Q870517:"odris",Q104834466:"client",Q389004:"wall",Q10957559:"mold",Q542165:"dob"})[pr.qid])}<p class="note">${pr.qid===DACIA?`<a data-ext href="https://cetati-dacice.ro/ro/unesco">${localText("Cetățile dacice din Munții Orăștiei","Dacian Fortresses of the Orăștie Mountains")}</a> · UNESCO`:L.stateNote}</p>`);WHO_LL=ll;S.fitF=d;fitFeature(d);loadRulers(pr);
  S.sel=fake;wikiSummary(fake).then(w=>{const b=document.getElementById("wk");if(!b||S.sel!==fake)return;const en=w&&w.lang==="en"&&S.lang==="ro";b.innerHTML=w&&w.text?`${w.img?`<img class="hero" alt="" src="${esc(imgURL(w.img))}" onerror="this.remove()">`:""}<p class="desc" id="wkT">${esc(w.text)}</p><p class="src" id="wkS">${en?(canTr()?L.translating:L.fromWikiEn+" · EN"):"Wikipedia "+w.lang.toUpperCase()}</p>`:"";if(en&&w.text&&canTr())trText(w.text).then(t=>{if(S.sel!==fake||!document.getElementById("wkT"))return;if(t){$("#wkT").textContent=t;$("#wkS").textContent=L.translated+" · Wikipedia EN"}else $("#wkS").textContent=L.trWait.replace(/:$/,"")+"."})});schedule()}
 $("#shBody").onclick=e=>{
  const ancientButton=e.target.closest("[data-ancient]");
@@ -1280,7 +1293,7 @@ function renderRes(){const box=$("#res");
   return {c,alias,s:alias?score(alias[0]):base};
  }).filter(x=>x.s).sort((a,b)=>b.s-a.s||b.c.links-a.c.links).slice(0,6)
  .map(({c,alias})=>row("city",c.q,nm(c),alias?alias[0]:"")).join("");
- const res=[];for(const o of EV){const s=sc(o);if(s)res.push([s,o])}for(const o of SP){const s=sc(o);if(s||(q==="daci"&&o.q===173082))res.push([s+.5,o])}for(const o of PP){const s=sc(o);if(s)res.push([s+.4,o])}
+ const res=[];for(const o of EV){const s=sc(o);if(s)res.push([s,o])}for(const o of SP){const s=sc(o);if(s||(q==="daci"&&o.q===173082)||(q==="transilvania"&&o.q===655621))res.push([s+.5,o])}for(const o of PP){const s=sc(o);if(s)res.push([s+.4,o])}
  res.sort((a,b)=>b[0]-a[0]||b[1].links-a[1].links);
  const states=new Map();
  for(const {properties:p} of feats){
@@ -1653,6 +1666,9 @@ async function offlineAll(){if(OFF.busy)return;OFF.ok=0;ls.set("offline",0);let 
  const [core,man,ph,lnd]=await Promise.all([fetch("data/core.json").then(r=>r.json()),fetch("data/manifest.json").then(r=>r.json()).catch(()=>null),fetch("data/physical.json").then(r=>r.json()).catch(()=>null),fetch("maps/land.json").then(r=>r.json()).catch(()=>null)]);
  GEN=core.gen||"";PK.man=man;
  SP=core.spans.filter(a=>!dacAreas.length||Number(a[0])!==173082).map(mkSp);
+ // The imported period sometimes joins the medieval voivodeship to the later principality.
+ const principality=SP.find(a=>a.q===655621);
+ if(principality?.s===1111&&principality.e===1711&&byAncient.has("voiv"))principality.s=1570;
  const odris=SP.find(a=>a.q===870517);
  if(odris&&byAncient.has("odris"))Object.assign(odris,{s:-450,e:-338,ro:"Regatul Odris",en:"Odrysian Kingdom"});
  if(dacAreas.length)SP.push(mkSp([173082,-82,106,"pol","pol","Dacia","Dacia","Regatul dac","Dacia","Dacia",59,"Sarmizegetusa Regia 2011 2.jpg"]));PP=core.people.map(mkPp);CT=core.cities.map(mkCt).sort((a,b)=>b.links-a.links);
