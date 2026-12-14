@@ -602,12 +602,14 @@ function placeUI(){if(!W)return;drawRT();
  for(const v of rest){const key=Math.round(v.x/30)+":"+Math.round(v.y/30);const c=cells.get(key);if(c){c.n++;continue}const o={...v,n:1};cells.set(key,o);dots.push(o)}
  for(const c of cards)boxes.push([c.x-7,c.y-7,c.x+7,c.y+7]);
  /* 5. state */
+ // Reserve the selected map label before fitting nearby ruler cards.
+ if(S.sel?.ancient)drawAncient(y,k,boxes);
  /* carduri conducători, la capitală */
  const rcards=[];if(S.rulOn&&S.layer==="state"&&RULD&&RMETA&&S.view!=="feed"){const yy=yKey(),kz=Math.max(0,Math.log2(k/1.5)),maxR=Math.min(9,Math.round((phone?3:5)+kz*(phone?1:1.5)));const RW=phone?132:156,RH=phone?38:42;
   const rord=labC.map(Lb=>{const q=scr(Lb.c);const d=q?Math.hypot(q[0]-W/2,q[1]-H/2)/Math.hypot(W/2,H/2):2;return[Lb,Math.sqrt(Lb.a)*Math.max(.05,1.2-d)]}).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);
   for(const Lb of rord){if(rcards.length>=maxR)break;let L0=RULD[Lb.q],cps=RMETA.cap[Lb.q],cp=null;if(L0&&cps&&cps.length)cp=capAt(cps,yy);else if(L0)cp=Lb.c;else{const of=officeFor(Lb.f,yy);if(!of)continue;L0=of.o.l;cp=of.ll}let r=null;for(const x of L0)if(x[0]<=yy&&(x[1]==null?(x===L0[L0.length-1]||x[0]>=yy-1):yy<x[1]+(x[1]===x[0]||x===dacKings[0]?1:0)))r=x;if(!r||rcards.some(c=>c.r[2]===r[2]))continue;
    let p=scr(cp);if(p&&(p[0]<0||p[0]>W||p[1]<54||p[1]>H)){const q=scr(Lb.c);if(q&&q[0]>40&&q[0]<W-40&&q[1]>90&&q[1]<H-40){p=q;cp=Lb.c}}if(!p||p[0]<0||p[0]>W||p[1]<54||p[1]>H)continue;let placed=null;
-   for(const bx of [boxes,boxes.slice(0,3).concat(rcards.map(c=>c.b))]){for(const dist of [26,56,90,125]){for(const [dx,dy] of dirs){const cx=p[0]+dx*dist,cy=p[1]+dy*dist*.8;const l=dx>0?cx:dx<0?cx-RW:cx-RW/2,t=dy>0?cy:dy<0?cy-RH:cy-RH/2;const b=[l-4,t-4,l+RW+4,t+RH+4];
+   for(const bx of S.sel?.ancient?[boxes]:[boxes,boxes.slice(0,3).concat(rcards.map(c=>c.b))]){for(const dist of [26,56,90,125]){for(const [dx,dy] of dirs){const cx=p[0]+dx*dist,cy=p[1]+dy*dist*.8;const l=dx>0?cx:dx<0?cx-RW:cx-RW/2,t=dy>0?cy:dy<0?cy-RH:cy-RH/2;const b=[l-4,t-4,l+RW+4,t+RH+4];
      if(l<4||t<54||l+RW>W-4||t+RH>H-4||hit(b,bx))continue;placed={l,t,b};break}if(placed)break}if(placed)break}
    if(placed){boxes.push(placed.b);boxes.push([p[0]-6,p[1]-6,p[0]+6,p[1]+6]);rcards.push({r,Lb,p,p0:cp,...placed})}}}
  const rkeep=new Set(),rbox=$("#cards");
@@ -629,7 +631,6 @@ function placeUI(){if(!W)return;drawRT();
     el.onclick=()=>{XS.page="mythT";XS.arg=o.c.id;XS.from="map";setView("explore")};$("#cards").appendChild(el);cardEls.set(id,el)}
    el.style.width=MW+"px";el.style.transform=`translate(${placed.l}px,${placed.t}px)`;el.classList.toggle("out",!o.inE)}}
  for(const [id,el] of cardEls)if(id.startsWith("mc:")&&!mkeep.has(id)){el.remove();cardEls.delete(id)}
- if(S.sel?.ancient)drawAncient(y,k,boxes);
  const stOut=[];for(const Lb of labC){if(stOut.length>(phone?(evOn?28:45):(evOn?60:90)))break;const ap=Lb.a*k*k;if(ap<700)continue;const p=scr(Lb.c);if(!p)continue;
   const fs=clamp(Math.sqrt(ap)*.06,11,phone?19:23),sp=fs*(ap>40000?.36:.16),fitW=Math.max(Lb.len*k*2.5,84);let lines=[Lb.n],wd=Lb.n.length*(fs*.7+sp),hh=fs*1.25;
   if(wd>fitW&&ap<30000){const w=Lb.n.split(" ");if(w.length<2)continue;let best=null;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(" "),b=w.slice(i).join(" "),m=Math.max(a.length,b.length);if(!best||m<best[2])best=[a,b,m]}
