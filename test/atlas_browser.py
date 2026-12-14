@@ -194,6 +194,29 @@ def regional(browser, url):
             loc("#shBody [data-ancient=hon]").click()
             expect(loc("#yr")).to_have_text("895")
         loc("#shClose").click()
+    for query, key, year, target in [
+        ("Transilvania", "voiv", "1176", "s171150"),
+        ("Tara Romaneasca", "wall", "1330", "e1076246"),
+        ("Bogdan I", "mold", "1365", "e954356"),
+        ("Dobrogea", "dob", "1370", "s420759"),
+        ("Stefan cel Mare", "stefan", "1475", "e1073358"),
+    ]:
+        loc("#bSearch").click()
+        loc("#q").fill(query)
+        if key == "voiv":
+            expect(loc("#res [data-id=s655621]")).to_contain_text("1570")
+        loc(f"#res [data-ancient={key}]").click()
+        expect(loc("#yr")).to_have_text(year)
+        expect(loc(f".ant[data-ancient={key}]")).to_be_visible()
+        expect(loc(f"#shBody [data-id={target}]")).to_be_visible()
+        if key == "wall":
+            loc("#shBody [data-ancient=ioaniti]").click()
+            expect(loc("#yr")).to_have_text("1247")
+            expect(loc("#shBody .desc").first).to_contain_text("Litovoi")
+        if key == "stefan":
+            loc("#shBody [data-ancient=cosmin]").click()
+            expect(loc("#yr")).to_have_text("1497")
+        loc("#shClose").click()
     assert not errors, errors
     context.close()
     print("Regional search and links OK")
@@ -237,6 +260,9 @@ def dacia(browser, url):
                               ("Regatul Odris", "odris", "Regatul Odris"),
                               ("Tomis", "tom", "Tomis"), ("Dacia romana", "rom", "Dacia romană"),
                               ("Slavi", "slav", "Slavi"),
+                              ("Valahia", "wall", "Formarea Țării Românești"),
+                              ("Moldova", "mold", "Formarea Moldovei"),
+                              ("Sasi", "sax", "Sași"), ("Cumani", "cumans", "Cumani"),
                               ("Magyars", "mag", "Maghiari"), ("geti", "get", "Geți")]:
         loc("#bSearch").click()
         loc("#q").fill(query)

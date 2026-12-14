@@ -209,10 +209,21 @@ for(const a of ancient){
 }
 const isCurrent=(a,y)=>a.start!=null?y>=a.start&&y<=a.end:y===a.year;
 const ancientPeriod=a=>a.period?localText(a.period,a.periodEn):a.kind==="realm"?fmtY(a.start)+" – "+fmtY(a.end):"";
-const ancientLabel=a=>a.kind==="site"||a.kind==="person"||a.kind==="event"||a.kind==="belief"?nm(a):nm(a).toLocaleUpperCase(S.lang);
+const shortMedieval={
+ voiv:["Voievodatul Transilvaniei","Transylvania"],ioaniti:["Diploma ioaniților","Hospitaller charter"],
+ stefan:["Ștefan cel Mare","Stephen the Great"],iancu:["Iancu de Hunedoara","John Hunyadi"],
+ cosmin:["Codrii Cosminului","Cosmin Forest"],liov:["Privilegiul din 1408","Charter of 1408"],
+ mircea:["Mircea cel Bătrân","Mircea the Elder"],suceava:["Cetatea Sucevei","Suceava Fortress"]
+};
+const ancientLabel=a=>shortMedieval[a.id]?localText(...shortMedieval[a.id]):a.kind==="site"||a.kind==="person"||a.kind==="event"||a.kind==="belief"?nm(a):nm(a).toLocaleUpperCase(S.lang);
 const ancientRow=a=>`<button class="ri" data-ancient="${a.id}"><span>${esc(nm(a))}</span><em>${esc(ancientPeriod(a))}</em></button>`;
 // Cross-links into existing records. An optional import may lack a target.
 const atlasLinks={
+ cenad:["s171150"],voiv:["s171150","e4301654","e690291"],cumans:["e153702","e705874","s79965"],
+ halych:["s1108445","s577867","s49683"],ioaniti:["e4301654","s171150"],
+ wall:["e1076246"],mircea:["e2237751","e212220"],targ:["p43715","e2022139"],
+ dob:["s420759","s12560"],mold:["e954356","s79965"],liov:["s1649871"],
+ iancu:["e32832","e698706","e244980"],stefan:["e1073358"],cosmin:["s1649871"],
  dac:["p1425"],tr1:["p1425"],tr2:["p1425"],rom:["p1425"],got:["s1366196"],
  hun:["p36724","e841211"],gep:["e841211"],avar:["s28411"],slav:["e805050","s193152"],
  bul:["s203817","e903378","e602880"],aspar:["e903378"],pliska:["e403416"],
@@ -226,7 +237,7 @@ function relatedAncient(id){
 }
 function drawAncient(y,k,boxes){
  const focus=S.sel?.ancient;
- const enabled=S.layer==="state"&&!RT&&S.view==="atlas"&&y>=-700&&y<=1000;
+ const enabled=S.layer==="state"&&!RT&&S.view==="atlas"&&y>=-700&&y<=1500;
  const active=enabled?ancient.filter(a=>isCurrent(a,y)&&(a===focus||
   (S.peoples&&k>=2&&(a.shape||(a.kind==="site"&&S.cities&&k>=7)||(a.kind==="event"&&k>=5))))):[];
  active.sort((a,b)=>Number(b===focus)-Number(a===focus)||Number(b.kind==="event")-Number(a.kind==="event"));
@@ -266,6 +277,7 @@ async function openAncient(a){
  if(S.layer!=="state")await setLayer("state");
  closeSheet();setView("atlas",true);
  const year=isCurrent(a,yKey())?yKey():a.year;
+ d3.select(document.documentElement).interrupt("time");
  setT(year+.5);S.sel={ancient:a};WHO_LL=a.ll;
  const head=[a.kind==="site"&&a.year>476?localText("Locuri medievale","Medieval sites"):localText(...ancientTitles[a.kind]),ancientPeriod(a)].filter(Boolean).join(" · ");
  const note=a.shape?localText("Arie aproximativă","Approximate area"):
@@ -979,7 +991,7 @@ function openState(d,ll){cityPin=null;const pr=d.properties,n=pr.NAME;if(!n)retu
   `${ll?historyTools():""}${pr.qid===DACIA?`<p class="note">${esc(dacNote(pr.from))}</p>`:""}${pr.MemberOf&&pName({NAME:pr.MemberOf})!==nRo&&pr.MemberOf!==n?`<p class="desc">${L.partOf}: <b>${esc(S.lang==="ro"&&window.roState?window.roState(pr.MemberOf):pr.MemberOf)}</b></p>`:""}<div id="wk"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
   <div class="acts"><a class="act" data-ext href="${esc(`https://en.wikipedia.org/wiki/${encodeURIComponent(pr.wp.replace(/ /g,"_"))}`)}">${ICO(IC.ext)}Wikipedia</a><a class="act" data-ext href="${esc(roT?`https://ro.wikipedia.org/wiki/${encodeURIComponent(roT.replace(/ /g,"_"))}`:`https://ro.wikipedia.org/w/index.php?search=${encodeURIComponent(nRo)}`)}">${ICO(IC.ext)}Wiki RO</a><button class="act" data-a="close">${ICO(IC.x)}OK</button></div>
 
-  <div id="rl"></div>${relatedAncient(({Q173082:"dac",Q870517:"odris",Q104834466:"client"})[pr.qid])}<p class="note">${pr.qid===DACIA?`<a data-ext href="https://cetati-dacice.ro/ro/unesco">${localText("Cetățile dacice din Munții Orăștiei","Dacian Fortresses of the Orăștie Mountains")}</a> · UNESCO`:L.stateNote}</p>`);WHO_LL=ll;S.fitF=d;fitFeature(d);loadRulers(pr);
+  <div id="rl"></div>${relatedAncient(({Q173082:"dac",Q870517:"odris",Q104834466:"client",Q389004:"wall",Q10957559:"mold",Q542165:"dob"})[pr.qid])}<p class="note">${pr.qid===DACIA?`<a data-ext href="https://cetati-dacice.ro/ro/unesco">${localText("Cetățile dacice din Munții Orăștiei","Dacian Fortresses of the Orăștie Mountains")}</a> · UNESCO`:L.stateNote}</p>`);WHO_LL=ll;S.fitF=d;fitFeature(d);loadRulers(pr);
  S.sel=fake;wikiSummary(fake).then(w=>{const b=document.getElementById("wk");if(!b||S.sel!==fake)return;const en=w&&w.lang==="en"&&S.lang==="ro";b.innerHTML=w&&w.text?`${w.img?`<img class="hero" alt="" src="${esc(imgURL(w.img))}" onerror="this.remove()">`:""}<p class="desc" id="wkT">${esc(w.text)}</p><p class="src" id="wkS">${en?(canTr()?L.translating:L.fromWikiEn+" · EN"):"Wikipedia "+w.lang.toUpperCase()}</p>`:"";if(en&&w.text&&canTr())trText(w.text).then(t=>{if(S.sel!==fake||!document.getElementById("wkT"))return;if(t){$("#wkT").textContent=t;$("#wkS").textContent=L.translated+" · Wikipedia EN"}else $("#wkS").textContent=L.trWait.replace(/:$/,"")+"."})});schedule()}
 $("#shBody").onclick=e=>{
  const ancientButton=e.target.closest("[data-ancient]");
@@ -1280,7 +1292,7 @@ function renderRes(){const box=$("#res");
   return {c,alias,s:alias?score(alias[0]):base};
  }).filter(x=>x.s).sort((a,b)=>b.s-a.s||b.c.links-a.c.links).slice(0,6)
  .map(({c,alias})=>row("city",c.q,nm(c),alias?alias[0]:"")).join("");
- const res=[];for(const o of EV){const s=sc(o);if(s)res.push([s,o])}for(const o of SP){const s=sc(o);if(s||(q==="daci"&&o.q===173082))res.push([s+.5,o])}for(const o of PP){const s=sc(o);if(s)res.push([s+.4,o])}
+ const res=[];for(const o of EV){const s=sc(o);if(s)res.push([s,o])}for(const o of SP){const s=sc(o);if(s||(q==="daci"&&o.q===173082)||(q==="transilvania"&&o.q===655621))res.push([s+.5,o])}for(const o of PP){const s=sc(o);if(s)res.push([s+.4,o])}
  res.sort((a,b)=>b[0]-a[0]||b[1].links-a[1].links);
  const states=new Map();
  for(const {properties:p} of feats){
@@ -1653,6 +1665,9 @@ async function offlineAll(){if(OFF.busy)return;OFF.ok=0;ls.set("offline",0);let 
  const [core,man,ph,lnd]=await Promise.all([fetch("data/core.json").then(r=>r.json()),fetch("data/manifest.json").then(r=>r.json()).catch(()=>null),fetch("data/physical.json").then(r=>r.json()).catch(()=>null),fetch("maps/land.json").then(r=>r.json()).catch(()=>null)]);
  GEN=core.gen||"";PK.man=man;
  SP=core.spans.filter(a=>!dacAreas.length||Number(a[0])!==173082).map(mkSp);
+ // The imported period sometimes joins the medieval voivodeship to the later principality.
+ const principality=SP.find(a=>a.q===655621);
+ if(principality?.s===1111&&principality.e===1711&&byAncient.has("voiv"))principality.s=1570;
  const odris=SP.find(a=>a.q===870517);
  if(odris&&byAncient.has("odris"))Object.assign(odris,{s:-450,e:-338,ro:"Regatul Odris",en:"Odrysian Kingdom"});
  if(dacAreas.length)SP.push(mkSp([173082,-82,106,"pol","pol","Dacia","Dacia","Regatul dac","Dacia","Dacia",59,"Sarmizegetusa Regia 2011 2.jpg"]));PP=core.people.map(mkPp);CT=core.cities.map(mkCt).sort((a,b)=>b.links-a.links);
