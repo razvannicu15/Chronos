@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 55,
+  "revision": 56,
   "active": [
     {
       "id": "continuity-test",
@@ -25,9 +25,9 @@
         "test/atlas_browser.py"
       ],
       "goal": "Persistent Dacia map and rulers in existing atlas, no route",
-      "status": "working",
-      "updated_at": "2026-12-14T09:16:59Z",
-      "pr": null
+      "status": "review",
+      "updated_at": "2026-12-14T09:21:31Z",
+      "pr": 13
     }
   ],
   "integration": null
