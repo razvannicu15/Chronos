@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 78,
+  "revision": 79,
   "active": [
     {
       "id": "continuity-test",
@@ -25,9 +25,9 @@
         "test/atlas_browser.py"
       ],
       "goal": "Show named heads of state for historical Romania",
-      "status": "working",
-      "updated_at": "2026-12-15T06:31:35Z",
-      "pr": null
+      "status": "review",
+      "updated_at": "2026-12-15T06:33:41Z",
+      "pr": 20
     }
   ],
   "integration": null
