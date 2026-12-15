@@ -204,6 +204,54 @@ def ruler_names(browser, url):
     print("Ruler names RO/EN OK")
 
 
+def romanian_heads(browser, url):
+    context = browser.new_context(viewport={"width":1366,"height":768}, service_workers="block")
+    page = context.new_page()
+    page.set_default_timeout(10000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.route("https://**", lambda route: route.abort())
+    page.add_init_script("localStorage.setItem('ch_intro','1');localStorage.setItem('ch_rulOn','1')")
+    page.goto(url)
+    loc = page.locator
+    expect(loc("#map path.st").first).to_be_attached()
+    page.evaluate("""()=>{
+        const [,,w,h]=document.querySelector('#map').getAttribute('viewBox').split(' ').map(Number);
+        const [x,y]=d3.geoNaturalEarth1().fitWidth(w-12,{type:'Sphere'}).translate([w/2,h/2])([26,45]);
+        localStorage.setItem('ch_zt',JSON.stringify([.5-x*12/w,.5-y*12/h,12]));
+    }""")
+    for year, name, term in [
+        (1859,"Alexandru Ioan Cuza","1859 – 1866"),
+        (1880,"Carol I al României","1866 – 1881"),
+        (1902,"Carol I al României","1881 – 1914"),
+        (1921,"Ferdinand I al României","1914 – 1927"),
+        (1928,"Mihai I al României","1927 – 1930"),
+        (1935,"Carol al II-lea al României","1930 – 1940"),
+        (1941,"Mihai I al României","1940 – 1947"),
+        (1947,"Mihai I al României","1940 – 1947"),
+        (1955,"Petru Groza","1952 – 1958"),
+        (1962,"Gheorghe Gheorghiu-Dej","1961 – 1965"),
+        (1966,"Chivu Stoica","1965 – 1967"),
+        (1971,"Nicolae Ceaușescu","1967 – 1974"),
+        (1979,"Nicolae Ceaușescu","1974 – 1989"),
+        (1989,"Nicolae Ceaușescu","1974 – 1989"),
+        (1998,"Emil Constantinescu","1996 – 2000"),
+    ]:
+        page.evaluate("y=>localStorage.setItem('ch_t',y+.5)",year)
+        page.reload()
+        expect(loc("#yr")).to_have_text(str(year))
+        card = loc(f'.rcard[title="{name}"]')
+        expect(card).to_contain_text(term)
+        expect(card).to_be_visible()
+        if year in (1902,1941,1979):
+            card.click()
+            expect(loc("#shTitle")).to_have_text(name)
+            loc("#shClose").click()
+    assert not errors, errors
+    context.close()
+    print("Romanian heads of state OK")
+
+
 def regional(browser, url):
     context = browser.new_context(viewport={"width": 344, "height": 760},
                                   is_mobile=True, has_touch=True, service_workers="block")
@@ -376,6 +424,7 @@ if __name__ == "__main__":
         Thread(target=server.serve_forever, daemon=True).start()
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+            romanian_heads(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
             ruler_names(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
             regional(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
             dacia(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
