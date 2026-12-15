@@ -193,6 +193,40 @@ fetch("data/polity_ro.json").then(r=>r.json()).then(j=>{PRO=j||{};if(feats.lengt
 const DACIA="Q173082";
 const {dacAreas=[],dacKings=[]}=window.antiquity||{};
 const dacNames=dacKings.length?{[DACIA]:["Dacia",-82,106,dacKings.length]}:{};
+// Some historical Wikidata records identify the office instead of its holder.
+// Keep named terms independent of regenerated imports, with the same person IDs as Q218.
+const roHead=(start,end,id,ro,en=ro)=>[start,end,id,en,ro,en];
+const roTerms={
+ Q958291:[
+  roHead(1859,1866,"Q294832","Alexandru Ioan Cuza"),
+  roHead(1866,1881,"Q57146","Carol I al României","Carol I of Romania")
+ ],
+ Q203493:[
+  roHead(1881,1914,"Q57146","Carol I al României","Carol I of Romania"),
+  roHead(1914,1927,"Q57165","Ferdinand I al României","Ferdinand I of Romania"),
+  roHead(1927,1930,"Q930013","Mihai I al României","Michael I of Romania"),
+  roHead(1930,1940,"Q212897","Carol al II-lea al României","Carol II of Romania"),
+  roHead(1940,1947,"Q930013","Mihai I al României","Michael I of Romania")
+ ],
+ Q842794:[
+  roHead(1947,1952,"Q612177","Constantin Ion Parhon"),
+  roHead(1952,1958,"Q317313","Petru Groza"),
+  roHead(1958,1961,"Q362380","Ion Gheorghe Maurer"),
+  roHead(1961,1965,"Q294072","Gheorghe Gheorghiu-Dej"),
+  roHead(1965,1967,"Q309993","Chivu Stoica"),
+  roHead(1967,1974,"Q80504","Nicolae Ceaușescu"),
+  roHead(1974,1989,"Q80504","Nicolae Ceaușescu")
+ ]
+};
+// The annual map changes in 1880 and 1948. The monarchy and the socialist
+// republic both ended in late December, so keep their final year visible.
+const inclusiveTerms=new Set([dacKings[0],roTerms.Q203493.at(-1),roTerms.Q842794.at(-1)]);
+const termEnd=r=>r[1]-(inclusiveTerms.has(r)||r[0]===r[1]?0:1);
+const roNames={
+ Q958291:["United Principalities of Moldavia and Wallachia",1859,1881,roTerms.Q958291.length],
+ Q203493:["Kingdom of Romania",1881,1947,roTerms.Q203493.length],
+ Q842794:["Socialist Republic of Romania",1948,1989,roTerms.Q842794.length]
+};
 // The map stays political. Only labels take clicks, so borders remain selectable.
 const ancient=window.antiquity?.entries||[];
 const byAncient=new Map(ancient.map(a=>[a.id,a]));
@@ -320,7 +354,7 @@ function showDacia(king){
   openRulCard(king,f,center);fitFeature(f);
  }else openState(f,center);
 }
-function clioIdx(){return CLIO||(CLIO=fetch("maps/clio/index.json").then(r=>r.json()).then(j=>{j.set=new Set(j.chunks);CHG=[...new Set([...j.changes,46,1601,...dacAreas.flatMap(f=>[f.properties.from,f.properties.to+1])])].sort((a,b)=>a-b);return j}))}
+function clioIdx(){return CLIO||(CLIO=fetch("maps/clio/index.json").then(r=>r.json()).then(j=>{j.set=new Set(j.chunks);CHG=[...new Set([...j.changes,46,1601,1881,...dacAreas.flatMap(f=>[f.properties.from,f.properties.to+1])])].sort((a,b)=>a-b);return j}))}
 const chunkOf=y=>Math.floor(y/100),yKey=()=>Math.floor(S.t);
 // Some Cliopatria geometries span an official name change. Keep geometry,
 // Wikidata identity and the underlying lookup key shared across intervals.
@@ -333,6 +367,13 @@ const earlierNames=new Map([
 ]);
 function historicalNames(f){
  const p=f.properties,rule=earlierNames.get(p.NAME);
+ // The map assigns the kingdom one year before its proclamation.
+ if(p.qid==="Q203493"&&p.from===1880&&p.to>=1881){
+  const name="Principality of Romania";
+  return [{...f,properties:{...p,to:1880,ToYear:1880,qid:"Q958291",Wikidata:"Q958291",
+   NAME:name,Name:name,wp:name,Wikipedia:name,earlier:{ro:"Principatul României",en:name}}},
+   {...f,properties:{...p,from:1881,FromYear:1881}}];
+ }
  // Cliopatria labels the entire union as Moldavia through 1601.
  // Show summer 1600 only. Approximate 1601 with the next separate outlines.
  if(p.qid==="Q10957559"&&p.from===1600&&p.to===1601){
@@ -623,13 +664,13 @@ function placeUI(){if(!W)return;drawRT();
  /* carduri conducători, la capitală */
  const rcards=[];if(S.rulOn&&S.layer==="state"&&RULD&&RMETA&&S.view!=="feed"){const yy=yKey(),kz=Math.max(0,Math.log2(k/1.5)),maxR=Math.min(9,Math.round((phone?3:5)+kz*(phone?1:1.5)));const RW=phone?132:156,RH=phone?38:42;
   const rord=labC.map(Lb=>{const q=scr(Lb.c);const d=q?Math.hypot(q[0]-W/2,q[1]-H/2)/Math.hypot(W/2,H/2):2;return[Lb,Math.sqrt(Lb.a)*Math.max(.05,1.2-d)]}).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);
-  for(const Lb of rord){if(rcards.length>=maxR)break;let L0=RULD[Lb.q],cps=RMETA.cap[Lb.q],cp=null;if(L0&&cps&&cps.length)cp=capAt(cps,yy);else if(L0)cp=Lb.c;else{const of=officeFor(Lb.f,yy);if(!of)continue;L0=of.o.l;cp=of.ll}let r=null;for(const x of L0)if(x[0]<=yy&&(x[1]==null?(x===L0[L0.length-1]||x[0]>=yy-1):yy<x[1]+(x[1]===x[0]||x===dacKings[0]?1:0)))r=x;if(!r||rcards.some(c=>c.r[2]===r[2]))continue;
+  for(const Lb of rord){if(rcards.length>=maxR)break;let L0=RULD[Lb.q],cps=RMETA.cap[Lb.q],cp=null;if(L0&&cps&&cps.length)cp=capAt(cps,yy);else if(L0)cp=Lb.c;else{const of=officeFor(Lb.f,yy);if(!of)continue;L0=of.o.l;cp=of.ll}let r=null;for(const x of L0)if(x[0]<=yy&&(x[1]==null?(x===L0[L0.length-1]||x[0]>=yy-1):yy<=termEnd(x)))r=x;if(!r||rcards.some(c=>c.r[2]===r[2]))continue;
    let p=scr(cp);if(p&&(p[0]<0||p[0]>W||p[1]<54||p[1]>H)){const q=scr(Lb.c);if(q&&q[0]>40&&q[0]<W-40&&q[1]>90&&q[1]<H-40){p=q;cp=Lb.c}}if(!p||p[0]<0||p[0]>W||p[1]<54||p[1]>H)continue;let placed=null;
    for(const bx of S.sel?.ancient?[boxes]:[boxes,boxes.slice(0,3).concat(rcards.map(c=>c.b))]){for(const dist of [26,56,90,125]){for(const [dx,dy] of dirs){const cx=p[0]+dx*dist,cy=p[1]+dy*dist*.8;const l=dx>0?cx:dx<0?cx-RW:cx-RW/2,t=dy>0?cy:dy<0?cy-RH:cy-RH/2;const b=[l-4,t-4,l+RW+4,t+RH+4];
      if(l<4||t<54||l+RW>W-4||t+RH>H-4||hit(b,bx))continue;placed={l,t,b};break}if(placed)break}if(placed)break}
    if(placed){boxes.push(placed.b);boxes.push([p[0]-6,p[1]-6,p[0]+6,p[1]+6]);rcards.push({r,Lb,p,p0:cp,...placed})}}}
  const rkeep=new Set(),rbox=$("#cards");
- for(const c of rcards){const id="rc:"+c.Lb.q+":"+c.r[2];rkeep.add(id);let el=cardEls.get(id);
+ for(const c of rcards){const id="rc:"+c.Lb.q+":"+c.r[2]+":"+c.r[0];rkeep.add(id);let el=cardEls.get(id);
   if(!el){el=document.createElement("button");el.className="card rcard";const im=RMETA.img[c.r[2]];const full=S.lang==="ro"&&c.r[4]?c.r[4]:c.r[3];
    const nmR=S.lang==="ro"&&full.length>20?full.replace(/ (?:al|a) [^ ]+(?:iei|ului|ei)$/u,""):full;
    el.title=full;el.style.textWrap="balance";
@@ -1046,7 +1087,9 @@ function localizeRulers(rows){
 }
 const rulers=()=>RUL||(RUL=fetch("data/rulers.json?v="+encodeURIComponent(document.lastModified)).then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>{
  for(const rows of Object.values(d))localizeRulers(rows);
- RULD=dacKings.length?{...d,[DACIA]:dacKings}:d;schedule();return RULD;
+ RULD={...d,...roTerms};
+ if(dacKings.length)RULD[DACIA]=dacKings;
+ schedule();return RULD;
 }));
 let PPQ=null;
 function rulLine(r){return fmtY(r.s)+(r.e0!=null&&r.e0!==r.s?" – "+fmtY(r.e0):"")}
@@ -1055,7 +1098,7 @@ const OFC=new Map();function officeFor(f,y){if(!OFFD||!f)return null;const k=f.p
  for(const o of OFFD){const ll=OFFLL[o.id];if(!ll||!d3.geoContains(f,ll))continue;if(o.l.some((r,i,A)=>r[0]<=y&&y<=(r[1]==null?(i===A.length-1?1e4:r[0]+1):r[1]))){res={o,ll};break}}OFC.set(k,res);return res}
 async function loadRulers(pr){S.selRul=null;let R=(await rulers())[pr.qid];if((!R||!R.length)&&S.fitF){const of=officeFor(S.fitF,yKey());if(of)R=of.o.l}const key=pr.NAME;
  if(!R||!R.length||S.selState!==key){schedule();drawTL();return}
- const list=R.map((r,i)=>({id:"rl:"+i,g:"rul",links:1e4-i,s:r[0],e:r[1]==null?(i===R.length-1?Math.max(r[0],yKey()):r[0]):Math.max(r[0],r[1]-(r===dacKings[0]?0:1)),e0:r[1],q:r[2],en:r[3],ro:r[4]||"",a:r[5],localWiki:dacKings.includes(r)}));
+ const list=R.map((r,i)=>({id:"rl:"+i,g:"rul",links:1e4-i,s:r[0],e:r[1]==null?(i===R.length-1?Math.max(r[0],yKey()):r[0]):Math.max(r[0],termEnd(r)),e0:r[1],q:r[2],en:r[3],ro:r[4]||"",a:r[5],localWiki:dacKings.includes(r)}));
  S.selRul={n:key,list};drawTL();const box=document.getElementById("rl");if(!box)return;const y=yKey();
  box.innerHTML=`<div class="secT">${L.rulT}</div><div class="rls">${list.map(r=>`<div class="ri rl${y>=r.s&&y<=r.e?" on":""}" data-y="${r.s}"><span>${esc(nm(r))}</span><em>${esc(rulLine(r))}</em><a class="rx" data-ext href="${esc(r.a?"https://"+(S.lang==="ro"&&r.localWiki?"ro":"en")+".wikipedia.org/wiki/"+encodeURIComponent((S.lang==="ro"&&r.localWiki?r.ro:r.a).replace(/ /g,"_")):"https://www.wikidata.org/wiki/"+r.q)}" aria-label="Wikipedia">${ICO(IC.ext)}</a></div>`).join("")}</div>`;
  const on=box.querySelector(".ri.on");if(on){const c=on.parentElement;c.scrollTop=on.offsetTop-c.offsetTop-c.clientHeight/2+on.offsetHeight/2}}
@@ -1560,7 +1603,7 @@ async function renderXp(){const p=XS.page==="myth"?"rel":XS.page,X=L.xp;let h=""
  else if(p==="relT"){const D=await jget("data/religions.json"),r=D&&D.find(x=>x.q===XS.arg);if(!r){xgo("rel");return}
   const BR=await relBranches(r.q);
   h=xhead(S.lang==="ro"&&r.ro?r.ro:r.en).replace(/<\/div>$/,`<button class="pill" data-gr="${r.q}" data-y="${RELY[r.q]!=null?RELY[r.q]:r.inc==null?"":r.inc}">${esc(X.onMap)}</button></div>`)+`<div class="xb">${r.img?`<img src="${esc(ximg(r.img,640))}" alt="" loading="lazy" style="width:100%;max-height:200px;object-fit:cover;border-radius:16px" onerror="this.remove()">`:""}${await relInfoCard(r.q)}<div class="xr"><span><b>${esc(S.lang==="ro"&&r.ro?r.ro:r.en)}</b></span>${xext(xwiki(r.a,r.ar))}</div>${r.q==="Q9089"||r.q==="Q812767"?`<button class="xc" data-xg="mythT|${r.q==="Q9089"?"hindu":"japan"}" style="margin-top:10px"><span><b>${esc(S.lang==="ro"?"Mituri și zei":"Myths and gods")}</b><small>${esc(S.lang==="ro"?"Zeii și poveștile acestei religii":"The gods and stories of this religion")}</small></span></button>`:""}${BR}</div>`}
- else if(p==="rul"){const D={...await jget("data/rulers_names.json"),...dacNames};const list=D?Object.entries(D).map(([q,a])=>({q,n:pName({NAME:a[0],qid:q}),a})).sort((x,y)=>x.n.localeCompare(y.n,S.lang)):[];
+ else if(p==="rul"){const D={...await jget("data/rulers_names.json"),...dacNames,...roNames};const list=D?Object.entries(D).map(([q,a])=>({q,n:pName({NAME:a[0],qid:q}),a})).sort((x,y)=>x.n.localeCompare(y.n,S.lang)):[];
   const O=await jget("data/offices.json");
   h=xhead(X.rul)+`<div class="xb">${O&&O.length?`<div class="secT">${esc(X.titles)}</div><div>${O.map(o=>`<button class="xr" data-xg="offT|${o.id}"><span><b>${esc(S.lang==="ro"?o.ro:o.en)}</b><small>${esc(fmtY(o.l[0][0]))} – ${esc(fmtY(o.l[o.l.length-1][1]||o.l[o.l.length-1][0]))} · ${esc(L.xp.rulN(o.l.length))}</small></span></button>`).join("")}</div><div class="secT">${esc(X.states)}</div>`:""}<input class="xs" id="xsr" type="search" placeholder="${esc(X.srch)}" autocomplete="off">${list.length?`<div id="xl"></div>`:`<p class="xnote">${esc(X.none)}</p>`}</div>`;
   after=()=>{const box=$("#xl"),inp=$("#xsr");if(!box)return;const draw=()=>{const t=inp.value.trim().toLowerCase();box.innerHTML=list.filter(x=>!t||x.n.toLowerCase().includes(t)).slice(0,300).map(x=>`<button class="xr" data-xg="rulT|${x.q}"><span><b>${esc(x.n)}</b><small>${esc(fmtY(x.a[1]))} – ${esc(fmtY(x.a[2]>=9999?2024:x.a[2]))} · ${esc(L.xp.rulN(x.a[3]))}</small></span></button>`).join("")};inp.oninput=draw;draw()}}
@@ -1569,7 +1612,7 @@ async function renderXp(){const p=XS.page==="myth"?"rel":XS.page,X=L.xp;let h=""
   for(const r of localizeRulers(o.l)){const fam=S.lang==="ro"&&r[7]?r[7]:r[6]||"";if(fam!==last){hh+=`<div class="dyn">${esc(fam||X.dyn)}</div>`;last=fam}
    hh+=`<button class="xr" data-pick="1" data-gm="${r[0]}|${ll[0]}|${ll[1]}"><span><b>${esc(S.lang==="ro"&&r[4]?r[4]:r[3])}</b><small>${esc(fmtY(r[0])+(r[1]!=null&&r[1]!==r[0]?" – "+fmtY(r[1]):""))}</small></span>${xext(r[5]?"https://en.wikipedia.org/wiki/"+wenc(r[5]):"https://www.wikidata.org/wiki/"+r[2])}</button>`}
   h=xhead(S.lang==="ro"?o.ro:o.en)+`<div class="xb"><p class="xnote">${esc(X.tapMap)}</p><div>${hh}</div></div>`}
- else if(p==="rulT"){const [R,N]=await Promise.all([rulers(),jget("data/rulers_names.json")]);const q=XS.arg,L0=R&&R[q],nm0=dacNames[q]||N?.[q];if(!L0){xgo("rul");return}
+ else if(p==="rulT"){const [R,N]=await Promise.all([rulers(),jget("data/rulers_names.json")]);const q=XS.arg,L0=R&&R[q],nm0=dacNames[q]||roNames[q]||N?.[q];if(!L0){xgo("rul");return}
   h=xhead(pName({NAME:nm0?nm0[0]:"",qid:q}))+`<div class="xb"><div><p class="xnote">${esc(X.tapMap)}</p>${L0.map(r=>`<button class="xr" data-gm="${r[0]}|||${q}"><span><b>${esc(S.lang==="ro"&&r[4]?r[4]:r[3])}</b><small>${esc(fmtY(r[0])+(r[1]!=null&&r[1]!==r[0]?" – "+fmtY(r[1]):""))}</small></span>${xext(r[5]?"https://en.wikipedia.org/wiki/"+wenc(r[5]):"https://www.wikidata.org/wiki/"+r[2])}</button>`).join("")}</div></div>`}
  xp.innerHTML=h;const bd=xp.querySelector(".xb");if(bd)bd.scrollTop=0;if(after)after()}
 /* arbore genealogic: generații pe rânduri, părinți deasupra copiilor, soți/soții alături */
