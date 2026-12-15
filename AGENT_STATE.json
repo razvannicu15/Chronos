@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 77,
+  "revision": 78,
   "active": [
     {
       "id": "continuity-test",
@@ -14,6 +14,20 @@
       "status": "review",
       "updated_at": "2026-12-10T18:01:16.000Z",
       "pr": 3
+    },
+    {
+      "id": "romania-heads",
+      "agent": "chatgpt",
+      "branch": "agent/chatgpt/romania-heads",
+      "base_sha": "3a85546b448eccce46580e00d6658f4980efc2b1",
+      "scope": [
+        "atlas/app.js",
+        "test/atlas_browser.py"
+      ],
+      "goal": "Show named heads of state for historical Romania",
+      "status": "working",
+      "updated_at": "2026-12-15T06:31:35Z",
+      "pr": null
     }
   ],
   "integration": null
