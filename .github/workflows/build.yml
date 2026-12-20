@@ -70,7 +70,10 @@ jobs:
       - name: Unit tests
         run: flutter test
 
+      # PR-urile rulează analiza și testele; APK-ul de distribuție se construiește
+      # numai pe main, tag-uri și la lansare manuală.
       - name: Build APK
+        if: github.event_name != 'pull_request'
         run: |
           BUILD=$((100 + GITHUB_RUN_NUMBER))
           flutter build apk --release --target-platform android-arm64 --build-number=$BUILD --build-name=0.1.$BUILD --dart-define=BUILD=0.1.$BUILD --dart-define=BUILD_DATE=$(TZ=Europe/Bucharest date +%d.%m.%Y)
