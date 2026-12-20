@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 91,
+  "revision": 92,
   "active": [
     {
       "id": "native-apk",
@@ -11,9 +11,9 @@
         "*"
       ],
       "goal": "R3: gate APK compilation and publication on native inputs or explicit releases",
-      "status": "working",
-      "updated_at": "2026-12-20T14:08:05Z",
-      "pr": null
+      "status": "review",
+      "updated_at": "2026-12-20T14:08:29Z",
+      "pr": 25
     }
   ],
   "integration": null
