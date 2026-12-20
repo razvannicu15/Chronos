@@ -952,9 +952,10 @@ function rtFit(st){if(st.fit&&S.mode==="2d"){const bounds=[...st.fit,...(st.mk||
  const ps=pts.map(q=>p2(q)),xs=ps.map(q=>q[0]),ys=ps.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
  if(x1-x0<1.5&&y1-y0<1.5)return null;const aw=W,ah=H;
  const k=clamp(Math.min(aw*.7/Math.max(x1-x0,1),ah*.7/Math.max(y1-y0,1)),2,30),c=p2.invert([(x0+x1)/2,(y0+y1)/2]);return [c[0],c[1],k]}
+const rtEst=(r,i)=>r.id==="ottoman"&&[0,3].includes(i),rtDate=(r,i)=>(rtEst(r,i)?"≈ ":"")+yLab(r.steps[i].y);
 function rtStep(i){if(!RT)return;const R=RX(),r=RT.r,n=r.steps.length;i=clamp(i,0,n-1);RT.i=i;const st=r.steps[i],tx=st[S.lang]||st.ro;
- const estimated=r.id==="ottoman"&&[0,3].includes(i);
- const dateLabel=(estimated?"≈ ":"")+yLab(st.y);
+ const estimated=rtEst(r,i);
+ const dateLabel=rtDate(r,i);
  ls.set("reading",{id:r.id,i,w:st.w,ro:st.ro.t,en:st.en?.t||st.ro.t});
  $("#rtT").textContent=tx.t;$("#rtN").textContent=`${dateLabel} · ${R.of(i+1,n)}`;$("#rtPg").style.width=((i+1)/n*100)+"%";
  $("#rtP").textContent=R.b;$("#rtP").disabled=i===0;$("#rtF").textContent=i===n-1?R.d:R.n;
@@ -970,6 +971,21 @@ $("#bRt").onclick=openRtList;$("#bRt").setAttribute("aria-label",RX().t);$("#rtX
 $("#rtP").onclick=()=>rtStep(RT.i-1);
 $("#rtF").onclick=()=>{if(RT.i>=RT.r.steps.length-1){ls.set("reading",null);exitRoute()}else rtStep(RT.i+1)};
 $("#rtX").onclick=exitRoute;
+/* navigare pe pași: glisare pe bara de progres + swipe orizontal pe card */
+{const hit=$("#rtHit"),bar=$("#rtbar");let drag=null;
+ const idxAt=x=>{const b=hit.getBoundingClientRect(),n=RT.r.steps.length;return clamp(Math.floor((x-b.left)/b.width*n),0,n-1)};
+ const peek=i=>{$("#rtN").textContent=`${rtDate(RT.r,i)} · ${RX().of(i+1,RT.r.steps.length)}`;$("#rtPg").style.width=((i+1)/RT.r.steps.length*100)+"%"};
+ hit.addEventListener("pointerdown",e=>{if(!RT)return;drag=e.pointerId;hit.setPointerCapture(e.pointerId);bar.classList.add("drag");peek(idxAt(e.clientX))});
+ hit.addEventListener("pointermove",e=>{if(drag===e.pointerId&&RT)peek(idxAt(e.clientX))});
+ const end=e=>{if(drag!==e.pointerId)return;drag=null;bar.classList.remove("drag");if(!RT)return;const i=e.type==="pointercancel"?RT.i:idxAt(e.clientX);if(i!==RT.i)rtStep(i);else peek(RT.i)};
+ hit.addEventListener("pointerup",end);hit.addEventListener("pointercancel",end);
+ let sw=null;
+ sheet.addEventListener("touchstart",e=>{sw=RT&&e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
+ sheet.addEventListener("touchcancel",()=>{sw=null},{passive:true});
+ sheet.addEventListener("touchend",e=>{if(!sw||!RT)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y;sw=null;
+  if(String(getSelection()).length)return;
+  if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  const i=RT.i+(dx<0?1:-1);if(i>=0&&i<RT.r.steps.length)rtStep(i)},{passive:true})}
 $("#rtB").addEventListener("click",e=>{const b=e.target.closest("[data-rt]");if(!b)return;closeOv();startRoute(b.dataset.rt,Number(b.dataset.index)||0,b.hasAttribute("data-index"))});
 const mapView=()=>S.evOn&&S.layer==="state"?"events":"atlas";
 const LAYI={scr:'<path d="M5 19l5-14 5 14M7 14h6M17 9h3M18.5 9v9"/>',state:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',rel:'<path d="M12 3v18M7 8h10"/>',myth:'<circle cx="12" cy="7" r="3"/><circle cx="5.5" cy="18" r="2.5"/><circle cx="18.5" cy="18" r="2.5"/><path d="M12 10v3M12 13l-6 2.5M12 13l6 2.5"/>'};

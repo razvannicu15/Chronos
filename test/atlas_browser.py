@@ -204,6 +204,125 @@ def ruler_names(browser, url):
     print("Ruler names RO/EN OK")
 
 
+def route_navigation(browser, url):
+    context = browser.new_context(viewport={"width": 344, "height": 760},
+                                  is_mobile=True, has_touch=True, service_workers="block")
+    page = context.new_page()
+    page.set_default_timeout(12000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.add_init_script("localStorage.setItem('ch_intro','1')")
+    page.goto(url)
+    loc = page.locator
+    expect(loc("#map path.st").first).to_be_attached(timeout=20000)
+    loc("#bRt").click()
+    page.wait_for_selector("[data-rt=alexander]", state="attached")
+    page.evaluate("document.querySelector('[data-rt=alexander]').click()")
+    expect(loc("#rtbar")).to_be_visible()
+    expect(loc("#rtN")).to_contain_text("19")
+    n = page.evaluate("document.querySelectorAll('.rtprog').length")
+    assert n == 1
+    box = loc("#rtHit").bounding_box()
+    assert box["height"] >= 20 and box["width"] > 200
+
+    def step_no():
+        return page.evaluate("document.querySelector('#rtN').textContent")
+
+    first = step_no()
+    # drag the progress bar to the middle: preview changes during the drag, commit on release
+    mid = box["x"] + box["width"] * 0.5
+    y = box["y"] + box["height"] / 2
+    page.mouse.move(box["x"] + 4, y)
+    page.mouse.down()
+    page.mouse.move(mid, y, steps=4)
+    during = step_no()
+    assert during != first
+    page.mouse.up()
+    page.wait_for_timeout(500)
+    after = step_no()
+    assert after == during and after != first
+    assert page.evaluate("document.querySelector('#rtbar').classList.contains('drag')") is False
+    # swipe left on the card goes to the next step, right goes back, short or vertical moves do nothing
+    def swipe(dx, dy=0):
+        page.evaluate("""([dx, dy]) => {
+          const el = document.querySelector('#shBody'), r = el.getBoundingClientRect();
+          const x = r.left + r.width / 2, y = r.top + Math.min(r.height / 2, 80);
+          const mk = (type, cx, cy) => new TouchEvent(type, {bubbles: true, cancelable: true,
+            touches: type === 'touchend' ? [] : [new Touch({identifier: 1, target: el, clientX: cx, clientY: cy})],
+            changedTouches: [new Touch({identifier: 1, target: el, clientX: cx, clientY: cy})]});
+          el.dispatchEvent(mk('touchstart', x, y));
+          el.dispatchEvent(mk('touchend', x + dx, y + dy));
+        }""", [dx, dy])
+        page.wait_for_timeout(400)
+    swipe(-120)
+    assert step_no() != after
+    swipe(120)
+    assert step_no() == after
+    swipe(-30)
+    assert step_no() == after
+    swipe(-120, 150)
+    assert step_no() == after
+    assert not errors, errors
+    context.close()
+    print("Route navigation OK")
+
+
+def route_navigation_edges(browser, url):
+    context = browser.new_context(viewport={"width": 412, "height": 860},
+                                  is_mobile=True, has_touch=True, service_workers="block")
+    page = context.new_page()
+    page.set_default_timeout(12000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.add_init_script("localStorage.setItem('ch_intro','1')")
+    page.goto(url)
+    loc = page.locator
+    expect(loc("#map path.st").first).to_be_attached(timeout=20000)
+    loc("#bRt").click()
+    page.wait_for_selector("[data-rt=ottoman]", state="attached")
+    page.evaluate("document.querySelector('[data-rt=ottoman]').click()")
+    expect(loc("#rtbar")).to_be_visible()
+    label = page.inner_text("#rtN")
+    assert label.startswith("≈"), label
+    cdp = context.new_cdp_session(page)
+    box = loc("#rtHit").bounding_box()
+    y = box["y"] + box["height"] / 2
+
+    def touch(kind, x=0, yy=0):
+        cdp.send("Input.dispatchTouchEvent", {"type": kind,
+                 "touchPoints": [] if kind in ("touchEnd", "touchCancel") else [{"x": x, "y": yy}]})
+    # a cancelled drag restores the whole label, including the approximate marker
+    touch("touchStart", box["x"] + 5, y)
+    touch("touchMove", box["x"] + box["width"] * 0.5, y)
+    assert page.inner_text("#rtN") != label
+    touch("touchCancel")
+    page.wait_for_timeout(300)
+    assert page.inner_text("#rtN") == label
+    # the preview of an approximate step keeps the marker too
+    touch("touchStart", box["x"] + box["width"] * 0.05, y)
+    touch("touchMove", box["x"] + 5, y)
+    assert page.inner_text("#rtN") == label
+    touch("touchEnd")
+    page.wait_for_timeout(300)
+    # a horizontal swipe over selected text does not change the step
+    page.evaluate("""() => {
+      const t = document.querySelector('.rtx'), r = document.createRange();
+      r.setStart(t.firstChild, 0); r.setEnd(t.firstChild, 10);
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      const el = document.querySelector('#shBody'), b = el.getBoundingClientRect();
+      const x = b.left + b.width / 2, y = b.top + 60;
+      const mk = (type, cx) => new TouchEvent(type, {bubbles: true, cancelable: true,
+        touches: type === 'touchend' ? [] : [new Touch({identifier: 1, target: el, clientX: cx, clientY: y})],
+        changedTouches: [new Touch({identifier: 1, target: el, clientX: cx, clientY: y})]});
+      el.dispatchEvent(mk('touchstart', x)); el.dispatchEvent(mk('touchend', x - 140));
+    }""")
+    page.wait_for_timeout(400)
+    assert page.inner_text("#rtN") == label
+    assert not errors, errors
+    context.close()
+    print("Route navigation edge cases OK")
+
+
 def romanian_heads(browser, url):
     context = browser.new_context(viewport={"width":1366,"height":768}, service_workers="block")
     page = context.new_page()
@@ -424,6 +543,8 @@ if __name__ == "__main__":
         Thread(target=server.serve_forever, daemon=True).start()
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+            route_navigation(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
+            route_navigation_edges(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
             romanian_heads(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
             ruler_names(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
             regional(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
