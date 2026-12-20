@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 88,
+  "revision": 89,
   "active": [
     {
       "id": "route-step-nav",
@@ -14,9 +14,14 @@
       ],
       "goal": "Issue #22 point 2, mobile step navigation for routes",
       "status": "review",
-      "updated_at": "2026-12-20T13:53:02Z",
+      "updated_at": "2026-12-20T14:01:09Z",
       "pr": 23
     }
   ],
-  "integration": null
+  "integration": {
+    "id": "route-step-nav",
+    "agent": "claude",
+    "pr": 23,
+    "updated_at": "2026-12-20T14:01:09Z"
+  }
 }
