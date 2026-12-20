@@ -1,20 +1,6 @@
 {
   "schema": 1,
-  "revision": 92,
-  "active": [
-    {
-      "id": "native-apk",
-      "agent": "chatgpt",
-      "branch": "agent/chatgpt/native-apk",
-      "base_sha": "4427b991695482ade28725e6949fc66be02e1aab",
-      "scope": [
-        "*"
-      ],
-      "goal": "R3: gate APK compilation and publication on native inputs or explicit releases",
-      "status": "review",
-      "updated_at": "2026-12-20T14:08:29Z",
-      "pr": 25
-    }
-  ],
+  "revision": 93,
+  "active": [],
   "integration": null
 }
