@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 98,
+  "revision": 99,
   "active": [
     {
       "id": "routes-egypt-discovery-100y",
@@ -14,9 +14,9 @@
         "atlas/data/trasee/hundredyears.json"
       ],
       "goal": "New routes: Ancient Egypt, Age of Discovery, Hundred Years' War",
-      "status": "working",
-      "updated_at": "2026-12-20T14:50:22Z",
-      "pr": null
+      "status": "review",
+      "updated_at": "2026-12-20T14:59:48Z",
+      "pr": 27
     }
   ],
   "integration": null
