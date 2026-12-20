@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 99,
+  "revision": 100,
   "active": [
     {
       "id": "routes-egypt-discovery-100y",
@@ -19,5 +19,10 @@
       "pr": 27
     }
   ],
-  "integration": null
+  "integration": {
+    "id": "routes-egypt-discovery-100y",
+    "agent": "Claude",
+    "pr": 27,
+    "updated_at": "2026-12-20T15:08:04Z"
+  }
 }
