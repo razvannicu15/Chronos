@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 83,
+  "revision": 84,
   "active": [
     {
       "id": "route-zones",
@@ -34,9 +34,9 @@
         "test/atlas_browser.py"
       ],
       "goal": "Issue #22 point 2, mobile step navigation for routes",
-      "status": "working",
-      "updated_at": "2026-12-20T13:39:39Z",
-      "pr": null
+      "status": "review",
+      "updated_at": "2026-12-20T13:43:10Z",
+      "pr": 23
     }
   ],
   "integration": null
