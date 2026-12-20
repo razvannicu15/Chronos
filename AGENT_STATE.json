@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 85,
+  "revision": 86,
   "active": [
     {
       "id": "route-zones",
@@ -20,7 +20,7 @@
       ],
       "goal": "Issue #22 point 1, missing route zones",
       "status": "review",
-      "updated_at": "2026-12-20T13:43:48Z",
+      "updated_at": "2026-12-20T13:48:37Z",
       "pr": 24
     },
     {
@@ -39,5 +39,10 @@
       "pr": 23
     }
   ],
-  "integration": null
+  "integration": {
+    "id": "route-zones",
+    "agent": "chatgpt",
+    "pr": 24,
+    "updated_at": "2026-12-20T13:48:37Z"
+  }
 }
