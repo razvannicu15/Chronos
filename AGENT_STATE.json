@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 102,
+  "revision": 103,
   "active": [
     {
       "id": "discovery-fix",
@@ -12,9 +12,9 @@
         "atlas/data/trasee/index.json"
       ],
       "goal": "Fix discovery route: Pacific arrows, circumnavigation loop, drop conquest steps",
-      "status": "working",
+      "status": "review",
       "updated_at": "2026-12-20T15:17:43Z",
-      "pr": null
+      "pr": 28
     }
   ],
   "integration": null
