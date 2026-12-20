@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 94,
+  "revision": 95,
   "active": [
     {
       "id": "routes-new-five",
@@ -12,13 +12,12 @@
         "atlas/data/trasee/coldwar.json",
         "atlas/data/trasee/silkroad.json",
         "atlas/data/trasee/british.json",
-        "atlas/data/trasee/independence.json",
-        "atlas/data/trasee/union1918.json"
+        "atlas/data/trasee/independence.json"
       ],
       "goal": "New historical routes: Cold War, Silk Road, British Empire, 1877 Independence, Great Union 1918",
-      "status": "working",
-      "updated_at": "2026-12-20T14:16:51Z",
-      "pr": null
+      "status": "review",
+      "updated_at": "2026-12-20T14:29:23Z",
+      "pr": 26
     }
   ],
   "integration": null
