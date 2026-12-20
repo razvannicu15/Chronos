@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 82,
+  "revision": 83,
   "active": [
     {
       "id": "route-zones",
@@ -21,6 +21,21 @@
       "goal": "Issue #22 point 1, missing route zones",
       "status": "working",
       "updated_at": "2026-12-20T13:38:46Z",
+      "pr": null
+    },
+    {
+      "id": "route-step-nav",
+      "agent": "claude",
+      "branch": "agent/claude/route-step-nav",
+      "base_sha": "a92c6fa8711f9ebdbf20fb98e0e0731afdbd4c22",
+      "scope": [
+        "atlas/app.js",
+        "atlas/index.html",
+        "test/atlas_browser.py"
+      ],
+      "goal": "Issue #22 point 2, mobile step navigation for routes",
+      "status": "working",
+      "updated_at": "2026-12-20T13:39:39Z",
       "pr": null
     }
   ],
