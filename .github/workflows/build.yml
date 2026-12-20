@@ -10,16 +10,51 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: true
-
 env:
   GH_TOKEN: ${{ github.token }}
   REPO: ${{ github.repository }}
 
 jobs:
+  plan:
+    name: Decide dacă este necesar un APK
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      apk: ${{ steps.plan.outputs.apk }}
+    steps:
+      - uses: actions/checkout@v5
+        if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && github.event_name == 'push')
+        with:
+          fetch-depth: 2
+          sparse-checkout: .github/workflows
+      - id: plan
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          apk=true
+          if [[ "$GITHUB_EVENT_NAME" == pull_request || ( "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && ! "$BEFORE" =~ ^0+$ ) ]]; then
+            # A push can span multiple commits. Compare both trees, including deletions.
+            if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+              git fetch --no-tags --depth=1 origin "$BEFORE"
+            fi
+            if git diff --quiet --no-renames "$BEFORE" HEAD -- lib/ android/ assets/ \
+                pubspec.yaml pubspec.lock pubspec_overrides.yaml tool/patch_platforms.dart tool/debug.keystore; then
+              apk=false
+            elif [[ $? != 1 ]]; then
+              exit 1
+            fi
+          fi
+          echo "apk=$apk" >> "$GITHUB_OUTPUT"
+          echo "APK: $apk" >> "$GITHUB_STEP_SUMMARY"
+
   android:
+    needs: plan
+    # A content update must not cancel an in-flight native release.
+    concurrency:
+      group: build-${{ github.ref }}-${{ needs.plan.outputs.apk }}
+      cancel-in-progress: true
     name: Android APK
     runs-on: ubuntu-latest
     steps:
@@ -71,6 +106,7 @@ jobs:
         run: flutter test
 
       - name: Build APK
+        if: needs.plan.outputs.apk == 'true'
         run: |
           BUILD=$((100 + GITHUB_RUN_NUMBER))
           flutter build apk --release --target-platform android-arm64 --build-number=$BUILD --build-name=0.1.$BUILD --dart-define=BUILD=0.1.$BUILD --dart-define=BUILD_DATE=$(TZ=Europe/Bucharest date +%d.%m.%Y)
@@ -80,6 +116,7 @@ jobs:
       - name: Publish release
         # PR and non-production dispatches may build, but never publish.
         if: >-
+          needs.plan.outputs.apk == 'true' &&
           github.event.deleted != true &&
           ((github.ref == 'refs/heads/main' &&
             (github.event_name == 'push' || github.event_name == 'workflow_dispatch')) ||
