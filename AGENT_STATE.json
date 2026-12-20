@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 103,
+  "revision": 104,
   "active": [
     {
       "id": "discovery-fix",
@@ -17,5 +17,10 @@
       "pr": 28
     }
   ],
-  "integration": null
+  "integration": {
+    "id": "discovery-fix",
+    "agent": "Claude",
+    "pr": 28,
+    "updated_at": "2026-12-20T15:30:28Z"
+  }
 }
