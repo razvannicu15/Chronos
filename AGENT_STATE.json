@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 95,
+  "revision": 96,
   "active": [
     {
       "id": "routes-new-five",
@@ -20,5 +20,10 @@
       "pr": 26
     }
   ],
-  "integration": null
+  "integration": {
+    "id": "routes-new-five",
+    "agent": "Claude",
+    "pr": 26,
+    "updated_at": "2026-12-20T14:42:07Z"
+  }
 }
