@@ -1,27 +1,6 @@
 {
   "schema": 1,
-  "revision": 89,
-  "active": [
-    {
-      "id": "route-step-nav",
-      "agent": "claude",
-      "branch": "agent/claude/route-step-nav",
-      "base_sha": "aa61569e112a9032534d42f3240581fc7252416c",
-      "scope": [
-        "atlas/app.js",
-        "atlas/index.html",
-        "test/atlas_browser.py"
-      ],
-      "goal": "Issue #22 point 2, mobile step navigation for routes",
-      "status": "review",
-      "updated_at": "2026-12-20T14:01:09Z",
-      "pr": 23
-    }
-  ],
-  "integration": {
-    "id": "route-step-nav",
-    "agent": "claude",
-    "pr": 23,
-    "updated_at": "2026-12-20T14:01:09Z"
-  }
+  "revision": 90,
+  "active": [],
+  "integration": null
 }
