@@ -1,6 +1,21 @@
 {
   "schema": 1,
-  "revision": 101,
-  "active": [],
+  "revision": 102,
+  "active": [
+    {
+      "id": "discovery-fix",
+      "agent": "Claude",
+      "branch": "agent/claude/routes-discovery-fix",
+      "base_sha": "f6702a182614ea5ceacfd202089f2406d6bfca3e",
+      "scope": [
+        "atlas/data/trasee/discovery.json",
+        "atlas/data/trasee/index.json"
+      ],
+      "goal": "Fix discovery route: Pacific arrows, circumnavigation loop, drop conquest steps",
+      "status": "working",
+      "updated_at": "2026-12-20T15:17:43Z",
+      "pr": null
+    }
+  ],
   "integration": null
 }
