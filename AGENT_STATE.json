@@ -1,28 +1,7 @@
 {
   "schema": 1,
-  "revision": 86,
+  "revision": 87,
   "active": [
-    {
-      "id": "route-zones",
-      "agent": "chatgpt",
-      "branch": "agent/chatgpt/route-zones",
-      "base_sha": "a92c6fa8711f9ebdbf20fb98e0e0731afdbd4c22",
-      "scope": [
-        "atlas/data/trasee/alexander.json",
-        "atlas/data/trasee/crusades.json",
-        "atlas/data/trasee/genghis.json",
-        "atlas/data/trasee/napoleon.json",
-        "atlas/data/trasee/ottoman.json",
-        "atlas/data/trasee/ro.json",
-        "atlas/data/trasee/rome.json",
-        "atlas/data/trasee/ww1.json",
-        "atlas/data/trasee/ww2.json"
-      ],
-      "goal": "Issue #22 point 1, missing route zones",
-      "status": "review",
-      "updated_at": "2026-12-20T13:48:37Z",
-      "pr": 24
-    },
     {
       "id": "route-step-nav",
       "agent": "claude",
@@ -39,10 +18,5 @@
       "pr": 23
     }
   ],
-  "integration": {
-    "id": "route-zones",
-    "agent": "chatgpt",
-    "pr": 24,
-    "updated_at": "2026-12-20T13:48:37Z"
-  }
+  "integration": null
 }
