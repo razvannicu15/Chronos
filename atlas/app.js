@@ -587,6 +587,8 @@ const RBG=[
 let RBF=null;
 let RBT=0,SCOV=new Set(),SCX=[],SCN=0;const SCU=new WeakMap();const SCP=new WeakMap();
 function scrPts(d){const out=[];try{out.push(d3.geoCentroid(d));const g=d.geometry,P=g.type==="Polygon"?[g.coordinates]:g.coordinates;for(const p of P){const r=p[0],st=Math.max(1,Math.floor(r.length/6));for(let j=0;j<r.length;j+=st)out.push(r[j])}}catch(e){}return out}
+// puncte din interiorul teritoriilor mari (≥5% din cel mai mare): granița cade des în țara vecină, iar exclavele mici (Tianjin belgian) nu trebuie să decidă
+function scrIn(d){const out=[];try{const g=d.geometry,P=g.type==="Polygon"?[g.coordinates]:g.coordinates,ar=P.map(c=>d3.geoArea({type:"Polygon",coordinates:c})),mx=Math.max(...ar);P.forEach((M,k)=>{if(ar[k]<mx*.05)return;const X=M[0].map(q=>q[0]),Y=M[0].map(q=>q[1]),x0=Math.min(...X),y0=Math.min(...Y),dx=(Math.max(...X)-x0)/9,dy=(Math.max(...Y)-y0)/9;for(let x=0;x<9;x++)for(let y=0;y<9;y++){const q=[x0+(x+.5)*dx,y0+(y+.5)*dy];if(pip([M],q))out.push(q)}})}catch(e){}return out}
 function pip(P,p){const x=p[0],y=p[1];for(const poly of P){let ins=false;for(let h=0;h<poly.length;h++){const r=poly[h];let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}if(c)ins=!ins}if(ins)return true}return false}
 let SCA={y:null,l:[],sig:""},SCB=[];
 function scrAct(y){if(SCA.y===y&&SCA.rf===SCRF)return SCA;const l=[];for(let i=0;i<SCRD.g.length;i++){const g=SCRD.g[i];if(y<g[1]||y>g[2])continue;const F=SCRF[i];if(!F||!F.geometry.coordinates.length)continue;if(!SCB[i])SCB[i]=d3.geoBounds(F);l.push(i)}SCA={y,rf:SCRF,l,sig:l.join(",")};return SCA}
@@ -598,9 +600,14 @@ function scrBig(d,A){try{const bb=d3.geoBounds(d);if(bb[0][0]>bb[1][0])return nu
 function scrAt(d){if(!(SCRD&&SCRF))return null;const A=scrAct(yKey());let pt=SCP.get(d);if(!pt){pt={p:null,c:new Map()};SCP.set(d,pt)}
  if(pt.c.has(A.sig))return pt.c.get(A.sig);
  const bg=scrBig(d,A);if(bg){pt.c.set(A.sig,bg);return bg}
- if(!pt.p)pt.p=scrPts(d);
- const v=new Map();for(const i of A.l){const bb=SCB[i];let n=0;for(const p of pt.p){if(p[1]<bb[0][1]||p[1]>bb[1][1]||(bb[0][0]<=bb[1][0]?(p[0]<bb[0][0]||p[0]>bb[1][0]):(p[0]<bb[0][0]&&p[0]>bb[1][0])))continue;if(pip(SCRF[i].geometry.coordinates,p))n++}if(n){const k=SCRD.g[i][0],o=v.get(k);if(!o||n>o.n)v.set(k,{i,k,n})}}
- let best=null;for(const o of v.values())if(!best||o.n>best.n)best=o;pt.c.set(A.sig,best);return best}
+ if(!pt.p)pt.p=[scrIn(d),scrPts(d)];
+ const vote=pts=>{const v=new Map();for(const i of A.l){const bb=SCB[i],hit=[];pts.forEach((p,q)=>{if(p[1]<bb[0][1]||p[1]>bb[1][1]||(bb[0][0]<=bb[1][0]?(p[0]<bb[0][0]||p[0]>bb[1][0]):(p[0]<bb[0][0]&&p[0]>bb[1][0])))return;if(pip(SCRF[i].geometry.coordinates,p))hit.push(q)});const n=hit.length;if(n){const k=SCRD.g[i][0];let o=v.get(k);if(!o)v.set(k,o={i,k,n,s:new Set()});else if(n>o.n){o.n=n;o.i=i}for(const q of hit)o.s.add(q)}}return v};
+ // graniță: maximul unei regiuni; interior: puncte distincte pe script (regiunile se pot suprapune). Interiorul schimbă alegerea doar dacă o contrazice net
+ let best=null,top=null;for(const o of vote(pt.p[1]).values())if(!best||o.n>best.n)best=o;
+ const inn=vote(pt.p[0]);for(const o of inn.values())if(!top||o.s.size>top.s.size)top=o;
+ if(best&&top&&top.s.size>=pt.p[0].length*.1&&top.s.size>=2*(inn.get(best.k)?.s.size||0))best=top;
+ if(best)best={i:best.i,k:best.k,n:best.n};
+ pt.c.set(A.sig,best);return best}
 function rbActive(){if(!(S.relMap&&RBF))return[];const y=yKey(),out=[];if(S.layer==="scr"){if(SCRD&&SCRF)SCRD.g.forEach(([k,a,b],i)=>{if(y>=a&&y<=b&&!SCOV.has(i)&&SCRF[i]&&SCRF[i].geometry.coordinates.length)out.push({f:SCRF[i],k,id:k+"_"+i,bb:null})});return out.concat(SCX)}for(const [k,a,b,names,bb,ov] of RBG)if(y>=a&&y<=b&&relV(k,y))for(const n of names){const f=RBF.get(n);if(f)out.push({f,k,id:k+n+a,bb:bb?{type:"Polygon",coordinates:[[[bb[0],bb[1]],[bb[0],bb[3]],[bb[2],bb[3]],[bb[2],bb[1]],[bb[0],bb[1]]]]}:null,x:ov})}return out}
 function rbPaint(){for(const G of [gRB,gRX]){G.selectAll("path.rbg").attr("d",d=>path(d.f));G.selectAll("clipPath path").attr("d",d=>path(d.bb))}}
 function drawRB(){const all=rbActive();for(const [G,data] of [[gRB,all.filter(d=>!d.x)],[gRX,all.filter(d=>d.x)]]){const sel=G.selectAll("g.rbi").data(data,d=>d.id);sel.exit().remove();
