@@ -1,26 +1,6 @@
 {
   "schema": 1,
-  "revision": 108,
-  "active": [
-    {
-      "id": "alphabet-fix",
-      "agent": "Claude",
-      "branch": "agent/claude/alphabet-fix",
-      "base_sha": "7187ad5d079e99eaf9a8eb3c756e031408fbe748",
-      "scope": [
-        "atlas/app.js",
-        "test/atlas_browser.py"
-      ],
-      "goal": "Alphabet layer: decide script by the interior of the main territory, not border points/exclaves",
-      "status": "review",
-      "updated_at": "2026-12-22T05:28:09Z",
-      "pr": 29
-    }
-  ],
-  "integration": {
-    "id": "alphabet-fix",
-    "agent": "Claude",
-    "pr": 29,
-    "updated_at": "2026-12-22T06:08:27Z"
-  }
+  "revision": 109,
+  "active": [],
+  "integration": null
 }
