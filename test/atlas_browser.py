@@ -540,24 +540,30 @@ def dacia(browser, url):
 def alphabets(browser, url):
     # Belgium held a concession in Tianjin and Romania's southern border runs through
     # Bulgaria's script area: neither may decide the colour of the whole country.
-    context = browser.new_context(viewport={"width": 412, "height": 860}, service_workers="block")
-    page = context.new_page()
-    errors = []
-    page.on("pageerror", lambda e: errors.append(str(e)))
-    page.route("https://**", lambda route: route.abort())
-    page.add_init_script("""localStorage.setItem('ch_intro','1');
-        localStorage.setItem('ch_layer','"scr"');localStorage.setItem('ch_t','1920.7')""")
-    page.goto(url)
-    page.wait_for_function("""() => {
-        const fill = {};
-        for (const p of document.querySelectorAll('#map .lay:last-child path.st'))
-          fill[p.__data__.properties.Name] = p.getAttribute('fill');
-        const latin = fill['Kingdom of Spain'];
-        return latin && latin === '#3F6FB5' && fill['Kingdom of Belgium'] === latin
-          && fill['Kingdom of Romania'] === latin && fill['Kingdom of Greece'] !== latin;
-    }""", timeout=20000)
-    assert not errors, errors
-    context.close()
+    # Overlapping or neighbouring regions must not flip ancient states either.
+    latin, greek, hebrew = "#3F6FB5", "#2A9D8F", "#2E4A9E"
+    for t, want in [("1920.7", {"Kingdom of Spain": latin, "Kingdom of Belgium": latin,
+                                "Kingdom of Romania": latin, "Kingdom of Greece": greek}),
+                    ("-299.5", {"Greek City-States": greek}),
+                    ("-39.5", {"Judea": hebrew, "Nabataeans": "#305ba6"})]:
+        context = browser.new_context(viewport={"width": 412, "height": 860}, service_workers="block")
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.route("https://**", lambda route: route.abort())
+        page.add_init_script(f"""localStorage.setItem('ch_intro','1');
+            localStorage.setItem('ch_layer','"scr"');localStorage.setItem('ch_t','{t}')""")
+        page.goto(url)
+        page.wait_for_function("""want => {
+            const fill = {};
+            for (const p of document.querySelectorAll('#map .lay:last-child path.st')) {
+              const d = p.__data__.properties;
+              fill[d.Name || d.NAME] = p.getAttribute('fill');
+            }
+            return Object.entries(want).every(([n, c]) => fill[n] === c);
+        }""", arg=want, timeout=20000)
+        assert not errors, errors
+        context.close()
     print("Alphabet colours OK")
 
 
