@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 106,
+  "revision": 107,
   "active": [
     {
       "id": "alphabet-fix",
@@ -12,9 +12,9 @@
         "test/atlas_browser.py"
       ],
       "goal": "Alphabet layer: decide script by the interior of the main territory, not border points/exclaves",
-      "status": "working",
-      "updated_at": "2026-12-22T05:28:03Z",
-      "pr": null
+      "status": "review",
+      "updated_at": "2026-12-22T05:28:09Z",
+      "pr": 29
     }
   ],
   "integration": null
