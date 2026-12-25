@@ -1,6 +1,25 @@
 {
   "schema": 1,
-  "revision": 113,
-  "active": [],
+  "revision": 114,
+  "active": [
+    {
+      "id": "import-fix",
+      "agent": "Claude",
+      "branch": "agent/claude/import-fix",
+      "base_sha": "288001b0b95f2fadea3b81d34aa70affcc6411fc",
+      "scope": [
+        "tool/build_data.py",
+        "tool/rulers.py",
+        "tool/explore.py",
+        "tool/wd_time.py",
+        "test/test_import.py",
+        "atlas/app.js"
+      ],
+      "goal": "Issue #30 PR 2 (R3): respect Wikidata date precision and calendar, pick starts, drop generic offices, complete title lists",
+      "status": "working",
+      "updated_at": "2026-12-25T15:03:40Z",
+      "pr": null
+    }
+  ],
   "integration": null
 }
