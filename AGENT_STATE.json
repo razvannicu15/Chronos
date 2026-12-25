@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 118,
+  "revision": 119,
   "active": [
     {
       "id": "import-dates",
@@ -20,5 +20,10 @@
       "pr": 33
     }
   ],
-  "integration": null
+  "integration": {
+    "id": "import-dates",
+    "agent": "Claude",
+    "pr": 33,
+    "updated_at": "2026-12-25T15:59:08Z"
+  }
 }
