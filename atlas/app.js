@@ -772,7 +772,8 @@ function setT(t,o){S.t=clamp(t,MINT,MAXT);aralVis();const p=partsOf(S.t);
 function tweenT(to,ms){const from=S.t;if(Math.abs(to-from)<1e-4)return;d3.transition("time").duration(ms||clamp(320+Math.log10(1+Math.abs(to-from))*260,320,1100)).tween("t",()=>x=>setT(from+(to-from)*d3.easeCubicInOut(x)))}
 document.addEventListener("pointerdown",e=>{if(S.playing&&e.target.closest("#feed,#xp"))play()},true);
 function play(){S.playing=!S.playing;$("#spd").hidden=!S.playing;$("#playIco").innerHTML=S.playing?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5l11 7-11 7z"/>';$("#bPlay").setAttribute("aria-label",S.playing?"Pauză":"Pornește animația");
- if(S.playing){if(S.t>=MAXT-.1)setT(MINT);let last=performance.now();const step=now=>{if(!S.playing)return;const dt=Math.min(.05,(now-last)/1000);last=now;setT(S.t+dt*S.speed*17.5/S.ppy);if(S.t>=MAXT){play();return}requestAnimationFrame(step)};requestAnimationFrame(step)}}
+ if(S.playing){if(S.t>=MAXT-.1)setT(MINT);let last=performance.now(),out=S.ppy>17.5; // sub un an pe secundă: axa revine lin la ani
+  const step=now=>{if(!S.playing)return;const dt=Math.min(.05,(now-last)/1000);last=now;if(out){S.ppy=Math.max(3,S.ppy*Math.exp(-dt*12));if(S.ppy===3){out=false;ls.set("ppy",3)}}setT(S.t+dt*S.speed*17.5/S.ppy);if(S.t>=MAXT){play();return}requestAnimationFrame(step)};requestAnimationFrame(step)}}
 $("#bPlay").onclick=play;
 $("#spd").onclick=()=>{S.speed=S.speed===1?2:S.speed===2?4:S.speed===4?.5:1;$("#spd").textContent=(S.speed===.5?"½":S.speed)+"×"};
 $("#bToday").onclick=()=>{const d=new Date();tweenT(fracT(d.getFullYear(),d.getMonth()+1,d.getDate()))};
@@ -819,7 +820,7 @@ const ptrs=new Map();let drag=null;
 tl.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;ptrs.set(e.pointerId,e.clientX);tl.setPointerCapture(e.pointerId);
  if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,t0:performance.now(),my:0,t:S.t,mv:0,id:e.target.dataset?e.target.dataset.id:null,pd:0,pp:S.ppy,vx:0,lt:performance.now(),lx:e.clientX,vert:false};else if(drag){drag.pd=0;drag.mv=99}});
 tl.addEventListener("pointermove",e=>{if(!drag||!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,e.clientX);
- if(ptrs.size>=2){const [a,b]=[...ptrs.values()];const d=Math.abs(a-b)+1;if(!drag.pd){drag.pd=d;drag.pp=S.ppy}else{S.ppy=clamp(drag.pp*d/drag.pd,.04,365*60);ls.set("ppy",S.ppy);setT(S.t)}return}
+ if(ptrs.size>=2){const [a,b]=[...ptrs.values()];const d=Math.abs(a-b)+1;if(!drag.pd){if(S.playing)play();drag.pd=d;drag.pp=S.ppy}else{S.ppy=clamp(drag.pp*d/drag.pd,.04,365*60);ls.set("ppy",S.ppy);setT(S.t)}return}
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.my=Math.max(drag.my,Math.abs(dy));if(!drag.mv&&Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){drag.vert=true}if(drag.vert)return;
  drag.mv=Math.max(drag.mv,Math.abs(dx));if(drag.mv>5){if(S.playing)play();const now=performance.now();drag.vx=(e.clientX-drag.lx)/Math.max(1,now-drag.lt);drag.lx=e.clientX;drag.lt=now;setT(drag.t-dx/S.ppy)}});
 function upPtr(e){ptrs.delete(e.pointerId);if(!drag)return;if(ptrs.size)return;
@@ -829,7 +830,7 @@ function upPtr(e){ptrs.delete(e.pointerId);if(!drag)return;if(ptrs.size)return;
  drag=null}
 tl.addEventListener("pointerup",upPtr);tl.addEventListener("pointercancel",upPtr);
 tlw.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();setT(S.t+e.deltaX/S.ppy);return}
- if(e.shiftKey)return;e.preventDefault();S.ppy=clamp(S.ppy*Math.exp(-e.deltaY*.0018),.04,365*60);ls.set("ppy",S.ppy);setT(S.t)},{passive:false});
+ if(e.shiftKey)return;e.preventDefault();if(S.playing)play();S.ppy=clamp(S.ppy*Math.exp(-e.deltaY*.0018),.04,365*60);ls.set("ppy",S.ppy);setT(S.t)},{passive:false});
 document.addEventListener("keydown",e=>{if(!compareBox.hidden){if(e.key==="Escape")closeOv();return}if(e.target.closest("input"))return;
  if(RT){
   if(e.key==="ArrowLeft")$("#rtP").click();
