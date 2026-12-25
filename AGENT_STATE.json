@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 117,
+  "revision": 118,
   "active": [
     {
       "id": "import-dates",
@@ -15,9 +15,9 @@
         "atlas/data/fix.json"
       ],
       "goal": "Issue #30 follow-up (R3): treaty signing dates, keep the most precise date, proxy wars, corrections after the first full import",
-      "status": "working",
-      "updated_at": "2026-12-25T15:46:56Z",
-      "pr": null
+      "status": "review",
+      "updated_at": "2026-12-25T15:50:15Z",
+      "pr": 33
     }
   ],
   "integration": null
