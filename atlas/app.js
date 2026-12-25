@@ -820,7 +820,7 @@ const ptrs=new Map();let drag=null;
 tl.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;ptrs.set(e.pointerId,e.clientX);tl.setPointerCapture(e.pointerId);
  if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,t0:performance.now(),my:0,t:S.t,mv:0,id:e.target.dataset?e.target.dataset.id:null,pd:0,pp:S.ppy,vx:0,lt:performance.now(),lx:e.clientX,vert:false};else if(drag){drag.pd=0;drag.mv=99}});
 tl.addEventListener("pointermove",e=>{if(!drag||!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,e.clientX);
- if(ptrs.size>=2){const [a,b]=[...ptrs.values()];const d=Math.abs(a-b)+1;if(!drag.pd){drag.pd=d;drag.pp=S.ppy}else{S.ppy=clamp(drag.pp*d/drag.pd,.04,365*60);ls.set("ppy",S.ppy);setT(S.t)}return}
+ if(ptrs.size>=2){const [a,b]=[...ptrs.values()];const d=Math.abs(a-b)+1;if(!drag.pd){if(S.playing)play();drag.pd=d;drag.pp=S.ppy}else{S.ppy=clamp(drag.pp*d/drag.pd,.04,365*60);ls.set("ppy",S.ppy);setT(S.t)}return}
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.my=Math.max(drag.my,Math.abs(dy));if(!drag.mv&&Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){drag.vert=true}if(drag.vert)return;
  drag.mv=Math.max(drag.mv,Math.abs(dx));if(drag.mv>5){if(S.playing)play();const now=performance.now();drag.vx=(e.clientX-drag.lx)/Math.max(1,now-drag.lt);drag.lx=e.clientX;drag.lt=now;setT(drag.t-dx/S.ppy)}});
 function upPtr(e){ptrs.delete(e.pointerId);if(!drag)return;if(ptrs.size)return;
@@ -830,7 +830,7 @@ function upPtr(e){ptrs.delete(e.pointerId);if(!drag)return;if(ptrs.size)return;
  drag=null}
 tl.addEventListener("pointerup",upPtr);tl.addEventListener("pointercancel",upPtr);
 tlw.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();setT(S.t+e.deltaX/S.ppy);return}
- if(e.shiftKey)return;e.preventDefault();S.ppy=clamp(S.ppy*Math.exp(-e.deltaY*.0018),.04,365*60);ls.set("ppy",S.ppy);setT(S.t)},{passive:false});
+ if(e.shiftKey)return;e.preventDefault();if(S.playing)play();S.ppy=clamp(S.ppy*Math.exp(-e.deltaY*.0018),.04,365*60);ls.set("ppy",S.ppy);setT(S.t)},{passive:false});
 document.addEventListener("keydown",e=>{if(!compareBox.hidden){if(e.key==="Escape")closeOv();return}if(e.target.closest("input"))return;
  if(RT){
   if(e.key==="ArrowLeft")$("#rtP").click();

@@ -613,7 +613,8 @@ def corrections(browser, url):
 def playback(browser, url):
     # Play covers years at a usable pace even if the timeline was left zoomed on months or days.
     def start(zoom):
-        context = browser.new_context(viewport={"width": 412, "height": 860}, locale="ro-RO", service_workers="block")
+        context = browser.new_context(viewport={"width": 412, "height": 860}, locale="ro-RO",
+                                      has_touch=True, service_workers="block")
         page = context.new_page()
         page.set_default_timeout(20000)
         page.route("https://**", lambda route: route.abort())
@@ -639,6 +640,33 @@ def playback(browser, url):
     page.wait_for_function(f"{year}>=1702")
     assert page.evaluate("localStorage.getItem('ch_ppy')") == "10"
     context.close()
+    # A manual zoom during the return to years pauses playback and is kept, also after a reload.
+    for gesture in ("pinch", "wheel"):
+        context, page = start(9125)
+        box = page.locator("#tlw").bounding_box()
+        x, y = box["x"] + box["width"] / 2, box["y"] + 20
+        if gesture == "pinch":
+            cdp = context.new_cdp_session(page)
+
+            def touch(kind, gap=None):
+                points = [] if gap is None else [{"x": x - gap, "y": y, "id": 0}, {"x": x + gap, "y": y, "id": 1}]
+                cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": points})
+            touch("touchStart", 45)
+            for gap in (50, 65, 90, 110):
+                touch("touchMove", gap)
+            touch("touchEnd")
+        else:
+            page.mouse.move(x, y)
+            page.mouse.wheel(0, -120)
+        expect(page.locator("#spd")).to_be_hidden()
+        zoom = page.evaluate("localStorage.getItem('ch_ppy')")
+        assert float(zoom) > 17.5, zoom
+        page.wait_for_timeout(1200)
+        assert page.evaluate("localStorage.getItem('ch_ppy')") == zoom
+        page.reload()
+        expect(page.locator("#map path.st").first).to_be_attached()
+        assert page.evaluate("localStorage.getItem('ch_ppy')") == zoom
+        context.close()
     print("Playback pace OK")
 
 
