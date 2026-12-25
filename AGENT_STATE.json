@@ -1,30 +1,24 @@
 {
   "schema": 1,
-  "revision": 116,
+  "revision": 117,
   "active": [
     {
-      "id": "import-fix",
+      "id": "import-dates",
       "agent": "Claude",
-      "branch": "agent/claude/import-fix",
-      "base_sha": "288001b0b95f2fadea3b81d34aa70affcc6411fc",
+      "branch": "agent/claude/import-dates",
+      "base_sha": "561528e45a13663cdbf654ebbc29bb95d99688a6",
       "scope": [
         "tool/build_data.py",
-        "tool/rulers.py",
-        "tool/explore.py",
         "tool/wd_rules.py",
         "test/test_import.py",
-        "atlas/app.js"
+        "test/test_fix_data.py",
+        "atlas/data/fix.json"
       ],
-      "goal": "Issue #30 PR 2 (R3): respect Wikidata date precision and calendar, pick starts, drop generic offices, complete title lists",
-      "status": "review",
-      "updated_at": "2026-12-25T15:09:23Z",
-      "pr": 32
+      "goal": "Issue #30 follow-up (R3): treaty signing dates, keep the most precise date, proxy wars, corrections after the first full import",
+      "status": "working",
+      "updated_at": "2026-12-25T15:46:56Z",
+      "pr": null
     }
   ],
-  "integration": {
-    "id": "import-fix",
-    "agent": "Claude",
-    "pr": 32,
-    "updated_at": "2026-12-25T15:33:51Z"
-  }
+  "integration": null
 }
