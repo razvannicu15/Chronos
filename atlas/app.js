@@ -78,10 +78,27 @@ function monthDays(y,m){
 const fracT=(y,m,d)=>y+(m?(m-1+(d?(Math.min(d,monthDays(y,m))-1)/monthDays(y,m):.5))/12:.5);
 const roFix=(ro,en)=>(!ro||ro===en)&&window.roTitle?window.roTitle(en||ro):ro;
 const roIsEn=(ro,en)=>(!ro||ro===en)&&(!window.roTitle||window.roTitle(en||ro)===(en||ro));
-function mkEv(a,src){return{roIsEn:roIsEn(a[7],a[8]),win:a[16]||null,id:"e"+a[0],q:a[0],y:a[1],m:a[2],d:a[3],t:fracT(a[1],a[2],a[3]),cat:a[4],lat:a[5],lon:a[6],ro:roFix(a[7],a[8]),en:a[8],dro:a[9],den:a[10],tro:a[11],ten:a[12],img:a[13],links:a[14],ey:a[15],k:"ev",src}}
-function mkSp(a){return{roIsEn:roIsEn(a[5],a[6]),id:"s"+a[0],q:a[0],s:a[1],e:a[2],g:a[3],cat:a[4],ro:roFix(a[5],a[6]),en:a[6],desc:a[7],tro:a[8],ten:a[9],links:a[10],img:a[11],k:"sp"}}
-function mkPp(a){return{id:"p"+a[0],q:a[0],s:a[1],e:a[2]==null?(a[1]>1920?2026:a[1]+60):a[2],alive:a[2]==null&&a[1]>1920,ro:a[3],en:a[4],desc:a[5],tro:a[6],ten:a[7],img:a[8],links:a[9],lat:a[10],lon:a[11],g:"ppl",cat:"ppl",k:"pp"}}
-function mkCt(a){return{q:a[0],lat:a[1],lon:a[2],ro:a[3],en:a[4],links:a[5],inc:a[6],dis:a[7],names:a[8]||[]}}
+/* corecturi verificate, aplicate peste datele importate (data/fix.json); fără fișier rămân datele brute */
+const FIX={},FIXP=fetch("data/fix.json").then(r=>r.ok?r.json():{}).then(d=>Object.assign(FIX,d)).catch(()=>FIX);
+const fixed=(kind,a,put)=>{const f=FIX[kind]?.[a[0]];if(!f)return a;a=a.slice();put(a,f);return a};
+function mergeTerms(rows){const out=[];for(const r of rows){const o=out.find(x=>x[2]===r[2]&&(x[1]==null||r[0]<x[1])&&(r[1]==null||x[0]<r[1]));if(!o)out.push(r.slice());else{o[0]=Math.min(o[0],r[0]);o[1]=o[1]==null||r[1]==null?null:Math.max(o[1],r[1])}}return out}
+// toate domniile aceleiași persoane în același stat, ex. Mihai I: 1927 – 1930, 1940 – 1947
+function termText(pq,x){const t=RULD[pq].filter(r=>r[2]===x[2]).map(r=>fmtY(r[0])+(r[1]!=null&&r[1]!==r[0]?" – "+fmtY(r[1]):""));return t.slice(0,2).map(v=>v.replace(/ /g,"\u00a0")).join(", ")+(t.length>2?" …":"")}
+function fixTerms(rows,f){
+ if(f){
+  if(f.clip)rows=rows.filter(r=>(r[1]??r[0])>=f.clip[0]&&r[0]<=f.clip[1]);
+  if(f.keep)rows=rows.filter(r=>f.keep.includes(r[2]));
+  if(f.drop)rows=rows.filter(r=>!f.drop.includes(r[2]));
+  rows=rows.map(r=>r.slice());
+  for(const [q,at,a,b] of f.set||[]){const r=rows.find(x=>x[2]===q&&x[0]===at);if(r){r[0]=a;r[1]=b}}
+  for(const r of f.add||[])if(!rows.some(x=>x[2]===r[2]&&x[0]===r[0]))rows.push(r.slice());
+  rows.sort((a,b)=>a[0]-b[0]||(a[1]??1e4)-(b[1]??1e4));
+ }
+ return mergeTerms(rows)}
+function mkEv(a,src){a=fixed("ev",a,(x,f)=>{[x[1],x[2],x[3],x[15]]=f});return{roIsEn:roIsEn(a[7],a[8]),win:a[16]||null,id:"e"+a[0],q:a[0],y:a[1],m:a[2],d:a[3],t:fracT(a[1],a[2],a[3]),cat:a[4],lat:a[5],lon:a[6],ro:roFix(a[7],a[8]),en:a[8],dro:a[9],den:a[10],tro:a[11],ten:a[12],img:a[13],links:a[14],ey:a[15],k:"ev",src}}
+function mkSp(a){a=fixed("sp",a,(x,f)=>{[x[1],x[2]]=f});return{roIsEn:roIsEn(a[5],a[6]),id:"s"+a[0],q:a[0],s:a[1],e:a[2],g:a[3],cat:a[4],ro:roFix(a[5],a[6]),en:a[6],desc:a[7],tro:a[8],ten:a[9],links:a[10],img:a[11],k:"sp"}}
+function mkPp(a){let ca=false;a=fixed("pp",a,(x,f)=>{[x[1],x[2]]=f;ca=!!f[2]});return{ca,id:"p"+a[0],q:a[0],s:a[1],e:a[2]==null?(a[1]>1920?2026:a[1]+60):a[2],alive:a[2]==null&&a[1]>1920,ro:a[3],en:a[4],desc:a[5],tro:a[6],ten:a[7],img:a[8],links:a[9],lat:a[10],lon:a[11],g:"ppl",cat:"ppl",k:"pp"}}
+function mkCt(a){a=fixed("ct",a,(x,f)=>{x[6]=f[0]});return{q:a[0],lat:a[1],lon:a[2],ro:a[3],en:a[4],links:a[5],inc:a[6],dis:a[7],names:a[8]||[]}}
 function addEvents(list){let n=0;for(const e of list){if(QSEEN.has(e.id))continue;QSEEN.add(e.id);EV.push(e);BYID.set(e.id,e);n++}EV.sort((a,b)=>a.t-b.t);return n}
 function lowerT(t){let lo=0,hi=EV.length;while(lo<hi){const m=(lo+hi)>>1;if(EV[m].t<t)lo=m+1;else hi=m}return lo}
 
@@ -89,8 +106,8 @@ function lowerT(t){let lo=0,hi=EV.length;while(lo<hi){const m=(lo+hi)>>1;if(EV[m
 const yOf=t=>{let y=Math.floor(t);return y===0?1:y};
 const fmtY=y=>{y=Math.round(y);return y<0?`${-y} ${L.bc}`:String(y)};
 function partsOf(t){const y=yOf(t);const f=t-Math.floor(t);const mi=clamp(Math.floor(f*12+1e-9),0,11),days=monthDays(y,mi+1);const d=clamp(Math.floor((f*12-mi)*days+1e-8)+1,1,days);return{y,mi,d}}
-function fmtWhen(o){if(o.k!=="ev")return `${fmtY(o.s)} – ${o.alive?"…":fmtY(o.e)}`;let s=fmtY(o.y);if(o.m)s=(o.d?o.d+" ":"")+L.monF[o.m-1]+" "+s;return s}
-function fmtShort(o){if(o.k!=="ev")return `${fmtY(o.s)}–${o.alive?"":fmtY(o.e)}`;if(o.m&&o.d)return `${o.d} ${L.mon[o.m-1]} ${fmtY(o.y)}`;if(o.m)return `${L.mon[o.m-1]} ${fmtY(o.y)}`;return fmtY(o.y)}
+function fmtWhen(o){if(o.k!=="ev")return `${o.ca?"≈ ":""}${fmtY(o.s)} – ${o.alive?"…":fmtY(o.e)}`;let s=fmtY(o.y);if(o.m)s=(o.d?o.d+" ":"")+L.monF[o.m-1]+" "+s;return s}
+function fmtShort(o){if(o.k!=="ev")return `${o.ca?"≈ ":""}${fmtY(o.s)}–${o.alive?"":fmtY(o.e)}`;if(o.m&&o.d)return `${o.d} ${L.mon[o.m-1]} ${fmtY(o.y)}`;if(o.m)return `${L.mon[o.m-1]} ${fmtY(o.y)}`;return fmtY(o.y)}
 const eraOf=y=>L.eras[y<-800?0:y<476?1:y<1453?2:y<1789?3:y<1914?4:5];
 
 /* ---------- nativ ---------- */
@@ -1055,7 +1072,7 @@ async function focusSpan(s,y){let ix;try{ix=await clioIdx()}catch{CLIO=null;retu
 function openSpan(s){S.sel=s;pushRecent(s);queueTr(s);const isP=s.k==="pp";
  const inside=[];const i0=lowerT(s.s),i1=lowerT(s.e+1);for(let i=i0;i<i1;i++){const e=EV[i];if(e.links>=15)inside.push(e)}inside.sort((a,b)=>b.links-a.links);
  const mid=isP?s.s+Math.min(35,(s.e-s.s)/2):s.s+.5;if(S.t<s.s||S.t>s.e+1)tweenT(mid);if(!isP)focusSpan(s,S.t<s.s||S.t>s.e+1?Math.floor(mid):yKey());
- showSheet(`<i style="background:${isP?css("--ink2"):CATC[s.cat]}"></i><span>${isP?L.person:s.g==="war"?L.cat.war:s.g==="pol"?L.cat.pol:L.grp.idea.charAt(0)+L.grp.idea.slice(1).toLowerCase()}</span><span style="color:var(--mut)">· ${esc(fmtWhen(s))} (${(s.alive?2026:s.e)-s.s} ${L.years})</span>`,nm(s),
+ showSheet(`<i style="background:${isP?css("--ink2"):CATC[s.cat]}"></i><span>${isP?L.person:s.g==="war"?L.cat.war:s.g==="pol"?L.cat.pol:L.grp.idea.charAt(0)+L.grp.idea.slice(1).toLowerCase()}</span><span style="color:var(--mut)">· ${esc(fmtWhen(s))}${s.ca?"":` (${(s.alive?2026:s.e)-s.s} ${L.years})`}</span>`,nm(s),
   `<div id="wk"><div class="skel" style="height:160px;border-radius:14px"></div><div class="skel"></div></div>
   ${actions(s,`<button class="act" data-a="start">${ICO(IC.clock)}${esc(fmtY(s.s))}</button>`)}
   <div class="secT">${L.during.toUpperCase()}</div>${inside.length?`<div class="rel">${inside.slice(0,10).sort((a,b)=>a.t-b.t).map(relItem).join("")}</div>`:`<p class="note">${L.none}</p>`}`);
@@ -1108,7 +1125,8 @@ function localizeRulers(rows){
  }
  return rows;
 }
-const rulers=()=>RUL||(RUL=fetch("data/rulers.json?v="+encodeURIComponent(document.lastModified)).then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>{
+const rulers=()=>RUL||(RUL=fetch("data/rulers.json?v="+encodeURIComponent(document.lastModified)).then(r=>r.ok?r.json():{}).catch(()=>({})).then(async d=>{
+ await FIXP;for(const q in d)d[q]=fixTerms(d[q],FIX.rul?.[q]);
  for(const rows of Object.values(d))localizeRulers(rows);
  RULD={...d,...roTerms};
  if(dacKings.length)RULD[DACIA]=dacKings;
@@ -1116,7 +1134,7 @@ const rulers=()=>RUL||(RUL=fetch("data/rulers.json?v="+encodeURIComponent(docume
 }));
 let PPQ=null;
 function rulLine(r){return fmtY(r.s)+(r.e0!=null&&r.e0!==r.s?" – "+fmtY(r.e0):"")}
-let OFFD=null;fetch("data/offices.json?v="+encodeURIComponent(document.lastModified)).then(r=>r.ok?r.json():[]).then(d=>{OFFD=d||[];for(const o of OFFD)localizeRulers(o.l);schedule()}).catch(()=>{OFFD=[]});
+let OFFD=null;const OFFP=fetch("data/offices.json?v="+encodeURIComponent(document.lastModified)).then(r=>r.ok?r.json():[]).then(async d=>{await FIXP;OFFD=d||[];for(const o of OFFD){o.l=fixTerms(o.l,FIX.off?.[o.id]);localizeRulers(o.l)}schedule();return OFFD}).catch(()=>OFFD=[]);
 const OFC=new Map();function officeFor(f,y){if(!OFFD||!f)return null;const k=f.properties.qid+"|"+Math.round(y);if(OFC.has(k))return OFC.get(k);let res=null;
  for(const o of OFFD){const ll=OFFLL[o.id];if(!ll||!d3.geoContains(f,ll))continue;if(o.l.some((r,i,A)=>r[0]<=y&&y<=(r[1]==null?(i===A.length-1?1e4:r[0]+1):r[1]))){res={o,ll};break}}OFC.set(k,res);return res}
 async function loadRulers(pr){S.selRul=null;let R=(await rulers())[pr.qid];if((!R||!R.length)&&S.fitF){const of=officeFor(S.fitF,yKey());if(of)R=of.o.l}const key=pr.NAME;
@@ -1404,7 +1422,7 @@ function renderRes(){const box=$("#res");
  const rl=[],gd=[];if(RULD){const seenP=new Set(people);for(const [pq,L0] of Object.entries(RULD)){for(const x of L0){if(seenP.has(x[2])||(x[2]==="Q118755"&&byAncient.get("mihai")?.terms.some(t=>t.startsWith(q))))continue;if(score(x[3])||score(x[4])){seenP.add(x[2]);rl.push([pq,x])}}if(rl.length>40)break}rl.sort((a,b)=>(norm(a[1][S.lang==="ro"&&a[1][4]?4:3]).startsWith(q)?0:1)-(norm(b[1][S.lang==="ro"&&b[1][4]?4:3]).startsWith(q)?0:1)||(a[1][4]?0:1)-(b[1][4]?0:1))}
  if(MYTHD)for(const c of MYTHD){for(const n of c.n){if(norm(n[1]).includes(q)||(n[2]&&norm(n[2]).includes(q)))gd.push([c,n])}}
  gd.sort((a,b)=>b[1][6]-a[1][6]);
- const rh=rl.slice(0,5).map(([pq,x])=>`<button class="ri" data-rl="${pq}|${x[0]}|${x[2]}"><i style="background:${css("--acc")}"></i><span>♔ ${esc(S.lang==="ro"&&x[4]?x[4]:x[3])}</span><em>${esc(fmtY(x[0])+(x[1]!=null&&x[1]!==x[0]?" – "+fmtY(x[1]):""))}</em></button>`).join(""),
+ const rh=rl.slice(0,5).map(([pq,x])=>`<button class="ri" data-rl="${pq}|${x[0]}|${x[2]}"><i style="background:${css("--acc")}"></i><span>♔ ${esc(S.lang==="ro"&&x[4]?x[4]:x[3])}</span><em>${esc(termText(pq,x))}</em></button>`).join(""),
   gh=gd.slice(0,5).map(([c,n])=>`<button class="ri" data-gd="${c.id}|${n[0]}"><i style="background:${c.c}"></i><span>${esc(S.lang==="ro"&&n[2]?n[2]:n[1])}</span><em>${esc((S.lang==="ro"?c.ro:c.en).replace(/^Mitologia /,""))}</em></button>`).join("");
  const shownStates=new Set(res.filter(([,o])=>o.k==="sp").slice(0,10).map(([,o])=>norm(nm(o))));
  const current=[...states].filter(([id,n])=>!shownStates.has(norm(n))&&
@@ -1627,10 +1645,10 @@ async function renderXp(){const p=XS.page==="myth"?"rel":XS.page,X=L.xp;let h=""
   const BR=await relBranches(r.q);
   h=xhead(S.lang==="ro"&&r.ro?r.ro:r.en).replace(/<\/div>$/,`<button class="pill" data-gr="${r.q}" data-y="${RELY[r.q]!=null?RELY[r.q]:r.inc==null?"":r.inc}">${esc(X.onMap)}</button></div>`)+`<div class="xb">${r.img?`<img src="${esc(ximg(r.img,640))}" alt="" loading="lazy" style="width:100%;max-height:200px;object-fit:cover;border-radius:16px" onerror="this.remove()">`:""}${await relInfoCard(r.q)}<div class="xr"><span><b>${esc(S.lang==="ro"&&r.ro?r.ro:r.en)}</b></span>${xext(xwiki(r.a,r.ar))}</div>${r.q==="Q9089"||r.q==="Q812767"?`<button class="xc" data-xg="mythT|${r.q==="Q9089"?"hindu":"japan"}" style="margin-top:10px"><span><b>${esc(S.lang==="ro"?"Mituri și zei":"Myths and gods")}</b><small>${esc(S.lang==="ro"?"Zeii și poveștile acestei religii":"The gods and stories of this religion")}</small></span></button>`:""}${BR}</div>`}
  else if(p==="rul"){const D={...await jget("data/rulers_names.json"),...dacNames,...roNames};const list=D?Object.entries(D).map(([q,a])=>({q,n:pName({NAME:a[0],qid:q}),a})).sort((x,y)=>x.n.localeCompare(y.n,S.lang)):[];
-  const O=await jget("data/offices.json");
+  const O=await OFFP;
   h=xhead(X.rul)+`<div class="xb">${O&&O.length?`<div class="secT">${esc(X.titles)}</div><div>${O.map(o=>`<button class="xr" data-xg="offT|${o.id}"><span><b>${esc(S.lang==="ro"?o.ro:o.en)}</b><small>${esc(fmtY(o.l[0][0]))} – ${esc(fmtY(o.l[o.l.length-1][1]||o.l[o.l.length-1][0]))} · ${esc(L.xp.rulN(o.l.length))}</small></span></button>`).join("")}</div><div class="secT">${esc(X.states)}</div>`:""}<input class="xs" id="xsr" type="search" placeholder="${esc(X.srch)}" autocomplete="off">${list.length?`<div id="xl"></div>`:`<p class="xnote">${esc(X.none)}</p>`}</div>`;
-  after=()=>{const box=$("#xl"),inp=$("#xsr");if(!box)return;const draw=()=>{const t=inp.value.trim().toLowerCase();box.innerHTML=list.filter(x=>!t||x.n.toLowerCase().includes(t)).slice(0,300).map(x=>`<button class="xr" data-xg="rulT|${x.q}"><span><b>${esc(x.n)}</b><small>${esc(fmtY(x.a[1]))} – ${esc(fmtY(x.a[2]>=9999?2024:x.a[2]))} · ${esc(L.xp.rulN(x.a[3]))}</small></span></button>`).join("")};inp.oninput=draw;draw()}}
- else if(p==="offT"){const O=await jget("data/offices.json"),o=O&&O.find(x=>x.id===XS.arg);if(!o){xgo("rul");return}
+  after=()=>{const box=$("#xl"),inp=$("#xsr");if(!box)return;const draw=()=>{const t=inp.value.trim().toLowerCase();box.innerHTML=list.filter(x=>!t||x.n.toLowerCase().includes(t)).slice(0,300).map(x=>`<button class="xr" data-xg="rulT|${x.q}"><span><b>${esc(x.n)}</b><small>${esc(fmtY(x.a[1]))} – ${esc(fmtY(x.a[2]>=9999?2024:x.a[2]))} · ${esc(L.xp.rulN(RULD?.[x.q]?.length??x.a[3]))}</small></span></button>`).join("")};inp.oninput=draw;draw()}}
+ else if(p==="offT"){const O=await OFFP,o=O&&O.find(x=>x.id===XS.arg);if(!o){xgo("rul");return}
   const ll=OFFLL[o.id]||["",""];let last=null,hh="";
   for(const r of localizeRulers(o.l)){const fam=S.lang==="ro"&&r[7]?r[7]:r[6]||"";if(fam!==last){hh+=`<div class="dyn">${esc(fam||X.dyn)}</div>`;last=fam}
    hh+=`<button class="xr" data-pick="1" data-gm="${r[0]}|${ll[0]}|${ll[1]}"><span><b>${esc(S.lang==="ro"&&r[4]?r[4]:r[3])}</b><small>${esc(fmtY(r[0])+(r[1]!=null&&r[1]!==r[0]?" – "+fmtY(r[1]):""))}</small></span>${xext(r[5]?"https://en.wikipedia.org/wiki/"+wenc(r[5]):"https://www.wikidata.org/wiki/"+r[2])}</button>`}
@@ -1759,7 +1777,7 @@ async function offlineAll(){if(OFF.busy)return;OFF.ok=0;ls.set("offline",0);let 
 (async()=>{
  try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),700);const j=await (await fetch("/api/ping",{signal:ctl.signal,cache:"no-store"})).json();S.native=!!j.native;S.ver=j.version||"";if(S.native)setTimeout(dataCheck,25000);S.date=j.date||"";if(j.auto!=null)S.auto=!!j.auto}catch(e){}
  if(!S.native&&!S.date){const d=new Date(document.lastModified);if(!isNaN(d))S.date=d.toISOString().slice(0,10)}
- const [core,man,ph,lnd]=await Promise.all([fetch("data/core.json").then(r=>r.json()),fetch("data/manifest.json").then(r=>r.json()).catch(()=>null),fetch("data/physical.json").then(r=>r.json()).catch(()=>null),fetch("maps/land.json").then(r=>r.json()).catch(()=>null)]);
+ const [core,man,ph,lnd]=await Promise.all([fetch("data/core.json").then(r=>r.json()),fetch("data/manifest.json").then(r=>r.json()).catch(()=>null),fetch("data/physical.json").then(r=>r.json()).catch(()=>null),fetch("maps/land.json").then(r=>r.json()).catch(()=>null),FIXP]);
  GEN=core.gen||"";PK.man=man;
  SP=core.spans.filter(a=>!dacAreas.length||Number(a[0])!==173082).map(mkSp);
  // The imported period sometimes joins the medieval voivodeship to the later principality.

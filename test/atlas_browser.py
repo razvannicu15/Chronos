@@ -567,6 +567,49 @@ def alphabets(browser, url):
     print("Alphabet colours OK")
 
 
+def corrections(browser, url):
+    # data/fix.json is applied over the imported data: Julian-calendar days, missing rulers,
+    # no rulers from unrelated states.
+    context = browser.new_context(viewport={"width": 412, "height": 860}, locale="ro-RO", service_workers="block")
+    page = context.new_page()
+    page.set_default_timeout(20000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.route("https://**", lambda route: route.abort())
+    page.add_init_script("localStorage.setItem('ch_intro','1')")
+    page.goto(url)
+    expect(page.locator("#map path.st").first).to_be_attached()
+    results = page.locator("#res")
+
+    def search(text):
+        page.locator("#bSearch").click()
+        page.locator("#q").fill(text)
+
+    search("Hastings")
+    expect(results).to_contain_text("14 oct 1066")
+    page.evaluate("window.chronosBack()")
+    search("Euromaidan")
+    expect(results).to_contain_text("21 noi 2013")
+    page.evaluate("window.chronosBack()")
+    search("Matei Basarab")
+    expect(results.locator("[data-rl]")).to_contain_text("1632 – 1654")
+    page.evaluate("window.chronosBack()")
+    for text, wanted in (("Asediul Niceei", "14 mai 1097"), ("Asediul Lisabonei", "1147"),
+                         ("Attila", "≈ 406–453"), ("Mihai I al României", "1927 – 1930, 1940 – 1947")):
+        search(text)
+        expect(results).to_contain_text(wanted)
+        expect(results).not_to_contain_text("noi 1147")
+        page.evaluate("window.chronosBack()")
+    # Search for a valid ruler first, so an empty list cannot pass before the data loads.
+    search("Amangkurat")
+    expect(results.locator("[data-rl]").first).to_be_visible()
+    page.locator("#q").fill("Randy Williams")
+    expect(results.locator("[data-rl]")).to_have_count(0)
+    assert not errors, errors
+    context.close()
+    print("Data corrections OK")
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[1]
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Static, directory=str(root))) as server:
@@ -579,6 +622,7 @@ if __name__ == "__main__":
             ruler_names(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
             regional(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
             alphabets(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
+            corrections(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
             dacia(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
             for viewport in [(344, 760), (412, 915), (820, 850), (1366, 768)]:
                 smoke(browser, f"http://127.0.0.1:{server.server_port}/atlas/", *viewport)
