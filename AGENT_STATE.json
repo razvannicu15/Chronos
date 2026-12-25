@@ -1,29 +1,6 @@
 {
   "schema": 1,
-  "revision": 112,
-  "active": [
-    {
-      "id": "data-fixes",
-      "agent": "Claude",
-      "branch": "agent/claude/data-fixes",
-      "base_sha": "6be54719de54c0531f13a7d46fca2119c78385d5",
-      "scope": [
-        "atlas/app.js",
-        "atlas/data/fix.json",
-        "atlas/data/trasee/ww1.json",
-        "test/atlas_browser.py",
-        "test/test_fix_data.py"
-      ],
-      "goal": "Issue #30 PR 1: curated corrections layer applied over imported data at load time",
-      "status": "review",
-      "updated_at": "2026-12-25T14:43:45Z",
-      "pr": 31
-    }
-  ],
-  "integration": {
-    "id": "data-fixes",
-    "agent": "Claude",
-    "pr": 31,
-    "updated_at": "2026-12-25T15:00:17Z"
-  }
+  "revision": 113,
+  "active": [],
+  "integration": null
 }
