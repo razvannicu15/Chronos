@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 114,
+  "revision": 115,
   "active": [
     {
       "id": "import-fix",
@@ -11,14 +11,14 @@
         "tool/build_data.py",
         "tool/rulers.py",
         "tool/explore.py",
-        "tool/wd_time.py",
+        "tool/wd_rules.py",
         "test/test_import.py",
         "atlas/app.js"
       ],
       "goal": "Issue #30 PR 2 (R3): respect Wikidata date precision and calendar, pick starts, drop generic offices, complete title lists",
-      "status": "working",
-      "updated_at": "2026-12-25T15:03:40Z",
-      "pr": null
+      "status": "review",
+      "updated_at": "2026-12-25T15:09:23Z",
+      "pr": 32
     }
   ],
   "integration": null
