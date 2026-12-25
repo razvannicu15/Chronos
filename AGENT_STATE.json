@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 110,
+  "revision": 111,
   "active": [
     {
       "id": "data-fixes",
@@ -11,14 +11,13 @@
         "atlas/app.js",
         "atlas/data/fix.json",
         "atlas/data/trasee/ww1.json",
-        "atlas/data/religions.json",
         "test/atlas_browser.py",
         "test/test_fix_data.py"
       ],
       "goal": "Issue #30 PR 1: curated corrections layer applied over imported data at load time",
-      "status": "working",
-      "updated_at": "2026-12-25T14:34:22Z",
-      "pr": null
+      "status": "review",
+      "updated_at": "2026-12-25T14:43:45Z",
+      "pr": 31
     }
   ],
   "integration": null
