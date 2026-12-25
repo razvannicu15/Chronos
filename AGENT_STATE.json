@@ -1,29 +1,6 @@
 {
   "schema": 1,
-  "revision": 119,
-  "active": [
-    {
-      "id": "import-dates",
-      "agent": "Claude",
-      "branch": "agent/claude/import-dates",
-      "base_sha": "561528e45a13663cdbf654ebbc29bb95d99688a6",
-      "scope": [
-        "tool/build_data.py",
-        "tool/wd_rules.py",
-        "test/test_import.py",
-        "test/test_fix_data.py",
-        "atlas/data/fix.json"
-      ],
-      "goal": "Issue #30 follow-up (R3): treaty signing dates, keep the most precise date, proxy wars, corrections after the first full import",
-      "status": "review",
-      "updated_at": "2026-12-25T15:50:15Z",
-      "pr": 33
-    }
-  ],
-  "integration": {
-    "id": "import-dates",
-    "agent": "Claude",
-    "pr": 33,
-    "updated_at": "2026-12-25T15:59:08Z"
-  }
+  "revision": 120,
+  "active": [],
+  "integration": null
 }
