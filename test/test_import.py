@@ -1,6 +1,7 @@
 """Wikidata import rules, checked offline with values copied from Wikidata's RDF export."""
 import io
 import json
+import re
 import runpy
 import sys
 import urllib.parse
@@ -79,31 +80,95 @@ def cell(**values):
     return {k: {"value": str(x)} for k, x in values.items()}
 
 
-def test_build_data_uses_precise_dates(monkeypatch):
-    seen = []
+def ids_in(q):
+    return [int(x) for x in re.findall(r"wd:Q(\d+)", q.split("VALUES ?x {")[1].split("}")[0])]
 
-    def sparql(q, tries=4):
-        seen.append(q)
-        if "timePrecision" in q and "P585" in q and "wd:Q178561;" in q:
-            return [cell(x=WD + "Q83224", k="P585", t="1066-10-20T00:00:00Z", pr=11, cal=JUL, rk="http://wikiba.se/ontology#NormalRank"),
-                    cell(x=WD + "Q83224", k="P585", t="1067-01-01T00:00:00Z", pr=9, cal=GREG, rk="http://wikiba.se/ontology#DeprecatedRank")]
-        if "wd:Q178561;" in q and "?c1" in q:
-            return [cell(x=WD + "Q83224", links=90, en="Battle of Hastings", c1="Point(0.48 50.91)")]
-        if "timePrecision" in q and "P569" in q and '"1100-01' in q:
-            return [cell(x=WD + "Q171520", k="P569", t="1200-01-01T00:00:00Z", pr=7, cal=JUL, rk="x#NormalRank"),
-                    cell(x=WD + "Q171520", k="P570", t="1187-10-27T00:00:00Z", pr=11, cal=JUL, rk="x#NormalRank")]
-        if "?bc" in q and '"1100-01' in q:
-            return [cell(x=WD + "Q171520", links=60, en="Urban III")]
+
+class FakeWikidata:
+    """Answers the light queries of build_data.py. `down` decides which queries fail for good."""
+    def __init__(self, people=(171520,), down=lambda q: False):
+        self.people, self.down, self.seen = list(people), down, []
+
+    def __call__(self, q, tries=4):
+        self.seen.append(q)
+        if self.down(q):
+            raise RuntimeError("Wikidata nu răspunde")
+        rank = "http://wikiba.se/ontology#NormalRank"
+        if "SELECT DISTINCT ?x ?links" in q:
+            if "wd:Q178561;" in q:
+                return [cell(x=WD + "Q83224", links=90)]
+            if "wd:Q5." in q and "?links >= 55" in q:
+                return [cell(x=WD + f"Q{k}", links=60) for k in self.people]
+            return []
+        ids = ids_in(q)
+        if "psv:P585" in q and 83224 in ids:
+            return [cell(x=WD + "Q83224", t="1066-10-20T00:00:00Z", pr=11, cal=JUL, rk=rank),
+                    cell(x=WD + "Q83224", t="1060-01-01T00:00:00Z", pr=9, cal=GREG, rk=rank.replace("Normal", "Deprecated"))]
+        if "psv:P569" in q:
+            return [cell(x=WD + f"Q{k}", t="1200-01-01T00:00:00Z", pr=7, cal=JUL, rk=rank) for k in ids]
+        if "psv:P570" in q:
+            return [cell(x=WD + f"Q{k}", t="1187-10-27T00:00:00Z", pr=11, cal=JUL, rk=rank) for k in ids]
+        if "?ten" in q:
+            return [cell(x=WD + f"Q{k}", en=f"Item {k}", c1="Point(0.48 50.91)", bc="Point(9 45)") for k in ids]
+        if "wdt:P1346" in q:
+            return [cell(x=WD + "Q83224", wen="William"), cell(x=WD + "Q83224", wen="William")]
         return []
 
-    monkeypatch.setattr(build_data, "sparql", sparql)
+
+@pytest.fixture
+def importer(monkeypatch, tmp_path):
     monkeypatch.setattr(build_data.time, "sleep", lambda s: None)
-    assert build_data.events()[0][:8] == [83224, 1066, 10, 14, "war", 50.91, 0.48, "Battle of Hastings"]
-    person = build_data.people(55)[0]
+    monkeypatch.setattr(build_data, "OUT_WEB", str(tmp_path / "web"))
+    monkeypatch.setattr(build_data, "OUT_PACKS", str(tmp_path / "packs"))
+
+    def use(fake):
+        monkeypatch.setattr(build_data, "sparql", fake)
+        return fake
+    use.path = tmp_path
+    return use
+
+
+def test_build_data_writes_precise_dates(importer):
+    fake = importer(FakeWikidata())
+    build_data.main()
+    core = json.loads((importer.path / "web/core.json").read_text())
+    battle, person = core["events"][0], core["people"][0]
+    assert battle[:7] == [83224, 1066, 10, 14, "war", 50.91, 0.48] and battle[16] == ["William"]
     assert person[:3] == [171520, 1150, 1187] and person[12] == 1
-    build_data.spans(["Q198"], "war", "war", 25)
-    build_data.cities(45)
-    check_syntax(seen)
+    check_syntax(fake.seen)
+
+
+def test_a_missing_batch_stops_the_import_before_writing(importer):
+    people = range(1000, 4600)      # more than the 3500 kept in core, so counts alone look complete
+    importer(FakeWikidata(people, down=lambda q: "psv:P569" in q and 4599 in ids_in(q)))
+    with pytest.raises(RuntimeError):
+        build_data.main()
+    assert not (importer.path / "web").exists() and not (importer.path / "packs").exists()
+
+
+@pytest.mark.parametrize("down", [
+    lambda q: "SELECT DISTINCT" in q and "wd:Q44512;" in q,     # one event class
+    lambda q: "SELECT DISTINCT" in q and "?links >= 110" in q,  # the best known people
+    lambda q: "wdt:P1346" in q,
+])
+def test_every_part_is_mandatory(importer, down):
+    importer(FakeWikidata(down=down))
+    with pytest.raises(RuntimeError):
+        build_data.main()
+    assert not (importer.path / "web").exists()
+
+
+def test_a_heavy_batch_is_split(importer):
+    fake = importer(FakeWikidata(down=lambda q: "?ten" in q and len(ids_in(q)) > 50))
+    rows = build_data.details(range(1, 401))
+    assert len(rows) == 400 and rows[400]["en"]["value"] == "Item 400"
+
+
+def test_expired_budget_stops_the_import(monkeypatch):
+    monkeypatch.setattr(build_data, "over_budget", lambda: True)
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: pytest.fail("no request after the budget"))
+    with pytest.raises(RuntimeError, match="buget"):
+        build_data.sparql("ASK {}")
 
 
 def check_syntax(queries):
@@ -116,7 +181,7 @@ def check_syntax(queries):
           "ps": "http://www.wikidata.org/prop/statement/", "psv": "http://www.wikidata.org/prop/statement/value/",
           "pq": "http://www.wikidata.org/prop/qualifier/", "pqv": "http://www.wikidata.org/prop/qualifier/value/",
           "wikibase": "http://wikiba.se/ontology#", "schema": "http://schema.org/",
-          "rdfs": "http://www.w3.org/2000/01/rdf-schema#", "xsd": "http://www.w3.org/2001/XMLSchema#"}
+          "hint": "http://www.bigdata.com/queryHints#", "rdfs": "http://www.w3.org/2000/01/rdf-schema#", "xsd": "http://www.w3.org/2001/XMLSchema#"}
     for q in queries:
         prepareQuery(q, initNs=ns)
 
@@ -141,6 +206,8 @@ def scripts(monkeypatch, tmp_path):
         def urlopen(req, timeout=0):
             q = urllib.parse.parse_qs(req.data.decode())["query"][0]
             seen.append(q)
+            if answer(q) is None:
+                raise TimeoutError("down")
             return io.BytesIO(json.dumps({"results": {"bindings": answer(q)}}).encode())
 
         monkeypatch.setattr(urllib.request, "urlopen", urlopen)
@@ -178,6 +245,31 @@ def test_rulers_script_keeps_the_file_when_answers_are_thin(scripts, tmp_path):
     (tmp_path / "atlas/data/rulers.json").write_text(json.dumps(old))
     out = scripts("rulers.py", lambda q: [])
     assert json.loads((out / "rulers.json").read_text()) == old
+
+
+def test_a_failed_ruler_batch_keeps_its_states(scripts, tmp_path):
+    ids = [f"Q{i}" for i in range(101, 191)]    # three batches
+    (tmp_path / "atlas/maps/clio/index.json").write_text(json.dumps({"ids": ids}))
+    old = {q: [[1600, 1610, "Q9" + q[1:], "Old " + q, "", ""]] for q in ids}
+    (tmp_path / "atlas/data/rulers.json").write_text(json.dumps(old))
+
+    def answer(q):
+        if "?pol ?pos ?p" not in q:
+            return []
+        if "wd:Q131 " in q:
+            return None
+        return [dict(term("Q9" + x, "", "1700", "1710", "New Q" + x), pol={"value": WD + "Q" + x}, pos={"value": ""})
+                for x in re.findall(r"wd:Q(\d+) ", q.split("VALUES ?pol {")[1].split("}")[0])]
+    out = json.loads((scripts("rulers.py", answer) / "rulers.json").read_text())
+    assert out["Q131"][0][3] == "Old Q131" and out["Q101"][0][3] == "New Q101" and len(out) == 90
+
+
+@pytest.mark.parametrize("answer", [lambda q: None if "?fen" in q else [], lambda q: []])
+def test_titles_survive_failed_or_empty_answers(scripts, tmp_path, answer):
+    old = [{"id": i, "en": i, "ro": i, "l": [[1700 + n, None, f"Q{n}", f"R{n}", "", "", "", ""] for n in range(9)]} for i in ("fra", "rome")]
+    (tmp_path / "atlas/data/rulers.json").write_text("{}")
+    (tmp_path / "atlas/data/offices.json").write_text(json.dumps(old))
+    assert sorted(o["id"] for o in json.loads((scripts("explore.py", answer) / "offices.json").read_text())) == ["fra", "rome"]
 
 
 def test_titles_script(scripts, tmp_path):

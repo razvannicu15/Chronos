@@ -35,7 +35,7 @@ def v(r, k):
 
 STM = " ".join("OPTIONAL{?st pqv:%s ?%sv. ?%sv wikibase:timeValue ?%s; wikibase:timePrecision ?%sp; wikibase:timeCalendarModel ?%sc}"
                % (p, k, k, k, k, k) for p, k in (("P580", "s"), ("P582", "e")))
-data, bad = {}, 0
+data, bad, lost = {}, 0, []
 rows_all = []
 N = 30
 for i in range(0, len(ids), N):
@@ -48,7 +48,7 @@ for i in range(0, len(ids), N):
          "OPTIONAL{?a schema:about ?p; schema:isPartOf <https://en.wikipedia.org/>} }")
     rows = run(q)
     if rows is None:
-        bad += 1; print("lot", i // N, "eșuat"); continue
+        bad += 1; lost += part; print("lot", i // N, "eșuat"); continue
     rows_all += rows
     print(i + len(part), "/", len(ids), "rânduri:", len(rows_all), flush=True)
 
@@ -111,9 +111,13 @@ for r in rows_all:
 
 print("mandate din alte state scoase:", wrong)
 if os.path.exists(OUT):
+    before = json.load(open(OUT, encoding="utf-8"))
+    for q in lost:      # lot fără răspuns: statele lui păstrează lista anterioară
+        if q in before:
+            data[q] = before[q]
     if bad > len(ids) // N // 2:
         print("prea multe loturi eșuate – păstrez fișierul existent"); sys.exit(0)
-    old = sum(len(x) for x in json.load(open(OUT, encoding="utf-8")).values())
+    old = sum(len(x) for x in before.values())
     if sum(len(x) for x in data.values()) < .7 * old:
         print("prea puține domnii față de", old, "– păstrez fișierul existent"); sys.exit(0)
 

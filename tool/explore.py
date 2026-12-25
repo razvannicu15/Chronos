@@ -205,20 +205,38 @@ OFF = [
 ]
 # titluri care s-au încheiat: pretendenții de mai târziu nu sunt titulari
 ENDED = {"ott": 1922, "cal": 1924}
+OFFICES = "atlas/data/offices.json"
+try:
+    kept = {o["id"]: o for o in json.load(open(OFFICES, encoding="utf-8"))}
+except (OSError, ValueError):
+    kept = {}
 offices = []
+
+
+def keep_old(oid, why):
+    """O interogare eșuată sau un rezultat mult mai sărac nu șterge lista bună de dinainte."""
+    print(oid, why, "– păstrez lista anterioară" if oid in kept else "", flush=True)
+    if oid in kept:
+        offices.append(kept[oid])
+
+
 for oid, en, ro, labels in OFF:
     direct = [l for l in labels if l[:1] == "Q" and l[1:].isdigit()]
     labels = [l for l in labels if l not in direct]
     pr = run("SELECT ?pos (COUNT(DISTINCT ?p) AS ?n) WHERE { VALUES ?l { " + " ".join('"%s"@en' % l for l in labels) + " } ?pos rdfs:label ?l. ?p wdt:P39 ?pos } GROUP BY ?pos") if labels else []
+    if pr is None:
+        keep_old(oid, "fără răspuns"); continue
     poss = direct + [qid(v(r, "pos")) for r in (pr or []) if int(v(r, "n") or 0) >= 3]
     if not poss:
-        print(oid, "fără funcție"); continue
+        keep_old(oid, "fără funcție"); continue
     hr = run("SELECT ?p ?s ?sp ?sc ?e ?ep ?ec ?dd ?en ?ro ?a ?fen ?fro WHERE { VALUES ?pos { " + " ".join("wd:" + x for x in poss) + " } ?p p:P39 ?st. ?st ps:P39 ?pos. "
              "OPTIONAL{?st pqv:P580 ?sv. ?sv wikibase:timeValue ?s; wikibase:timePrecision ?sp; wikibase:timeCalendarModel ?sc} "
              "OPTIONAL{?st pqv:P582 ?ev. ?ev wikibase:timeValue ?e; wikibase:timePrecision ?ep; wikibase:timeCalendarModel ?ec} "
              "OPTIONAL{?p wdt:P570 ?dd} OPTIONAL{?p wdt:P53 ?fam. ?fam rdfs:label ?fen FILTER(LANG(?fen)='en') OPTIONAL{?fam rdfs:label ?fro FILTER(LANG(?fro)='ro')}} "
              "OPTIONAL{?p rdfs:label ?en FILTER(LANG(?en)='en')} OPTIONAL{?p rdfs:label ?ro FILTER(LANG(?ro)='ro')} "
-             "OPTIONAL{?a schema:about ?p; schema:isPartOf <https://en.wikipedia.org/>} }") or []
+             "OPTIONAL{?a schema:about ?p; schema:isPartOf <https://en.wikipedia.org/>} }")
+    if hr is None:
+        keep_old(oid, "fără răspuns"); continue
     seen, L = {}, []
     for r in hr:
         p = qid(v(r, "p")); s = year(v(r, "s"), v(r, "sp"), v(r, "sc")); e = year(v(r, "e"), v(r, "ep"), v(r, "ec"))
@@ -234,11 +252,13 @@ for oid, en, ro, labels in OFF:
         seen[k] = 1
         L.append([s, e, p, v(r, "en"), v(r, "ro"), wiki(v(r, "a")), v(r, "fen"), v(r, "fro")])
     L.sort(key=lambda x: (x[0], x[2]))
-    if len(L) >= 5:
+    if oid in kept and len(L) < .7 * sum(x[0] <= ENDED.get(oid, 9999) for x in kept[oid]["l"]):
+        keep_old(oid, f"doar {len(L)} titulari")
+    elif len(L) >= 5:
         offices.append({"id": oid, "en": en, "ro": ro, "l": L})
     print(oid, len(L), "titulari", flush=True)
 if offices:
-    json.dump(offices, open("atlas/data/offices.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump(offices, open(OFFICES, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
 # ---------- religia statelor (pentru harta religiilor) ----------
 RL = [("Q9592", "cat"), ("Q1841", "cat"), ("Q49377", "ort"), ("Q35032", "ort"), ("Q23540", "pro"), ("Q483654", "sun"), ("Q9585", "shi"), ("Q432", "isl"), ("Q5043", "chr"),
