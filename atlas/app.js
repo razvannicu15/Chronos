@@ -97,7 +97,7 @@ function fixTerms(rows,f){
  return mergeTerms(rows)}
 function mkEv(a,src){a=fixed("ev",a,(x,f)=>{[x[1],x[2],x[3],x[15]]=f});return{roIsEn:roIsEn(a[7],a[8]),win:a[16]||null,id:"e"+a[0],q:a[0],y:a[1],m:a[2],d:a[3],t:fracT(a[1],a[2],a[3]),cat:a[4],lat:a[5],lon:a[6],ro:roFix(a[7],a[8]),en:a[8],dro:a[9],den:a[10],tro:a[11],ten:a[12],img:a[13],links:a[14],ey:a[15],k:"ev",src}}
 function mkSp(a){a=fixed("sp",a,(x,f)=>{[x[1],x[2]]=f});return{roIsEn:roIsEn(a[5],a[6]),id:"s"+a[0],q:a[0],s:a[1],e:a[2],g:a[3],cat:a[4],ro:roFix(a[5],a[6]),en:a[6],desc:a[7],tro:a[8],ten:a[9],links:a[10],img:a[11],k:"sp"}}
-function mkPp(a){let ca=false;a=fixed("pp",a,(x,f)=>{[x[1],x[2]]=f;ca=!!f[2]});return{ca,id:"p"+a[0],q:a[0],s:a[1],e:a[2]==null?(a[1]>1920?2026:a[1]+60):a[2],alive:a[2]==null&&a[1]>1920,ro:a[3],en:a[4],desc:a[5],tro:a[6],ten:a[7],img:a[8],links:a[9],lat:a[10],lon:a[11],g:"ppl",cat:"ppl",k:"pp"}}
+function mkPp(a){let ca=!!a[12];a=fixed("pp",a,(x,f)=>{[x[1],x[2]]=f;ca=!!f[2]});return{ca,id:"p"+a[0],q:a[0],s:a[1],e:a[2]==null?(a[1]>1920?2026:a[1]+60):a[2],alive:a[2]==null&&a[1]>1920,ro:a[3],en:a[4],desc:a[5],tro:a[6],ten:a[7],img:a[8],links:a[9],lat:a[10],lon:a[11],g:"ppl",cat:"ppl",k:"pp"}}
 function mkCt(a){a=fixed("ct",a,(x,f)=>{x[6]=f[0]});return{q:a[0],lat:a[1],lon:a[2],ro:a[3],en:a[4],links:a[5],inc:a[6],dis:a[7],names:a[8]||[]}}
 function addEvents(list){let n=0;for(const e of list){if(QSEEN.has(e.id))continue;QSEEN.add(e.id);EV.push(e);BYID.set(e.id,e);n++}EV.sort((a,b)=>a.t-b.t);return n}
 function lowerT(t){let lo=0,hi=EV.length;while(lo<hi){const m=(lo+hi)>>1;if(EV[m].t<t)lo=m+1;else hi=m}return lo}

@@ -1,0 +1,196 @@
+"""Wikidata import rules, checked offline with values copied from Wikidata's RDF export."""
+import io
+import json
+import runpy
+import sys
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tool"))
+import build_data
+import wd_rules as wd
+
+JUL, GREG = "http://www.wikidata.org/entity/Q1985786", "http://www.wikidata.org/entity/Q1985727"
+WD = "http://www.wikidata.org/entity/"
+D = lambda t, p, c=GREG: wd.parse(t + "T00:00:00Z", p, c)
+
+
+@pytest.mark.parametrize("raw,prec,cal,want", [
+    ("1066-10-20", 11, JUL, (1066, 10, 14)),       # Hastings, shifted by the RDF export
+    ("-0043-03-13", 11, JUL, (-44, 3, 15)),        # Ides of March
+    ("1571-10-17", 11, JUL, (1571, 10, 7)),        # Lepanto
+    ("1815-06-18", 11, GREG, (1815, 6, 18)),
+    ("1709-07-08", 11, JUL, (1709, 7, 8)),         # Poltava keeps its New Style date
+    ("2023-06-01", 10, GREG, (2023, 6, 0)),        # month known, day unknown
+    ("1900-01-01", 11, GREG, (1900, 1, 1)),        # a real 1 January
+    ("1900-01-01", 9, GREG, (1900, 0, 0)),
+    ("-7000-01-01", 6, GREG, (-7000, 0, 0)),       # Athens: millennia are not shifted
+    ("-0050-01-01", 9, GREG, (-51, 0, 0)),
+    ("0000-01-01", 9, GREG, (-1, 0, 0)),
+])
+def test_parse(raw, prec, cal, want):
+    assert D(raw, prec, cal)[:3] == want
+
+
+def test_event_prefers_exact_start_over_decade():
+    claims = {"P585": [(D("2010-01-01", 8), False)], "P580": [(D("2013-11-21", 11), False)],
+              "P582": [(D("2014-02-22", 11), False)]}
+    start, end = wd.event_dates(claims)
+    assert start[:3] == (2013, 11, 21) and end == 2014
+    # An end before the start is dropped.
+    uranus = {"P580": [(D("1943-02-02", 11), False)], "P582": [(D("1942-11-23", 11), False)]}
+    assert wd.event_dates(uranus)[1] is None
+    assert wd.event_dates({}) == (None, None)
+
+
+def test_known_year_beats_preferred_millennium():
+    # Attila: the preferred birth is "1st millennium", the other claims are years.
+    birth = wd.pick([(D("0395-01-01", 9), False), (D("0400-01-01", 9), False), (D("0500-01-01", 6), True)])
+    assert wd.life(birth, D("0453-01-01", 9)) == (395, 453, False)
+
+
+@pytest.mark.parametrize("birth,death,want", [
+    (("1200-01-01", 7), ("1187-10-20", 11), (1150, 1187, True)),   # Urban III, "12th century"
+    (("1000-01-01", 6), ("0453-01-01", 9), (393, 453, True)),
+    (("-0500-01-01", 7), None, (-450, None, True)),
+    (("1879-03-14", 11), ("1955-04-18", 11), (1879, 1955, False)),
+    (None, ("0030-01-01", 9), (-31, 30, True)),
+])
+def test_life(birth, death, want):
+    assert wd.life(birth and D(*birth), death and D(*death)) == want
+
+
+def test_generic_titles_do_not_prove_a_state():
+    juris, sub = {"Q18384454": {"Q70972"}}, {"Q43292": 40}
+    ok = lambda pol, pos, s, e, span: wd.term_ok(pol, pos, s, e, juris, sub, span)
+    assert ok("Q70972", "Q18384454", 1643, 1715, (990, 1791))
+    assert not ok("Q402145", "Q43292", 1351, 1388, (1588, 1743))   # sultan of Delhi, Mataram
+    assert not ok("Q402145", "Q43292", 1653, 1669, (1588, 1743))   # same period, still unproven
+    assert ok("Q402145", "Qmataram", 1646, 1677, (1588, 1743))
+    assert not ok("Q402145", "Qmataram", 1351, 1388, (1588, 1743))
+    assert ok("Q218", "", 2014, 2025, (1990, 2024))
+
+
+def cell(**values):
+    return {k: {"value": str(x)} for k, x in values.items()}
+
+
+def test_build_data_uses_precise_dates(monkeypatch):
+    seen = []
+
+    def sparql(q, tries=4):
+        seen.append(q)
+        if "timePrecision" in q and "P585" in q and "wd:Q178561;" in q:
+            return [cell(x=WD + "Q83224", k="P585", t="1066-10-20T00:00:00Z", pr=11, cal=JUL, rk="http://wikiba.se/ontology#NormalRank"),
+                    cell(x=WD + "Q83224", k="P585", t="1067-01-01T00:00:00Z", pr=9, cal=GREG, rk="http://wikiba.se/ontology#DeprecatedRank")]
+        if "wd:Q178561;" in q and "?c1" in q:
+            return [cell(x=WD + "Q83224", links=90, en="Battle of Hastings", c1="Point(0.48 50.91)")]
+        if "timePrecision" in q and "P569" in q and '"1100-01' in q:
+            return [cell(x=WD + "Q171520", k="P569", t="1200-01-01T00:00:00Z", pr=7, cal=JUL, rk="x#NormalRank"),
+                    cell(x=WD + "Q171520", k="P570", t="1187-10-27T00:00:00Z", pr=11, cal=JUL, rk="x#NormalRank")]
+        if "?bc" in q and '"1100-01' in q:
+            return [cell(x=WD + "Q171520", links=60, en="Urban III")]
+        return []
+
+    monkeypatch.setattr(build_data, "sparql", sparql)
+    monkeypatch.setattr(build_data.time, "sleep", lambda s: None)
+    assert build_data.events()[0][:8] == [83224, 1066, 10, 14, "war", 50.91, 0.48, "Battle of Hastings"]
+    person = build_data.people(55)[0]
+    assert person[:3] == [171520, 1150, 1187] and person[12] == 1
+    build_data.spans(["Q198"], "war", "war", 25)
+    build_data.cities(45)
+    check_syntax(seen)
+
+
+def check_syntax(queries):
+    """Parses the SPARQL when rdflib is installed; the live endpoint is not reachable from tests."""
+    try:
+        from rdflib.plugins.sparql import prepareQuery
+    except ImportError:
+        return
+    ns = {"wd": WD, "wdt": "http://www.wikidata.org/prop/direct/", "p": "http://www.wikidata.org/prop/",
+          "ps": "http://www.wikidata.org/prop/statement/", "psv": "http://www.wikidata.org/prop/statement/value/",
+          "pq": "http://www.wikidata.org/prop/qualifier/", "pqv": "http://www.wikidata.org/prop/qualifier/value/",
+          "wikibase": "http://wikiba.se/ontology#", "schema": "http://schema.org/",
+          "rdfs": "http://www.w3.org/2000/01/rdf-schema#", "xsd": "http://www.w3.org/2001/XMLSchema#"}
+    for q in queries:
+        prepareQuery(q, initNs=ns)
+
+
+@pytest.fixture
+def scripts(monkeypatch, tmp_path):
+    """Runs an import script in a scratch folder with canned answers."""
+    (tmp_path / "atlas/maps/clio").mkdir(parents=True)
+    (tmp_path / "atlas/data").mkdir()
+    (tmp_path / "tool").mkdir()
+    (tmp_path / "atlas/maps/clio/index.json").write_text(json.dumps({"ids": ["Q402145"]}))
+    (tmp_path / "atlas/maps/clio/c0.json").write_text(json.dumps({"objects": {"a": {"geometries": [
+        {"properties": {"Wikidata": "Q402145", "Name": "Mataram", "FromYear": 1588, "ToYear": 1743}}]}}}))
+    (tmp_path / "tool/rulers_manual.json").write_text('{"add":{}}')
+    (tmp_path / "atlas/data/rulers_meta.json").write_text('{"cap":{},"img":{}}')
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("time.sleep", lambda s: None)
+
+    def run(name, answer):
+        seen = []
+
+        def urlopen(req, timeout=0):
+            q = urllib.parse.parse_qs(req.data.decode())["query"][0]
+            seen.append(q)
+            return io.BytesIO(json.dumps({"results": {"bindings": answer(q)}}).encode())
+
+        monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+        monkeypatch.setattr(sys, "argv", [name])
+        try:
+            runpy.run_path(str(ROOT / "tool" / name), run_name="__main__")
+        except SystemExit as stop:
+            assert not stop.code
+        check_syntax(seen)
+        return tmp_path / "atlas/data"
+    return run
+
+
+def term(person, pos, start, end, name):
+    return cell(pol=WD + "Q402145", pos=WD + pos, p=WD + person, s=start + "-01-01T00:00:00Z", sp=9, sc=GREG,
+                e=end + "-01-01T00:00:00Z", ep=9, ec=GREG, en=name)
+
+
+def test_rulers_script(scripts):
+    def answer(q):
+        if "?pol ?pos ?p" in q:
+            return [term("Q455442", "Q43292", "1351", "1388", "Firuz Shah Tughlaq"),
+                    term("Q2270649", "Q900", "1646", "1677", "Amangkurat I")]
+        if "P1001 ?j" in q and "?pol ?pos" not in q:
+            return [cell(pos=WD + "Q900", j=WD + "Q402145")]
+        if "COUNT(DISTINCT ?c)" in q:
+            return [cell(pos=WD + "Q43292", n=40)]
+        return []
+    out = json.loads((scripts("rulers.py", answer) / "rulers.json").read_text())
+    assert [r[:4] for r in out["Q402145"]] == [[1646, 1677, "Q2270649", "Amangkurat I"]]
+
+
+def test_rulers_script_keeps_the_file_when_answers_are_thin(scripts, tmp_path):
+    old = {"Q402145": [[1600 + i, 1601 + i, f"Q{i}", f"R{i}", "", ""] for i in range(20)]}
+    (tmp_path / "atlas/data/rulers.json").write_text(json.dumps(old))
+    out = scripts("rulers.py", lambda q: [])
+    assert json.loads((out / "rulers.json").read_text()) == old
+
+
+def test_titles_script(scripts, tmp_path):
+    (tmp_path / "atlas/data/rulers.json").write_text("{}")
+
+    def answer(q):
+        if "wd:Q3439798" in q and "?fen" in q:
+            return [cell(p=WD + f"Q{i}", s=f"{1600 + i}-05-14T00:00:00Z", sp=11, sc=GREG, en=f"Louis {i}") for i in range(6)]
+        if '"Ottoman sultan"@en' in q:
+            return [cell(pos=WD + "Qott", n=40)]
+        if "wd:Qott" in q:
+            return [cell(p=WD + f"Q{i}", s=f"{1917 + i}-01-01T00:00:00Z", sp=9, sc=GREG, en=f"S {i}") for i in range(12)]
+        return []
+    out = {o["id"]: o["l"] for o in json.loads((scripts("explore.py", answer) / "offices.json").read_text())}
+    assert out["fra"][0][:4] == [1600, None, "Q0", "Louis 0"]
+    assert "ott" in out and max(r[0] for r in out["ott"]) <= 1922

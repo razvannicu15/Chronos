@@ -13,6 +13,9 @@ scriptul iese cu cod 1 și build-ul folosește core.json existent din repo.
 import gzip, json, os, sys, time, urllib.parse, urllib.request
 from collections import defaultdict
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import wd_rules as wd
+
 EP = "https://query.wikidata.org/sparql"
 UA = "ChronosAtlas/1.0 (https://github.com/razvannicu15/Chronos; noraz.ro)"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -82,24 +85,21 @@ def qid(uri):
     return int(uri.rsplit("Q", 1)[1])
 
 
-def ymd(s):
-    """Data Wikidata -> (an istoric fără anul 0, lună, zi). '-0479-…' = 480 î.Hr."""
-    if not s:
-        return None
-    neg = s.startswith("-")
-    t = s[1:] if neg else s
-    try:
-        y, m, rest = t.split("-", 2)
-        y, m, d = int(y), int(m), int(rest[:2])
-    except ValueError:
-        return None
-    if neg:
-        y = -y - 1 if y else -1
-    elif y == 0:
-        y = -1
-    if m == 1 and d == 1:  # de obicei precizie la nivel de an
-        m = d = 0
-    return y, m, d
+def claims(where, props):
+    """Datele elementelor alese de `where`, cu precizie, calendar și rang: {qid: {P: [(Date, preferată)]}}."""
+    parts = " UNION ".join(
+        f"{{ ?x p:{p} ?st. ?st psv:{p} ?tv; wikibase:rank ?rk. BIND('{p}' AS ?k) }}" for p in props)
+    q = f"""SELECT DISTINCT ?x ?k ?t ?pr ?cal ?rk WHERE {{ {where} {parts}
+      ?tv wikibase:timeValue ?t; wikibase:timePrecision ?pr; wikibase:timeCalendarModel ?cal. }}"""
+    out = defaultdict(lambda: defaultdict(list))
+    for r in sparql(q):
+        rank = (v(r, "rk") or "").rsplit("#", 1)[-1]
+        if rank == "DeprecatedRank":
+            continue
+        d = wd.parse(v(r, "t"), v(r, "pr"), v(r, "cal") or "")
+        if d:
+            out[qid(v(r, "x"))][v(r, "k")].append((d, rank == "PreferredRank"))
+    return out
 
 
 def point(s):
@@ -170,11 +170,11 @@ ERAS = {"ant": "Antichitate", "med": "Evul Mediu", "emod": "Epoca modernă timpu
 def events():
     out = {}
     for cls, cat in EVENT_CLASSES.items():
-        q = f"""SELECT ?x ?links ?d1 ?d2 ?d3 ?c1 ?c2 ?en ?ro ?den ?dro ?tro ?ten ?img WHERE {{
-          ?x wdt:P31 wd:{cls}; wikibase:sitelinks ?links. FILTER(?links >= {PACK_MIN})
-          OPTIONAL{{?x wdt:P585 ?d1}} OPTIONAL{{?x wdt:P580 ?d2}} OPTIONAL{{?x wdt:P582 ?d3}}
+        where = f"?x wdt:P31 wd:{cls}; wikibase:sitelinks ?links. FILTER(?links >= {PACK_MIN})"
+        q = f"""SELECT ?x ?links ?c1 ?c2 ?en ?ro ?den ?dro ?tro ?ten ?img WHERE {{ {where}
           OPTIONAL{{?x wdt:P625 ?c1}} OPTIONAL{{?x wdt:P276/wdt:P625 ?c2}} {LABELS} }}"""
         try:
+            dates = claims(where, ("P585", "P580", "P582"))
             rows = sparql(q)
         except RuntimeError:
             print(f"  ! {cls} sărit", file=sys.stderr)
@@ -184,16 +184,15 @@ def events():
             k = qid(v(r, "x"))
             if k in out:
                 continue
-            d = ymd(v(r, "d1") or v(r, "d2"))
+            d, end = wd.event_dates(dates.get(k, {}))
             if not d:
                 continue
             c = point(v(r, "c1")) or point(v(r, "c2"))
-            end = ymd(v(r, "d3"))
             ro, en, dro, den, tro, ten, im = texts(r)
             if not en and not ro:
                 continue
-            out[k] = [k, d[0], d[1], d[2], cat, c[0] if c else None, c[1] if c else None, ro, en, dro, den, tro, ten, im,
-                      int(v(r, "links")), end[0] if end and end[0] != d[0] else None]
+            out[k] = [k, d.y, d.m, d.d, cat, c[0] if c else None, c[1] if c else None, ro, en, dro, den, tro, ten, im,
+                      int(v(r, "links")), end]
         print(f"  {cls} ({cat}): +{len(out) - n0}", flush=True)
         time.sleep(1)
     # învingătorii bătăliilor (P1346)
@@ -219,10 +218,10 @@ def events():
 def spans(classes, grp, cat, minl):
     out = {}
     for cls in classes:
-        q = f"""SELECT ?x ?links ?s ?e ?s2 ?e2 ?en ?ro ?den ?dro ?tro ?ten ?img WHERE {{
-          ?x wdt:P31 wd:{cls}; wikibase:sitelinks ?links. FILTER(?links >= {minl})
-          OPTIONAL{{?x wdt:P580 ?s}} OPTIONAL{{?x wdt:P582 ?e}} OPTIONAL{{?x wdt:P571 ?s2}} OPTIONAL{{?x wdt:P576 ?e2}} {LABELS} }}"""
+        where = f"?x wdt:P31 wd:{cls}; wikibase:sitelinks ?links. FILTER(?links >= {minl})"
+        q = f"""SELECT ?x ?links ?en ?ro ?den ?dro ?tro ?ten ?img WHERE {{ {where} {LABELS} }}"""
         try:
+            dates = claims(where, ("P580", "P582", "P571", "P576"))
             rows = sparql(q)
         except RuntimeError:
             print(f"  ! {cls} sărit", file=sys.stderr)
@@ -231,12 +230,13 @@ def spans(classes, grp, cat, minl):
             k = qid(v(r, "x"))
             if k in out:
                 continue
-            s = ymd(v(r, "s") or v(r, "s2"))
-            e = ymd(v(r, "e") or v(r, "e2"))
-            if not s or not e or e[0] < s[0] or e[0] - s[0] > 3500:
+            t = dates.get(k, {})
+            s = wd.first_known(wd.pick(t.get("P580", [])), wd.pick(t.get("P571", [])))
+            e = wd.first_known(wd.pick(t.get("P582", []), last=True), wd.pick(t.get("P576", []), last=True))
+            if not s or not e or e.y < s.y or e.y - s.y > 3500:
                 continue
             ro, en, dro, den, tro, ten, im = texts(r)
-            out[k] = [k, s[0], e[0], grp, cat, ro, en, dro or den, tro, ten, int(v(r, "links")), im]
+            out[k] = [k, s.y, e.y, grp, cat, ro, en, dro or den, tro, ten, int(v(r, "links")), im]
         print(f"  {cls} ({grp}): {len(out)}")
         time.sleep(1)
     return list(out.values())
@@ -251,11 +251,12 @@ def people(minl):
             break
         def lit(y):
             return f'"{"-" if y < 0 else ""}{abs(y):04d}-01-01T00:00:00Z"^^xsd:dateTime'
-        q = f"""SELECT ?x ?links ?b ?d ?bc ?en ?ro ?den ?dro ?tro ?ten ?img WHERE {{
-          ?x wdt:P569 ?b. FILTER(?b >= {lit(a)} && ?b < {lit(b)})
-          ?x wikibase:sitelinks ?links. FILTER(?links >= {minl}) ?x wdt:P31 wd:Q5.
-          OPTIONAL{{?x wdt:P570 ?d}} OPTIONAL{{?x wdt:P19/wdt:P625 ?bc}} {LABELS} }}"""
+        where = f"""?x wdt:P569 ?b. FILTER(?b >= {lit(a)} && ?b < {lit(b)})
+          ?x wikibase:sitelinks ?links. FILTER(?links >= {minl}) ?x wdt:P31 wd:Q5."""
+        q = f"""SELECT ?x ?links ?bc ?en ?ro ?den ?dro ?tro ?ten ?img WHERE {{ {where}
+          OPTIONAL{{?x wdt:P19/wdt:P625 ?bc}} {LABELS} }}"""
         try:
+            dates = claims(where, ("P569", "P570"))
             rows = sparql(q, tries=3)
         except RuntimeError:
             print(f"  ! oameni {a}–{b} sărit", file=sys.stderr)
@@ -264,14 +265,16 @@ def people(minl):
             k = qid(v(r, "x"))
             if k in out:
                 continue
-            bd = ymd(v(r, "b"))
-            dd = ymd(v(r, "d"))
-            if not bd:
+            t = dates.get(k, {})
+            years = wd.life(wd.pick(t.get("P569", [])), wd.pick(t.get("P570", [])))
+            if not years:
                 continue
             c = point(v(r, "bc"))
             ro, en, dro, den, tro, ten, im = texts(r)
-            out[k] = [k, bd[0], dd[0] if dd else None, ro, en, dro or den, tro, ten, im, int(v(r, "links")),
+            out[k] = [k, years[0], years[1], ro, en, dro or den, tro, ten, im, int(v(r, "links")),
                       c[0] if c else None, c[1] if c else None]
+            if years[2]:
+                out[k].append(1)  # an estimat: aplicația îl arată cu „≈”
         print(f"  oameni {a}–{b}: {len(out)}")
         time.sleep(1)
     return list(out.values())
@@ -279,12 +282,12 @@ def people(minl):
 
 def cities(minl):
     vals = " ".join("wd:" + c for c in CITY_CLASSES)
-    q = f"""SELECT ?x ?links ?c ?inc ?dis ?en ?ro WHERE {{
-      VALUES ?cls {{ {vals} }} ?x wdt:P31 ?cls; wdt:P625 ?c; wikibase:sitelinks ?links. FILTER(?links >= {minl})
-      OPTIONAL{{?x wdt:P571 ?inc}} OPTIONAL{{?x wdt:P576 ?dis}}
+    where = f"VALUES ?cls {{ {vals} }} ?x wdt:P31 ?cls; wikibase:sitelinks ?links. FILTER(?links >= {minl})"
+    q = f"""SELECT ?x ?links ?c ?en ?ro WHERE {{ {where} ?x wdt:P625 ?c.
       OPTIONAL{{?x rdfs:label ?en FILTER(LANG(?en)='en')}} OPTIONAL{{?x rdfs:label ?ro FILTER(LANG(?ro)='ro')}} }}"""
     out = {}
     try:
+        dates = claims(where, ("P571", "P576"))
         rows = sparql(q)
     except RuntimeError:
         return []
@@ -295,9 +298,10 @@ def cities(minl):
         c = point(v(r, "c"))
         if not c:
             continue
-        inc, dis = ymd(v(r, "inc")), ymd(v(r, "dis"))
+        t = dates.get(k, {})
+        inc, dis = wd.pick(t.get("P571", [])), wd.pick(t.get("P576", []), last=True)
         en = v(r, "en") or ""
-        out[k] = [k, c[0], c[1], v(r, "ro") or en, en, int(v(r, "links")), inc[0] if inc else None, dis[0] if dis else None, []]
+        out[k] = [k, c[0], c[1], v(r, "ro") or en, en, int(v(r, "links")), inc.y if inc else None, dis.y if dis else None, []]
     q2 = f"""SELECT ?x ?nm ?e WHERE {{
       VALUES ?cls {{ {vals} }} ?x wdt:P31 ?cls; wikibase:sitelinks ?links. FILTER(?links >= {minl})
       ?x p:P1448 ?st. ?st ps:P1448 ?nm; pq:P582 ?e. }}"""
@@ -306,9 +310,9 @@ def cities(minl):
             k = qid(v(r, "x"))
             nm = r.get("nm", {})
             if k in out and nm.get("xml:lang", "") in LATIN_LANGS:
-                e = ymd(v(r, "e"))
-                if e:
-                    out[k][8].append([nm["value"], e[0]])
+                e = wd.parse(v(r, "e"))
+                if e and [nm["value"], e.y] not in out[k][8]:
+                    out[k][8].append([nm["value"], e.y])
     except RuntimeError:
         pass
     for c in out.values():

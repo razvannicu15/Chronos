@@ -1,6 +1,10 @@
 """Date pentru fila „Explorează”: mitologie (panteoane), religii și lista de state cu conducători.
 Scrie atlas/data/myth.json, atlas/data/religions.json, atlas/data/rulers_names.json (din Wikidata + hărțile Cliopatria)."""
 import glob, json, os, sys, time, urllib.parse, urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import wd_rules as wd
+
 UA = "Chronos/1.0 (https://noraz.ro/apps; history atlas)"
 
 
@@ -32,15 +36,9 @@ def img(u):
     return urllib.parse.unquote(u.rsplit("/", 1)[1]) if u else ""
 
 
-def year(s):
-    if not s:
-        return None
-    neg = s.startswith("-")
-    try:
-        y = int((s[1:] if neg else s).split("-", 1)[0])
-    except ValueError:
-        return None
-    return (-y - 1 if y else -1) if neg else (y or -1)
+def year(s, prec=None, cal=""):
+    d = wd.parse(s, prec, cal)
+    return d.y if d and d.prec >= wd.DECADE else None
 
 
 INFO = ("OPTIONAL{?d rdfs:label ?en FILTER(LANG(?en)='en')} OPTIONAL{?d rdfs:label ?ro FILTER(LANG(?ro)='ro')} "
@@ -182,9 +180,9 @@ OFF = [
     ("rome", "Roman emperors", "Împărații romani", ["Roman emperor"]),
     ("byz", "Byzantine emperors", "Împărații bizantini", ["Byzantine emperor"]),
     ("hre", "Holy Roman Emperors", "Împărații Sfântului Imperiu Roman", ["Holy Roman Emperor"]),
-    ("fra", "Kings of France", "Regii Franței", ["King of France", "monarch of France", "King of the French"]),
+    ("fra", "Kings of France", "Regii Franței", ["King of France", "monarch of France", "King of the French", "Q3439798"]),
     ("eng", "Kings of England", "Regii Angliei", ["Q18810062"]),
-    ("uk", "Monarchs of the United Kingdom", "Monarhii Regatului Unit", ["monarch of the United Kingdom", "British monarch", "Monarch of the United Kingdom"]),
+    ("uk", "Monarchs of the United Kingdom", "Monarhii Regatului Unit", ["monarch of the United Kingdom", "British monarch", "Monarch of the United Kingdom", "Q111722535"]),
     ("sco", "Kings of Scotland", "Regii Scoției", ["monarch of Scotland", "King of Scots", "King of Scotland"]),
     ("esp", "Kings of Spain", "Regii Spaniei", ["Q3847454"]),
     ("por", "Kings of Portugal", "Regii Portugaliei", ["monarch of Portugal", "King of Portugal"]),
@@ -198,13 +196,15 @@ OFF = [
     ("trs", "Princes of Transylvania", "Principii Transilvaniei", ["Prince of Transylvania", "Voivode of Transylvania"]),
     ("rou", "Rulers of Romania", "Conducătorii României", ["King of Romania", "Domnitor of Romania", "President of Romania", "Prince of Romania"]),
     ("pope", "Popes", "Papii", ["pope", "Pope"]),
-    ("cal", "Caliphs", "Califii", ["caliph", "Caliph"]),
+    ("cal", "Caliphs", "Califii", ["caliph", "Caliph", "Q28541943"]),
     ("chn", "Emperors of China", "Împărații Chinei", ["Emperor of China"]),
     ("jpn", "Emperors of Japan", "Împărații Japoniei", ["Emperor of Japan"]),
     ("mug", "Mughal emperors", "Împărații moguli", ["Mughal emperor"]),
     ("per", "Shahs of Persia", "Șahii Persiei", ["Shah of Iran", "Shah of Persia", "Shahanshah"]),
     ("ven", "Doges of Venice", "Dogii Veneției", ["Doge of Venice"]),
 ]
+# titluri care s-au încheiat: pretendenții de mai târziu nu sunt titulari
+ENDED = {"ott": 1922, "cal": 1924}
 offices = []
 for oid, en, ro, labels in OFF:
     direct = [l for l in labels if l[:1] == "Q" and l[1:].isdigit()]
@@ -213,22 +213,26 @@ for oid, en, ro, labels in OFF:
     poss = direct + [qid(v(r, "pos")) for r in (pr or []) if int(v(r, "n") or 0) >= 3]
     if not poss:
         print(oid, "fără funcție"); continue
-    hr = run("SELECT ?p ?s ?e ?en ?ro ?a ?fen ?fro WHERE { VALUES ?pos { " + " ".join("wd:" + x for x in poss) + " } ?p p:P39 ?st. ?st ps:P39 ?pos. "
-             "OPTIONAL{?st pq:P580 ?s} OPTIONAL{?st pq:P582 ?e} OPTIONAL{?p wdt:P570 ?dd} OPTIONAL{?p wdt:P53 ?fam. ?fam rdfs:label ?fen FILTER(LANG(?fen)='en') OPTIONAL{?fam rdfs:label ?fro FILTER(LANG(?fro)='ro')}} "
+    hr = run("SELECT ?p ?s ?sp ?sc ?e ?ep ?ec ?dd ?en ?ro ?a ?fen ?fro WHERE { VALUES ?pos { " + " ".join("wd:" + x for x in poss) + " } ?p p:P39 ?st. ?st ps:P39 ?pos. "
+             "OPTIONAL{?st pqv:P580 ?sv. ?sv wikibase:timeValue ?s; wikibase:timePrecision ?sp; wikibase:timeCalendarModel ?sc} "
+             "OPTIONAL{?st pqv:P582 ?ev. ?ev wikibase:timeValue ?e; wikibase:timePrecision ?ep; wikibase:timeCalendarModel ?ec} "
+             "OPTIONAL{?p wdt:P570 ?dd} OPTIONAL{?p wdt:P53 ?fam. ?fam rdfs:label ?fen FILTER(LANG(?fen)='en') OPTIONAL{?fam rdfs:label ?fro FILTER(LANG(?fro)='ro')}} "
              "OPTIONAL{?p rdfs:label ?en FILTER(LANG(?en)='en')} OPTIONAL{?p rdfs:label ?ro FILTER(LANG(?ro)='ro')} "
              "OPTIONAL{?a schema:about ?p; schema:isPartOf <https://en.wikipedia.org/>} }") or []
     seen, L = {}, []
     for r in hr:
-        p = qid(v(r, "p")); s = year(v(r, "s"))
+        p = qid(v(r, "p")); s = year(v(r, "s"), v(r, "sp"), v(r, "sc")); e = year(v(r, "e"), v(r, "ep"), v(r, "ec"))
         if s is None:  # fără dată de început: folosim sfârșitul domniei sau anul morții
-            s = year(v(r, "e")) or year(v(r, "dd"))
+            s = e or year(v(r, "dd"))
         if not v(r, "en") or s is None:
+            continue
+        if s > ENDED.get(oid, 9999):
             continue
         k = (p, s)
         if k in seen:
             continue
         seen[k] = 1
-        L.append([s, year(v(r, "e")), p, v(r, "en"), v(r, "ro"), wiki(v(r, "a")), v(r, "fen"), v(r, "fro")])
+        L.append([s, e, p, v(r, "en"), v(r, "ro"), wiki(v(r, "a")), v(r, "fen"), v(r, "fro")])
     L.sort(key=lambda x: (x[0], x[2]))
     if len(L) >= 5:
         offices.append({"id": oid, "en": en, "ro": ro, "l": L})
