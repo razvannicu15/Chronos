@@ -772,7 +772,8 @@ function setT(t,o){S.t=clamp(t,MINT,MAXT);aralVis();const p=partsOf(S.t);
 function tweenT(to,ms){const from=S.t;if(Math.abs(to-from)<1e-4)return;d3.transition("time").duration(ms||clamp(320+Math.log10(1+Math.abs(to-from))*260,320,1100)).tween("t",()=>x=>setT(from+(to-from)*d3.easeCubicInOut(x)))}
 document.addEventListener("pointerdown",e=>{if(S.playing&&e.target.closest("#feed,#xp"))play()},true);
 function play(){S.playing=!S.playing;$("#spd").hidden=!S.playing;$("#playIco").innerHTML=S.playing?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5l11 7-11 7z"/>';$("#bPlay").setAttribute("aria-label",S.playing?"Pauză":"Pornește animația");
- if(S.playing){if(S.t>=MAXT-.1)setT(MINT);let last=performance.now();const step=now=>{if(!S.playing)return;const dt=Math.min(.05,(now-last)/1000);last=now;setT(S.t+dt*S.speed*17.5/S.ppy);if(S.t>=MAXT){play();return}requestAnimationFrame(step)};requestAnimationFrame(step)}}
+ if(S.playing){if(S.t>=MAXT-.1)setT(MINT);let last=performance.now(),out=S.ppy>17.5; // sub un an pe secundă: axa revine lin la ani
+  const step=now=>{if(!S.playing)return;const dt=Math.min(.05,(now-last)/1000);last=now;if(out){S.ppy=Math.max(3,S.ppy*Math.exp(-dt*12));if(S.ppy===3){out=false;ls.set("ppy",3)}}setT(S.t+dt*S.speed*17.5/S.ppy);if(S.t>=MAXT){play();return}requestAnimationFrame(step)};requestAnimationFrame(step)}}
 $("#bPlay").onclick=play;
 $("#spd").onclick=()=>{S.speed=S.speed===1?2:S.speed===2?4:S.speed===4?.5:1;$("#spd").textContent=(S.speed===.5?"½":S.speed)+"×"};
 $("#bToday").onclick=()=>{const d=new Date();tweenT(fracT(d.getFullYear(),d.getMonth()+1,d.getDate()))};

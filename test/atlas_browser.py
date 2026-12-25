@@ -610,6 +610,38 @@ def corrections(browser, url):
     print("Data corrections OK")
 
 
+def playback(browser, url):
+    # Play covers years at a usable pace even if the timeline was left zoomed on months or days.
+    def start(zoom):
+        context = browser.new_context(viewport={"width": 412, "height": 860}, locale="ro-RO", service_workers="block")
+        page = context.new_page()
+        page.set_default_timeout(20000)
+        page.route("https://**", lambda route: route.abort())
+        page.add_init_script(f"""localStorage.setItem('ch_intro','1');localStorage.setItem('ch_t','1700.5');
+            if(!localStorage.getItem('ch_ppy'))localStorage.setItem('ch_ppy','{zoom}')""")
+        page.goto(url)
+        expect(page.locator("#map path.st").first).to_be_attached()
+        page.locator("#bPlay").click()
+        return context, page
+
+    year = "+document.getElementById('yr').textContent"
+    for zoom in (720, 9125):    # months, days
+        context, page = start(zoom)
+        page.wait_for_function(f"{year}>=1712")
+        expect(page.locator("#yrm")).to_have_text("")
+        assert page.evaluate("localStorage.getItem('ch_ppy')") == "3"
+        page.locator("#bPlay").click()
+        stopped = page.evaluate(year)
+        page.wait_for_timeout(300)
+        assert page.evaluate(year) == stopped
+        context.close()
+    context, page = start(10)   # a yearly zoom is the user's choice
+    page.wait_for_function(f"{year}>=1702")
+    assert page.evaluate("localStorage.getItem('ch_ppy')") == "10"
+    context.close()
+    print("Playback pace OK")
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[1]
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Static, directory=str(root))) as server:
@@ -623,6 +655,7 @@ if __name__ == "__main__":
             regional(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
             alphabets(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
             corrections(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
+            playback(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
             dacia(browser, f"http://127.0.0.1:{server.server_port}/atlas/")
             for viewport in [(344, 760), (412, 915), (820, 850), (1366, 768)]:
                 smoke(browser, f"http://127.0.0.1:{server.server_port}/atlas/", *viewport)
