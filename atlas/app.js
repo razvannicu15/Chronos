@@ -82,6 +82,8 @@ const roIsEn=(ro,en)=>(!ro||ro===en)&&(!window.roTitle||window.roTitle(en||ro)==
 const FIX={},FIXP=fetch("data/fix.json").then(r=>r.ok?r.json():{}).then(d=>Object.assign(FIX,d)).catch(()=>FIX);
 const fixed=(kind,a,put)=>{const f=FIX[kind]?.[a[0]];if(!f)return a;a=a.slice();put(a,f);return a};
 function mergeTerms(rows){const out=[];for(const r of rows){const o=out.find(x=>x[2]===r[2]&&(x[1]==null||r[0]<x[1])&&(r[1]==null||x[0]<r[1]));if(!o)out.push(r.slice());else{o[0]=Math.min(o[0],r[0]);o[1]=o[1]==null||r[1]==null?null:Math.max(o[1],r[1])}}return out}
+// toate domniile aceleiași persoane în același stat, ex. Mihai I: 1927 – 1930, 1940 – 1947
+function termText(pq,x){const t=RULD[pq].filter(r=>r[2]===x[2]).map(r=>fmtY(r[0])+(r[1]!=null&&r[1]!==r[0]?" – "+fmtY(r[1]):""));return t.slice(0,2).map(v=>v.replace(/ /g,"\u00a0")).join(", ")+(t.length>2?" …":"")}
 function fixTerms(rows,f){
  if(f){
   if(f.clip)rows=rows.filter(r=>(r[1]??r[0])>=f.clip[0]&&r[0]<=f.clip[1]);
@@ -95,7 +97,7 @@ function fixTerms(rows,f){
  return mergeTerms(rows)}
 function mkEv(a,src){a=fixed("ev",a,(x,f)=>{[x[1],x[2],x[3],x[15]]=f});return{roIsEn:roIsEn(a[7],a[8]),win:a[16]||null,id:"e"+a[0],q:a[0],y:a[1],m:a[2],d:a[3],t:fracT(a[1],a[2],a[3]),cat:a[4],lat:a[5],lon:a[6],ro:roFix(a[7],a[8]),en:a[8],dro:a[9],den:a[10],tro:a[11],ten:a[12],img:a[13],links:a[14],ey:a[15],k:"ev",src}}
 function mkSp(a){a=fixed("sp",a,(x,f)=>{[x[1],x[2]]=f});return{roIsEn:roIsEn(a[5],a[6]),id:"s"+a[0],q:a[0],s:a[1],e:a[2],g:a[3],cat:a[4],ro:roFix(a[5],a[6]),en:a[6],desc:a[7],tro:a[8],ten:a[9],links:a[10],img:a[11],k:"sp"}}
-function mkPp(a){a=fixed("pp",a,(x,f)=>{[x[1],x[2]]=f});return{id:"p"+a[0],q:a[0],s:a[1],e:a[2]==null?(a[1]>1920?2026:a[1]+60):a[2],alive:a[2]==null&&a[1]>1920,ro:a[3],en:a[4],desc:a[5],tro:a[6],ten:a[7],img:a[8],links:a[9],lat:a[10],lon:a[11],g:"ppl",cat:"ppl",k:"pp"}}
+function mkPp(a){let ca=false;a=fixed("pp",a,(x,f)=>{[x[1],x[2]]=f;ca=!!f[2]});return{ca,id:"p"+a[0],q:a[0],s:a[1],e:a[2]==null?(a[1]>1920?2026:a[1]+60):a[2],alive:a[2]==null&&a[1]>1920,ro:a[3],en:a[4],desc:a[5],tro:a[6],ten:a[7],img:a[8],links:a[9],lat:a[10],lon:a[11],g:"ppl",cat:"ppl",k:"pp"}}
 function mkCt(a){a=fixed("ct",a,(x,f)=>{x[6]=f[0]});return{q:a[0],lat:a[1],lon:a[2],ro:a[3],en:a[4],links:a[5],inc:a[6],dis:a[7],names:a[8]||[]}}
 function addEvents(list){let n=0;for(const e of list){if(QSEEN.has(e.id))continue;QSEEN.add(e.id);EV.push(e);BYID.set(e.id,e);n++}EV.sort((a,b)=>a.t-b.t);return n}
 function lowerT(t){let lo=0,hi=EV.length;while(lo<hi){const m=(lo+hi)>>1;if(EV[m].t<t)lo=m+1;else hi=m}return lo}
@@ -104,8 +106,8 @@ function lowerT(t){let lo=0,hi=EV.length;while(lo<hi){const m=(lo+hi)>>1;if(EV[m
 const yOf=t=>{let y=Math.floor(t);return y===0?1:y};
 const fmtY=y=>{y=Math.round(y);return y<0?`${-y} ${L.bc}`:String(y)};
 function partsOf(t){const y=yOf(t);const f=t-Math.floor(t);const mi=clamp(Math.floor(f*12+1e-9),0,11),days=monthDays(y,mi+1);const d=clamp(Math.floor((f*12-mi)*days+1e-8)+1,1,days);return{y,mi,d}}
-function fmtWhen(o){if(o.k!=="ev")return `${fmtY(o.s)} – ${o.alive?"…":fmtY(o.e)}`;let s=fmtY(o.y);if(o.m)s=(o.d?o.d+" ":"")+L.monF[o.m-1]+" "+s;return s}
-function fmtShort(o){if(o.k!=="ev")return `${fmtY(o.s)}–${o.alive?"":fmtY(o.e)}`;if(o.m&&o.d)return `${o.d} ${L.mon[o.m-1]} ${fmtY(o.y)}`;if(o.m)return `${L.mon[o.m-1]} ${fmtY(o.y)}`;return fmtY(o.y)}
+function fmtWhen(o){if(o.k!=="ev")return `${o.ca?"≈ ":""}${fmtY(o.s)} – ${o.alive?"…":fmtY(o.e)}`;let s=fmtY(o.y);if(o.m)s=(o.d?o.d+" ":"")+L.monF[o.m-1]+" "+s;return s}
+function fmtShort(o){if(o.k!=="ev")return `${o.ca?"≈ ":""}${fmtY(o.s)}–${o.alive?"":fmtY(o.e)}`;if(o.m&&o.d)return `${o.d} ${L.mon[o.m-1]} ${fmtY(o.y)}`;if(o.m)return `${L.mon[o.m-1]} ${fmtY(o.y)}`;return fmtY(o.y)}
 const eraOf=y=>L.eras[y<-800?0:y<476?1:y<1453?2:y<1789?3:y<1914?4:5];
 
 /* ---------- nativ ---------- */
@@ -1070,7 +1072,7 @@ async function focusSpan(s,y){let ix;try{ix=await clioIdx()}catch{CLIO=null;retu
 function openSpan(s){S.sel=s;pushRecent(s);queueTr(s);const isP=s.k==="pp";
  const inside=[];const i0=lowerT(s.s),i1=lowerT(s.e+1);for(let i=i0;i<i1;i++){const e=EV[i];if(e.links>=15)inside.push(e)}inside.sort((a,b)=>b.links-a.links);
  const mid=isP?s.s+Math.min(35,(s.e-s.s)/2):s.s+.5;if(S.t<s.s||S.t>s.e+1)tweenT(mid);if(!isP)focusSpan(s,S.t<s.s||S.t>s.e+1?Math.floor(mid):yKey());
- showSheet(`<i style="background:${isP?css("--ink2"):CATC[s.cat]}"></i><span>${isP?L.person:s.g==="war"?L.cat.war:s.g==="pol"?L.cat.pol:L.grp.idea.charAt(0)+L.grp.idea.slice(1).toLowerCase()}</span><span style="color:var(--mut)">· ${esc(fmtWhen(s))} (${(s.alive?2026:s.e)-s.s} ${L.years})</span>`,nm(s),
+ showSheet(`<i style="background:${isP?css("--ink2"):CATC[s.cat]}"></i><span>${isP?L.person:s.g==="war"?L.cat.war:s.g==="pol"?L.cat.pol:L.grp.idea.charAt(0)+L.grp.idea.slice(1).toLowerCase()}</span><span style="color:var(--mut)">· ${esc(fmtWhen(s))}${s.ca?"":` (${(s.alive?2026:s.e)-s.s} ${L.years})`}</span>`,nm(s),
   `<div id="wk"><div class="skel" style="height:160px;border-radius:14px"></div><div class="skel"></div></div>
   ${actions(s,`<button class="act" data-a="start">${ICO(IC.clock)}${esc(fmtY(s.s))}</button>`)}
   <div class="secT">${L.during.toUpperCase()}</div>${inside.length?`<div class="rel">${inside.slice(0,10).sort((a,b)=>a.t-b.t).map(relItem).join("")}</div>`:`<p class="note">${L.none}</p>`}`);
@@ -1420,7 +1422,7 @@ function renderRes(){const box=$("#res");
  const rl=[],gd=[];if(RULD){const seenP=new Set(people);for(const [pq,L0] of Object.entries(RULD)){for(const x of L0){if(seenP.has(x[2])||(x[2]==="Q118755"&&byAncient.get("mihai")?.terms.some(t=>t.startsWith(q))))continue;if(score(x[3])||score(x[4])){seenP.add(x[2]);rl.push([pq,x])}}if(rl.length>40)break}rl.sort((a,b)=>(norm(a[1][S.lang==="ro"&&a[1][4]?4:3]).startsWith(q)?0:1)-(norm(b[1][S.lang==="ro"&&b[1][4]?4:3]).startsWith(q)?0:1)||(a[1][4]?0:1)-(b[1][4]?0:1))}
  if(MYTHD)for(const c of MYTHD){for(const n of c.n){if(norm(n[1]).includes(q)||(n[2]&&norm(n[2]).includes(q)))gd.push([c,n])}}
  gd.sort((a,b)=>b[1][6]-a[1][6]);
- const rh=rl.slice(0,5).map(([pq,x])=>`<button class="ri" data-rl="${pq}|${x[0]}|${x[2]}"><i style="background:${css("--acc")}"></i><span>♔ ${esc(S.lang==="ro"&&x[4]?x[4]:x[3])}</span><em>${esc(fmtY(x[0])+(x[1]!=null&&x[1]!==x[0]?" – "+fmtY(x[1]):""))}</em></button>`).join(""),
+ const rh=rl.slice(0,5).map(([pq,x])=>`<button class="ri" data-rl="${pq}|${x[0]}|${x[2]}"><i style="background:${css("--acc")}"></i><span>♔ ${esc(S.lang==="ro"&&x[4]?x[4]:x[3])}</span><em>${esc(termText(pq,x))}</em></button>`).join(""),
   gh=gd.slice(0,5).map(([c,n])=>`<button class="ri" data-gd="${c.id}|${n[0]}"><i style="background:${c.c}"></i><span>${esc(S.lang==="ro"&&n[2]?n[2]:n[1])}</span><em>${esc((S.lang==="ro"?c.ro:c.en).replace(/^Mitologia /,""))}</em></button>`).join("");
  const shownStates=new Set(res.filter(([,o])=>o.k==="sp").slice(0,10).map(([,o])=>norm(nm(o))));
  const current=[...states].filter(([id,n])=>!shownStates.has(norm(n))&&

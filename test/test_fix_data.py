@@ -24,8 +24,15 @@ def test_dates_are_possible():
         assert 0 <= day <= (DAYS[month - 1] if month else 0), name
         assert end is None or end >= year, name
     for kind in ("sp", "pp"):
-        for start, end, name in FIX[kind].values():
+        for start, end, *flag, name in FIX[kind].values():
             assert start < end, name
+            assert flag in ([], [0], [1]), name  # 1 = estimated birth or death
+
+
+def test_sieges_start_before_they_end():
+    # The import mixed starts, surrenders and shifted days: these were caught in review.
+    assert FIX["ev"]["815177"][:3] == [1147, 0, 0]   # Lisbon, June or July to October
+    assert FIX["ev"]["642117"][:3] == [1097, 5, 14]  # Nicaea, surrendered on 19 June
 
 
 def test_ruler_rows():

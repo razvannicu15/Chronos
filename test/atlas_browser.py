@@ -594,6 +594,12 @@ def corrections(browser, url):
     search("Matei Basarab")
     expect(results.locator("[data-rl]")).to_contain_text("1632 – 1654")
     page.evaluate("window.chronosBack()")
+    for text, wanted in (("Asediul Niceei", "14 mai 1097"), ("Asediul Lisabonei", "1147"),
+                         ("Attila", "≈ 406–453"), ("Mihai I al României", "1927 – 1930, 1940 – 1947")):
+        search(text)
+        expect(results).to_contain_text(wanted)
+        expect(results).not_to_contain_text("noi 1147")
+        page.evaluate("window.chronosBack()")
     # Search for a valid ruler first, so an empty list cannot pass before the data loads.
     search("Amangkurat")
     expect(results.locator("[data-rl]").first).to_be_visible()
