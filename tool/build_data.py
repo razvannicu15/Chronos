@@ -114,13 +114,24 @@ def listed(where):
     return {qid(v(r, "x")): int(v(r, "links")) for r in rows}
 
 
+def complete(ids, query):
+    """{qid: primul rând} pentru interogări în care tot ce urmează după VALUES e OPTIONAL.
+    Fiecare ID cerut trebuie să apară; un răspuns 200 gol sau tăiat se reîncearcă, apoi oprește importul."""
+    out, missing = {}, list(ids)
+    for _ in range(3):
+        for r in batches(missing, query):
+            out.setdefault(qid(v(r, "x")), r)
+        missing = [k for k in missing if k not in out]
+        if not missing:
+            return out
+        print(f"  ! lipsesc {len(missing)} elemente din răspuns", file=sys.stderr, flush=True)
+    raise RuntimeError(f"răspuns incomplet: lipsesc {len(missing)} elemente")
+
+
 def details(ids, select="", where=""):
-    """Etichete, descrieri, articole și imagine: {qid: primul rând}."""
-    out = {}
-    for r in batches(ids, lambda vals: f"SELECT ?x {select} ?en ?ro ?den ?dro ?tro ?ten ?img WHERE {{ "
-                                       f"VALUES ?x {{ {vals} }} {where} {LABELS} }}"):
-        out.setdefault(qid(v(r, "x")), r)
-    return out
+    """Etichete, descrieri, articole și imagine. `where` conține doar OPTIONAL."""
+    return complete(ids, lambda vals: f"SELECT ?x {select} ?en ?ro ?den ?dro ?tro ?ten ?img WHERE {{ "
+                                      f"VALUES ?x {{ {vals} }} {where} {LABELS} }}")
 
 
 def claims(ids, props):
@@ -260,8 +271,11 @@ def people(minl):
     # Pornim de la numărul de articole (rangeSafe folosește indexul): puține elemente, apoi doar oamenii dintre ele.
     links = {}
     for a, b in ((minl, 65), (65, 80), (80, 110), (110, 1000)):
-        links.update(listed(f"hint:Query hint:optimizer \"None\". ?x wikibase:sitelinks ?links. hint:Prior hint:rangeSafe true. "
-                            f"FILTER(?links >= {a} && ?links < {b}) ?x wdt:P31 wd:Q5."))
+        found = listed(f"hint:Query hint:optimizer \"None\". ?x wikibase:sitelinks ?links. hint:Prior hint:rangeSafe true. "
+                            f"FILTER(?links >= {a} && ?links < {b}) ?x wdt:P31 wd:Q5.")
+        if not found:
+            raise RuntimeError(f"niciun om cu {a}–{b} articole")
+        links.update(found)
     dates = claims(links, ("P569", "P570"))
     rows = details(dates, "?bc", "OPTIONAL{?x wdt:P19/wdt:P625 ?bc}")
     out = []
@@ -275,7 +289,9 @@ def people(minl):
         out.append([k, years[0], years[1], ro, en, dro or den, tro, ten, im, n, c[0] if c else None, c[1] if c else None])
         if years[2]:
             out[-1].append(1)  # an estimat: aplicația îl arată cu „≈”
-    print(f"  oameni: {len(out)}")
+    print(f"  oameni: {len(out)} din {len(links)}")
+    if len(out) < .9 * len(links):  # aproape toți oamenii atât de cunoscuți au o dată
+        raise RuntimeError("prea mulți oameni fără nicio dată")
     return out
 
 
@@ -285,10 +301,11 @@ def cities(minl):
         links.update(listed(f"?x wdt:P31 wd:{cls}; wikibase:sitelinks ?links. FILTER(?links >= {minl})"))
     dates = claims(links, ("P571", "P576"))
     out = {}
-    for r in batches(links, lambda vals: f"""SELECT ?x ?c ?en ?ro WHERE {{ VALUES ?x {{ {vals} }} ?x wdt:P625 ?c.
-          OPTIONAL{{?x rdfs:label ?en FILTER(LANG(?en)='en')}} OPTIONAL{{?x rdfs:label ?ro FILTER(LANG(?ro)='ro')}} }}"""):
-        k, c = qid(v(r, "x")), point(v(r, "c"))
-        if k in out or not c:
+    rows = complete(links, lambda vals: f"""SELECT ?x ?c ?en ?ro WHERE {{ VALUES ?x {{ {vals} }} OPTIONAL{{?x wdt:P625 ?c}}
+          OPTIONAL{{?x rdfs:label ?en FILTER(LANG(?en)='en')}} OPTIONAL{{?x rdfs:label ?ro FILTER(LANG(?ro)='ro')}} }}""")
+    for k, r in rows.items():
+        c = point(v(r, "c"))
+        if not c:
             continue
         t = dates.get(k, {})
         inc, dis = wd.pick(t.get("P571", [])), wd.pick(t.get("P576", []), last=True)

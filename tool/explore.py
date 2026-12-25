@@ -252,7 +252,7 @@ for oid, en, ro, labels in OFF:
         seen[k] = 1
         L.append([s, e, p, v(r, "en"), v(r, "ro"), wiki(v(r, "a")), v(r, "fen"), v(r, "fro")])
     L.sort(key=lambda x: (x[0], x[2]))
-    if oid in kept and len(L) < .7 * sum(x[0] <= ENDED.get(oid, 9999) for x in kept[oid]["l"]):
+    if oid in kept and (len(L) < 5 or len(L) < .7 * sum(x[0] <= ENDED.get(oid, 9999) for x in kept[oid]["l"])):
         keep_old(oid, f"doar {len(L)} titulari")
     elif len(L) >= 5:
         offices.append({"id": oid, "en": en, "ro": ro, "l": L})

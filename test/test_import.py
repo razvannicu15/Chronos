@@ -97,8 +97,11 @@ class FakeWikidata:
         if "SELECT DISTINCT ?x ?links" in q:
             if "wd:Q178561;" in q:
                 return [cell(x=WD + "Q83224", links=90)]
-            if "wd:Q5." in q and "?links >= 55" in q:
-                return [cell(x=WD + f"Q{k}", links=60) for k in self.people]
+            if "wd:Q5." in q:
+                low = int(re.search(r"\?links >= (\d+)", q)[1])
+                return [cell(x=WD + f"Q{k}", links=low) for k in (self.people if low == 55 else [low])]
+            if "wd:Q515;" in q:
+                return [cell(x=WD + "Q100188", links=120)]
             return []
         ids = ids_in(q)
         if "psv:P585" in q and 83224 in ids:
@@ -110,6 +113,8 @@ class FakeWikidata:
             return [cell(x=WD + f"Q{k}", t="1187-10-27T00:00:00Z", pr=11, cal=JUL, rk=rank) for k in ids]
         if "?ten" in q:
             return [cell(x=WD + f"Q{k}", en=f"Item {k}", c1="Point(0.48 50.91)", bc="Point(9 45)") for k in ids]
+        if "wdt:P625 ?c}" in q:
+            return [cell(x=WD + f"Q{k}", en="Cluj-Napoca", c="Point(23.59 46.77)") for k in ids]
         if "wdt:P1346" in q:
             return [cell(x=WD + "Q83224", wen="William"), cell(x=WD + "Q83224", wen="William")]
         return []
@@ -132,10 +137,55 @@ def test_build_data_writes_precise_dates(importer):
     fake = importer(FakeWikidata())
     build_data.main()
     core = json.loads((importer.path / "web/core.json").read_text())
-    battle, person = core["events"][0], core["people"][0]
+    battle, person = core["events"][0], next(p for p in core["people"] if p[0] == 171520)
     assert battle[:7] == [83224, 1066, 10, 14, "war", 50.91, 0.48] and battle[16] == ["William"]
     assert person[:3] == [171520, 1150, 1187] and person[12] == 1
+    assert core["cities"][0][:5] == [100188, 46.77, 23.59, "Cluj-Napoca", "Cluj-Napoca"]
     check_syntax(fake.seen)
+
+
+def drop_id(kind, k, times=99):
+    """A fake whose answers to one kind of query leave out one item, with HTTP 200."""
+    class Partial(FakeWikidata):
+        left = times
+
+        def __call__(self, q, tries=4):
+            rows = super().__call__(q, tries)
+            if kind in q and "VALUES ?x {" in q and k in ids_in(q) and self.left:
+                self.left -= 1
+                return [r for r in rows if not r["x"]["value"].endswith(f"/Q{k}")]
+            return rows
+    return Partial
+
+
+@pytest.mark.parametrize("kind,k", [("?ten", 4699), ("?ten", 83224), ("wdt:P625 ?c}", 100188)])
+def test_a_partial_answer_is_not_success(importer, kind, k):
+    importer(drop_id(kind, k)(range(1000, 4700)))
+    with pytest.raises(RuntimeError, match="incomplet"):
+        build_data.main()
+    assert not (importer.path / "web").exists() and not (importer.path / "packs").exists()
+
+
+def test_a_partial_answer_is_retried(importer):
+    importer(drop_id("?ten", 4699, times=1)(range(1000, 4700)))
+    build_data.main()
+    assert (importer.path / "web/core.json").exists()
+
+
+def test_an_empty_people_range_or_missing_dates_stop_the_import(importer):
+    class NoTop(FakeWikidata):
+        def __call__(self, q, tries=4):
+            return [] if "?links >= 110" in q else super().__call__(q, tries)
+
+    class NoDates(FakeWikidata):
+        def __call__(self, q, tries=4):
+            return [] if "psv:P569" in q or "psv:P570" in q else super().__call__(q, tries)
+
+    for fake in (NoTop(), NoDates()):
+        importer(fake)
+        with pytest.raises(RuntimeError):
+            build_data.main()
+    assert not (importer.path / "web").exists()
 
 
 def test_a_missing_batch_stops_the_import_before_writing(importer):
@@ -270,6 +320,22 @@ def test_titles_survive_failed_or_empty_answers(scripts, tmp_path, answer):
     (tmp_path / "atlas/data/rulers.json").write_text("{}")
     (tmp_path / "atlas/data/offices.json").write_text(json.dumps(old))
     assert sorted(o["id"] for o in json.loads((scripts("explore.py", answer) / "offices.json").read_text())) == ["fra", "rome"]
+
+
+def test_a_short_title_list_does_not_vanish(scripts, tmp_path):
+    names = lambda n: [[1881 + i, None, f"Q{i}", f"R{i}", "", "", "", ""] for i in range(n)]
+    old = [{"id": "rou", "en": "", "ro": "", "l": names(5)}, {"id": "rome", "en": "", "ro": "", "l": names(9)}]
+    (tmp_path / "atlas/data/rulers.json").write_text("{}")
+    (tmp_path / "atlas/data/offices.json").write_text(json.dumps(old))
+
+    def answer(q):      # four valid terms: over 70% of five, under the minimum of five
+        if '"King of Romania"@en' in q:
+            return [cell(pos=WD + "Qrou", n=9)]
+        if "wd:Qrou" in q:
+            return [cell(p=WD + f"Q{i}", s=f"{1900 + i}-01-01T00:00:00Z", sp=9, sc=GREG, en=f"N{i}") for i in range(4)]
+        return []
+    out = {o["id"]: o["l"] for o in json.loads((scripts("explore.py", answer) / "offices.json").read_text())}
+    assert out == {"rou": names(5), "rome": names(9)}
 
 
 def test_titles_script(scripts, tmp_path):
