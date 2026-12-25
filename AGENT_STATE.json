@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 111,
+  "revision": 112,
   "active": [
     {
       "id": "data-fixes",
@@ -20,5 +20,10 @@
       "pr": 31
     }
   ],
-  "integration": null
+  "integration": {
+    "id": "data-fixes",
+    "agent": "Claude",
+    "pr": 31,
+    "updated_at": "2026-12-25T15:00:17Z"
+  }
 }
