@@ -25,7 +25,7 @@ def test_dates_are_possible():
         assert end is None or end >= year, name
     for kind in ("sp", "pp"):
         for start, end, *flag, name in FIX[kind].values():
-            assert start < end, name
+            assert start < end if end is not None else kind == "pp" and start > 1920, name  # null = alive
             assert flag in ([], [0], [1]), name  # 1 = estimated birth or death
 
 

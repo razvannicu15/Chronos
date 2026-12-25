@@ -61,9 +61,14 @@ def first_known(*dates):
     return next((d for d in dates if d.prec >= YEAR), dates[0] if dates else None)
 
 
-def event_dates(claims):
-    """{P585, P580, P582: [(Date, preferată)]} -> (început, an de sfârșit | None)."""
-    start = first_known(pick(claims.get("P580", [])), pick(claims.get("P585", [])))
+def event_dates(claims, signed=False):
+    """{P585, P580, P582: [(Date, preferată)]} -> (început, an de sfârșit | None).
+    signed: la tratate P585 e semnarea, iar P580 doar intrarea în vigoare."""
+    start = first_known(*(pick(claims.get(p, [])) for p in (("P585", "P580") if signed else ("P580", "P585"))))
+    if start and start.prec >= YEAR:    # „2002” nu ascunde „12 octombrie 2002”
+        same = [d for p in ("P580", "P585") for d, _ in claims.get(p, [])
+                if d and d.prec > start.prec and d.y == start.y and start.m in (0, d.m)]
+        start = min(same, key=lambda d: (-d.prec, d.m, d.d), default=start)
     end = pick(claims.get("P582", []), last=True)
     if not start:
         return None, None

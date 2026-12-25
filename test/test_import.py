@@ -48,6 +48,24 @@ def test_event_prefers_exact_start_over_decade():
     assert wd.event_dates({}) == (None, None)
 
 
+def test_treaties_use_the_signing_date():
+    versailles = {"P585": [(D("1919-06-28", 11), False)], "P580": [(D("1920-01-10", 11), False)]}
+    assert wd.event_dates(versailles, signed=True)[0][:3] == (1919, 6, 28)
+    assert wd.event_dates(versailles)[0][:3] == (1920, 1, 10)     # a battle keeps its start
+    assert wd.event_dates({"P580": versailles["P580"]}, signed=True)[0][:3] == (1920, 1, 10)
+    assert build_data.TREATIES <= set(build_data.EVENT_CLASSES)
+
+
+def test_a_vague_date_does_not_hide_a_precise_one():
+    year, month, day = (D("2002-01-01", 9), False), (D("2002-10-01", 10), False), (D("2002-10-12", 11), False)
+    assert wd.event_dates({"P585": [year, day]})[0][:3] == (2002, 10, 12)
+    assert wd.event_dates({"P580": [year], "P585": [day]})[0][:3] == (2002, 10, 12)
+    assert wd.event_dates({"P580": [month], "P585": [day]})[0][:3] == (2002, 10, 12)
+    later = (D("2002-12-05", 11), False)        # another month does not refine October
+    assert wd.event_dates({"P580": [month], "P585": [later]})[0][:3] == (2002, 10, 0)
+    assert wd.event_dates({"P580": [year], "P585": [(D("2003-02-01", 11), False)]})[0][:3] == (2002, 0, 0)
+
+
 def test_known_year_beats_preferred_millennium():
     # Attila: the preferred birth is "1st millennium", the other claims are years.
     birth = wd.pick([(D("0395-01-01", 9), False), (D("0400-01-01", 9), False), (D("0500-01-01", 6), True)])

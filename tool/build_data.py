@@ -44,7 +44,8 @@ EVENT_CLASSES = {
     # religie
     "Q51041800": "rel", "Q191992": "rel",
 }
-WAR_CLASSES = ["Q198", "Q8465", "Q103495"]
+TREATIES = {"Q131569", "Q625298"}
+WAR_CLASSES = ["Q198", "Q8465", "Q103495", "Q864113"]  # Q864113 = război prin interpuși (Vietnam)
 STATE_CLASSES = ["Q3024240", "Q48349", "Q12759805", "Q28171280"]
 PERIOD_CLASSES = ["Q11514315", "Q6428674"]
 CITY_CLASSES = ["Q515", "Q1549591", "Q200250", "Q15661340", "Q5119", "Q1637706"]
@@ -224,7 +225,7 @@ def events():
     rows = details(dates, "?c1 ?c2", "OPTIONAL{?x wdt:P625 ?c1} OPTIONAL{?x wdt:P276/wdt:P625 ?c2}")
     out = {}
     for k, (links, cat, cls) in kind.items():
-        d, end = wd.event_dates(dates.get(k, {}))
+        d, end = wd.event_dates(dates.get(k, {}), signed=cls in TREATIES)
         r = rows.get(k)
         if not d or not r:
             continue
