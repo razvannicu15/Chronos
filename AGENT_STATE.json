@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 122,
+  "revision": 123,
   "active": [
     {
       "id": "play-years",
@@ -17,5 +17,10 @@
       "pr": 34
     }
   ],
-  "integration": null
+  "integration": {
+    "id": "play-years",
+    "agent": "Claude",
+    "pr": 34,
+    "updated_at": "2026-12-25T16:37:50Z"
+  }
 }
