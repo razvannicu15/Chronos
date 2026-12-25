@@ -1,6 +1,21 @@
 {
   "schema": 1,
-  "revision": 120,
-  "active": [],
+  "revision": 121,
+  "active": [
+    {
+      "id": "play-years",
+      "agent": "Claude",
+      "branch": "agent/claude/play-years",
+      "base_sha": "020dff6e9e92776cb30a1c81c47c0bfe414bef08",
+      "scope": [
+        "atlas/app.js",
+        "test/atlas_browser.py"
+      ],
+      "goal": "Play leaves month/day zoom and runs at the usual yearly pace (R2, owner request)",
+      "status": "working",
+      "updated_at": "2026-12-25T16:14:43Z",
+      "pr": null
+    }
+  ],
   "integration": null
 }
